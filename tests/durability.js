@@ -336,6 +336,109 @@ const check = (label, ok, detail = '') => {
     await c.close();
   }
 
+  console.log('\n=== 8. memory-fallback delete then re-write survives drainMem() ===');
+  {
+    const c = await b.newContext(ctxOpts);
+    const p = await c.newPage();
+    await p.addInitScript(() => {
+      const real = window.indexedDB;
+      window.__realIDB = real;
+      window.__idbBlocked = false;
+      window.__capturedDbs = [];
+      const shim = {
+        open(...args) {
+          if (window.__idbBlocked) throw new Error('simulated transient open failure');
+          const req = real.open(...args);
+          req.addEventListener('success', () => {
+            if (req.result) window.__capturedDbs.push(req.result);
+          });
+          return req;
+        },
+        deleteDatabase: real.deleteDatabase.bind(real),
+        databases: real.databases ? real.databases.bind(real) : undefined,
+        cmp: real.cmp ? real.cmp.bind(real) : undefined
+      };
+      Object.defineProperty(window, 'indexedDB', { get() { return shim; } });
+    });
+    await p.goto('http://localhost:8199/index.html', { waitUntil: 'load' });
+    await p.waitForFunction(() => window.Storage && window.U);
+
+    const staged = await p.evaluate(async () => {
+      await Storage.clearAll();
+      // Baseline records committed to real IndexedDB before the outage.
+      await Storage.saveBodyweight({ date: '2026-07-10', kg: 80.0 });
+      await Storage.saveBackupHandle({ kind: 'file', name: 'backup-v1.json', rev: 1 });
+      await Storage.saveBodyweight({ date: '2026-07-11', kg: 79.0 });
+
+      // Trigger a transient outage without deleting the database, so baseline
+      // records remain on disk while storage.js drops to memory fallback.
+      window.__idbBlocked = true;
+      for (const d of window.__capturedDbs.splice(0)) {
+        try { d.onversionchange && d.onversionchange(new Event('versionchange')); } catch (_) {}
+      }
+
+      // Case A (put): del() then put() on the exact same bodyweights date key.
+      await Storage.deleteBodyweight('2026-07-10');
+      await Storage.saveBodyweight({ date: '2026-07-10', kg: 81.5 });
+
+      // Case B (putRaw): del() then putRaw() via saveBackupHandle on fsHandles.
+      await Storage.deleteBackupHandle();
+      await Storage.saveBackupHandle({ kind: 'file', name: 'backup-v2.json', rev: 2 });
+
+      // Case C (control): put() then del() on a separate key must still delete.
+      await Storage.saveBodyweight({ date: '2026-07-11', kg: 78.5 });
+      await Storage.deleteBodyweight('2026-07-11');
+
+      const during = Storage.storageHealth();
+
+      // Restore IndexedDB and wait past RETRY_BACKOFF_MS (5000ms) for recovery.
+      window.__idbBlocked = false;
+      await new Promise(r => setTimeout(r, 6000));
+      await Storage.open();
+      const after = Storage.storageHealth();
+
+      // Read directly from a fresh unshimmed IndexedDB connection to bypass memory maps.
+      const raw = await new Promise((res, rej) => {
+        const req = window.__realIDB.open('fitforge_db');
+        req.onerror = () => rej(req.error);
+        req.onsuccess = () => {
+          const d = req.result;
+          const tx = d.transaction(['bodyweights', 'fsHandles'], 'readonly');
+          const rA = tx.objectStore('bodyweights').get('2026-07-10');
+          const rB = tx.objectStore('fsHandles').get('autoBackup');
+          const rC = tx.objectStore('bodyweights').get('2026-07-11');
+          const out = {};
+          rA.onsuccess = () => { out.caseA = rA.result; };
+          rB.onsuccess = () => { out.caseB = rB.result; };
+          rC.onsuccess = () => { out.caseC = rC.result; };
+          tx.oncomplete = () => { d.close(); res(out); };
+          tx.onerror = () => { d.close(); rej(tx.error); };
+        };
+      });
+
+      return { during, after, raw };
+    });
+
+    check('outage queued operations in memory fallback',
+      staged.during.engine === 'memory' && staged.during.pendingMemWrites > 0,
+      JSON.stringify(staged.during));
+    check('database recovered and drained pending memory state',
+      staged.after.engine === 'idb' && staged.after.pendingMemWrites === 0,
+      JSON.stringify(staged.after));
+    check('Case A (put): del() then put() on same bodyweights key persisted',
+      !!staged.raw.caseA && staged.raw.caseA.kg === 81.5,
+      JSON.stringify(staged.raw.caseA));
+    check('Case B (putRaw): del() then putRaw() on same fsHandles key persisted',
+      !!staged.raw.caseB && staged.raw.caseB.handle && staged.raw.caseB.handle.name === 'backup-v2.json' && staged.raw.caseB.handle.rev === 2,
+      JSON.stringify(staged.raw.caseB));
+    check('Case C (control): put() then del() on separate key stayed deleted',
+      staged.raw.caseC === undefined,
+      JSON.stringify(staged.raw.caseC));
+
+    await p.evaluate(async () => { await Storage.clearAll(); });
+    await c.close();
+  }
+
   await b.close();
   console.log(`\n${fails === 0 ? 'ALL PASS' : fails + ' FAILED'}`);
   process.exit(fails === 0 ? 0 : 1);

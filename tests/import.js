@@ -191,6 +191,108 @@ const REJECT = [
       r.same && !r.threw, r.threw || `${r.beforeLen} vs ${r.afterLen} chars`);
   }
 
+  // =============== 5. device-local fsHandles survive backup/restore =========
+  console.log('\n=== 5. device-local fsHandles are excluded from backup/restore ===');
+  {
+    const r = await page.evaluate(async ({ mine, good }) => {
+      // eslint-disable-next-line no-new-func
+      await (new Function('return ' + mine))()();
+      const sentinel = { kind: 'file', name: 'sentinel-backup.json', tag: 'keep-me' };
+      const isSentinel = (h) => !!h && h.kind === 'file' && h.name === 'sentinel-backup.json' && h.tag === 'keep-me';
+
+      await Storage.saveBackupHandle(sentinel);
+      const exported = await Storage.exportAll();
+      const exportOmits = !Object.prototype.hasOwnProperty.call(exported, 'fsHandles');
+
+      // Replace import must replace user data while sparing fsHandles.
+      await Storage.importAll(good, 'replace');
+      const afterReplaceHandle = await Storage.getBackupHandle();
+      const afterReplaceGoal = await Storage.getPref('kcalGoal', null);
+
+      // Crafted backups carrying fsHandles must be rejected without mutating existing data or handle.
+      // eslint-disable-next-line no-new-func
+      await (new Function('return ' + mine))()();
+      await Storage.saveBackupHandle(sentinel);
+      const craftedMixed = { ...good, fsHandles: [{ id: 'autoBackup', handle: { kind: 'file', name: 'hijacked.json' } }] };
+      const craftedOnly = { version: 4, fsHandles: [{ id: 'autoBackup', handle: { kind: 'file', name: 'only-local.json' } }] };
+
+      const mixedProblems = Storage.validateBackup(craftedMixed);
+      const onlyProblems = Storage.validateBackup(craftedOnly);
+
+      let mixedThrew = null;
+      try { await Storage.importAll(craftedMixed, 'replace'); } catch (e) { mixedThrew = e.message || String(e); }
+      let onlyThrew = null;
+      try { await Storage.importAll(craftedOnly, 'replace'); } catch (e) { onlyThrew = e.message || String(e); }
+
+      const afterCraftedHandle = await Storage.getBackupHandle();
+      const afterCraftedWorkouts = (await Storage.getWorkouts()).map(w => w.id).sort().join(',');
+      const afterCraftedGoal = await Storage.getPref('kcalGoal', null);
+
+      // Mid-import failure triggering replace rollback must also spare fsHandles.
+      // eslint-disable-next-line no-new-func
+      await (new Function('return ' + mine))()();
+      await Storage.saveBackupHandle(sentinel);
+      const beforeRollbackWorkouts = (await Storage.getWorkouts()).map(w => w.id).sort().join(',');
+      const realPut = IDBObjectStore.prototype.put;
+      let rollbackThrew = null;
+      try {
+        IDBObjectStore.prototype.put = function (v) {
+          if (this.name === 'meals') throw new Error('injected write failure');
+          return realPut.call(this, v);
+        };
+        await Storage.importAll({ version: 4, workouts: [{ id: 'imported1' }], meals: [{ id: 'm1', kcal: 1 }] }, 'replace');
+      } catch (e) {
+        rollbackThrew = (e.message || String(e)).slice(0, 60);
+      } finally {
+        IDBObjectStore.prototype.put = realPut;
+      }
+      const afterRollbackHandle = await Storage.getBackupHandle();
+      const afterRollbackWorkouts = (await Storage.getWorkouts()).map(w => w.id).sort().join(',');
+      const afterRollbackGoal = await Storage.getPref('kcalGoal', null);
+
+      return {
+        exportOmits,
+        replacePreserved: isSentinel(afterReplaceHandle) && afterReplaceGoal === 2345,
+        afterReplaceHandle,
+        afterReplaceGoal,
+        mixedRejected: mixedProblems.some(p => /fsHandles/i.test(p)) && !!mixedThrew,
+        mixedProblems,
+        mixedThrew,
+        onlyRejected: onlyProblems.some(p => /fsHandles/i.test(p)) && !!onlyThrew,
+        onlyProblems,
+        onlyThrew,
+        craftedLeftDataIntact: isSentinel(afterCraftedHandle)
+          && afterCraftedWorkouts === 'mine0,mine1,mine2,mine3'
+          && afterCraftedGoal === 1111,
+        afterCraftedHandle,
+        afterCraftedWorkouts,
+        afterCraftedGoal,
+        rollbackThrew,
+        rollbackPreserved: !!rollbackThrew
+          && isSentinel(afterRollbackHandle)
+          && afterRollbackWorkouts === beforeRollbackWorkouts
+          && afterRollbackGoal === 1111,
+        afterRollbackHandle,
+        afterRollbackWorkouts,
+        afterRollbackGoal
+      };
+    }, { mine: MINE.toString(), good: GOOD });
+
+    check('exportAll() omits device-local fsHandles', r.exportOmits);
+    check('importAll("replace") preserves fsHandles sentinel while replacing user data',
+      r.replacePreserved, `handle=${JSON.stringify(r.afterReplaceHandle)}, goal=${r.afterReplaceGoal}`);
+    check('crafted backup mixing user data + fsHandles is rejected',
+      r.mixedRejected, JSON.stringify({ problems: r.mixedProblems, threw: r.mixedThrew }));
+    check('crafted backup containing only fsHandles is rejected',
+      r.onlyRejected, JSON.stringify({ problems: r.onlyProblems, threw: r.onlyThrew }));
+    check('crafted fsHandles backups leave sentinel and user data untouched',
+      r.craftedLeftDataIntact,
+      JSON.stringify({ handle: r.afterCraftedHandle, workouts: r.afterCraftedWorkouts, goal: r.afterCraftedGoal }));
+    check('mid-import failure rollback preserves fsHandles sentinel and user data',
+      r.rollbackPreserved,
+      JSON.stringify({ threw: r.rollbackThrew, handle: r.afterRollbackHandle, workouts: r.afterRollbackWorkouts, goal: r.afterRollbackGoal }));
+  }
+
   console.log('\nERRORS:', errs.length ? errs : 'none');
   console.log(`\n${fails} failing check${fails === 1 ? '' : 's'}`);
   await b.close();

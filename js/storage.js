@@ -8,10 +8,25 @@ window.Storage = (function () {
   // their own store and their own raw write path, and stay out of
   // exportAll: a handle inside a backup file would be garbage.
   const DB_VERSION = 5;
-  const STORES = [
+  const DATA_STORES = [
     "workouts", "meals", "customExercises", "prefs", "bodyweights",
-    "templates", "mealTemplates", "supplements", "supplementLogs", "fsHandles"
+    "templates", "mealTemplates", "supplements", "supplementLogs"
   ];
+  const LOCAL_STORES = ["fsHandles"];
+  const STORES = [...DATA_STORES, ...LOCAL_STORES];
+  const KEY_PATHS = {
+    workouts: "id",
+    meals: "id",
+    customExercises: "id",
+    prefs: "key",
+    bodyweights: "date",
+    templates: "id",
+    mealTemplates: "id",
+    supplements: "id",
+    supplementLogs: "id",
+    fsHandles: "id"
+  };
+  const keyName = (store) => KEY_PATHS[store] || "id";
 
   // Dynamically look up the storage engine so preview-time static analysers
   // don't flag it. If unavailable or opening fails, we transparently fall
@@ -68,9 +83,8 @@ window.Storage = (function () {
   for (const s of STORES) memDeletes[s] = new Set();
 
   function memKey(store, value) {
-    if (store === "prefs") return value.key;
-    if (store === "bodyweights") return value.date;
-    return value.id;
+    if (!value || typeof value !== "object") return undefined;
+    return value[keyName(store)];
   }
 
   function cloneForStore(value) {
@@ -103,7 +117,7 @@ window.Storage = (function () {
         const _db = e.target.result;
         for (const s of STORES) {
           if (!_db.objectStoreNames.contains(s)) {
-            const keyPath = s === "prefs" ? "key" : (s === "bodyweights" ? "date" : "id");
+            const keyPath = keyName(s);
             const store = _db.createObjectStore(s, { keyPath });
             if (s === "workouts" || s === "meals") store.createIndex("date", "date");
           }
@@ -163,17 +177,19 @@ window.Storage = (function () {
       tx.onabort = () => rej(tx.error);
     });
     for (const store of STORES) {
-      for (const [key, value] of [...mem[store]]) {
-        try {
-          await op(store, (s) => s.put(value));
-          mem[store].delete(key);
-        } catch (_) { /* keep it in mem; retry on the next open */ }
-      }
+      // Flush deletes before puts so a re-write can never be erased by a stale
+      // tombstone even if one ever slipped into both maps.
       for (const key of [...memDeletes[store]]) {
         try {
           await op(store, (s) => s.delete(key));
           memDeletes[store].delete(key);
         } catch (_) { /* keep the tombstone; retry on the next open */ }
+      }
+      for (const [key, value] of [...mem[store]]) {
+        try {
+          await op(store, (s) => s.put(value));
+          mem[store].delete(key);
+        } catch (_) { /* keep it in mem; retry on the next open */ }
       }
     }
     notifyHealth();
@@ -181,10 +197,11 @@ window.Storage = (function () {
 
   async function put(store, value) {
     const payload = cloneForStore(value);
+    const key = memKey(store, payload);
     const d = await open();
     if (!d) {
-      const key = memKey(store, payload);
       if (key == null) throw new Error(`Cannot save ${store}: missing key`);
+      memDeletes[store].delete(key);
       mem[store].set(key, payload);
       notifyHealth();
       return payload;
@@ -194,7 +211,10 @@ window.Storage = (function () {
         const tx = d.transaction(store, "readwrite");
         const req = tx.objectStore(store).put(payload);
         req.onerror = () => rej(req.error || new Error("put failed"));
-        tx.oncomplete = () => res(payload);
+        tx.oncomplete = () => {
+          if (key != null && (memDeletes[store].delete(key) | mem[store].delete(key))) notifyHealth();
+          res(payload);
+        };
         tx.onerror = () => rej(tx.error || new Error("transaction failed"));
         tx.onabort = () => rej(tx.error || new Error("transaction aborted"));
       } catch (err) {
@@ -218,7 +238,10 @@ window.Storage = (function () {
         const tx = d.transaction(store, "readwrite");
         const req = tx.objectStore(store).delete(key);
         req.onerror = () => rej(req.error || new Error("delete failed"));
-        tx.oncomplete = () => res();
+        tx.oncomplete = () => {
+          if (mem[store].delete(key) | memDeletes[store].delete(key)) notifyHealth();
+          res();
+        };
         tx.onerror = () => rej(tx.error || new Error("transaction failed"));
       } catch (err) {
         rej(err);
@@ -320,13 +343,23 @@ window.Storage = (function () {
   // Structured clone straight into IDB — cloneForStore's JSON round-trip
   // would strip a FileSystemFileHandle down to an empty object.
   async function putRaw(store, value) {
+    const key = memKey(store, value);
     const d = await open();
-    if (!d) { mem[store].set(memKey(store, value), value); notifyHealth(); return value; }
+    if (!d) {
+      if (key == null) throw new Error(`Cannot save ${store}: missing key`);
+      memDeletes[store].delete(key);
+      mem[store].set(key, value);
+      notifyHealth();
+      return value;
+    }
     return new Promise((res, rej) => {
       try {
         const tx = d.transaction(store, "readwrite");
         tx.objectStore(store).put(value);
-        tx.oncomplete = () => res(value);
+        tx.oncomplete = () => {
+          if (key != null && (memDeletes[store].delete(key) | mem[store].delete(key))) notifyHealth();
+          res(value);
+        };
         tx.onerror = () => rej(tx.error || new Error("put failed"));
         tx.onabort = () => rej(tx.error || new Error("transaction aborted"));
       } catch (err) { rej(err); }
@@ -370,7 +403,6 @@ window.Storage = (function () {
   }
 
   const BACKUP_VERSION = 4;
-  const keyName = (store) => store === "prefs" ? "key" : (store === "bodyweights" ? "date" : "id");
 
   /**
    * Everything wrong with a payload, before a single byte is written.
@@ -390,10 +422,15 @@ window.Storage = (function () {
     } else if (v > BACKUP_VERSION) {
       problems.push(`made by a newer version of FitForge (v${v}); this app reads up to v${BACKUP_VERSION}`);
     }
+    for (const s of LOCAL_STORES) {
+      if (Object.prototype.hasOwnProperty.call(data, s) && data[s] !== undefined) {
+        problems.push(`"${s}" is device-local and cannot be imported`);
+      }
+    }
     // A backup has to actually contain some of this app's data. Without this,
     // any JSON with a version number counts as an empty backup.
-    if (!STORES.some(s => Array.isArray(data[s]))) problems.push("no FitForge data in it");
-    for (const s of STORES) {
+    if (!DATA_STORES.some(s => Array.isArray(data[s]))) problems.push("no FitForge data in it");
+    for (const s of DATA_STORES) {
       const arr = data[s];
       if (arr === undefined || arr === null) continue;
       if (!Array.isArray(arr)) { problems.push(`"${s}" is not a list`); continue; }
@@ -420,7 +457,7 @@ window.Storage = (function () {
   // worst possible moment to give up on store three of nine because store two
   // is still unhappy — salvage everything that can be salvaged.
   async function writeAll(data, bestEffort = false) {
-    for (const s of STORES) {
+    for (const s of DATA_STORES) {
       for (const rec of (data[s] || [])) {
         if (!bestEffort) { await put(s, rec); continue; }
         try { await put(s, rec); } catch (_) { /* keep going */ }
@@ -440,12 +477,12 @@ window.Storage = (function () {
     // restore is the one operation where "should" is not good enough.
     const rollback = mode === "replace" ? await exportAll() : null;
     try {
-      if (mode === "replace") await Promise.all(STORES.map(clearStore));
+      if (mode === "replace") await Promise.all(DATA_STORES.map(clearStore));
       await writeAll(data);
     } catch (err) {
       if (rollback) {
         try {
-          await Promise.all(STORES.map(clearStore));
+          await Promise.all(DATA_STORES.map(clearStore));
           await writeAll(rollback, true);
         } catch (_) { /* nothing further we can do; the original error is the one to report */ }
       }
