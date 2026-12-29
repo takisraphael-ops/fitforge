@@ -17,7 +17,7 @@
 // pins the tap that does the same job.
 //
 //   node tests/swipe-to-log.js   (needs `python3 -m http.server 8199`)
-const { chromium } = require('/opt/node22/lib/node_modules/playwright/index.js');
+const { launchBrowser } = require('./_pw');
 const path = require('path');
 const fs = require('fs');
 
@@ -38,7 +38,7 @@ const MEALS = [
 ];
 
 (async () => {
-  const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
+  const b = await launchBrowser();
   const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block', hasTouch: true });
   const page = await ctx.newPage();
   const errs = [];

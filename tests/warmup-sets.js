@@ -11,7 +11,7 @@
 // modules downstream of it giving the same answer to "does this count".
 //
 //   node tests/warmup-sets.js   (needs `python3 -m http.server 8199` at the repo root)
-const { chromium } = require('/opt/node22/lib/node_modules/playwright/index.js');
+const { launchBrowser } = require('./_pw');
 const fs = require('fs');
 const path = require('path');
 
@@ -25,7 +25,7 @@ const ROOT = path.join(__dirname, '..');
 const APP = fs.readFileSync(path.join(ROOT, 'js', 'app.js'), 'utf8');
 
 (async () => {
-  const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
+  const b = await launchBrowser();
   const c = await b.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block', hasTouch: true, isMobile: true });
   const page = await c.newPage();
   const errs = [];

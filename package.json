@@ -1,0 +1,12 @@
+{
+  "name": "fitforge",
+  "private": true,
+  "description": "Offline-first workout and nutrition tracker PWA (dev-only test harness manifest)",
+  "scripts": {
+    "test": "node tests/run-all.js",
+    "test:static": "node tests/version-check.js && node tests/run-all.js --check-only"
+  },
+  "devDependencies": {
+    "playwright": "1.65.1"
+  }
+}

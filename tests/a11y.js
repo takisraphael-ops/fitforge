@@ -15,7 +15,7 @@
 // attributes, it opens each dialog and asks where the focus actually went.
 //
 //   node tests/a11y.js   (needs `python3 -m http.server 8199` at the root)
-const { chromium } = require('/opt/node22/lib/node_modules/playwright/index.js');
+const { launchBrowser } = require('./_pw');
 const path = require('path');
 const fs = require('fs');
 
@@ -45,7 +45,7 @@ console.log('=== 1. the pieces exist ===');
 }
 
 (async () => {
-  const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
+  const b = await launchBrowser();
   // Block the service worker, as every other browser suite does. Without it a
   // version bump can activate a new worker mid-run, the app's own
   // controllerchange handler reloads the page, and whatever evaluate was in

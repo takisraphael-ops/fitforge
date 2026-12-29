@@ -10,10 +10,25 @@ or let `run-all.js` start one for you.
 
 ## `run-all.js`
 
-    node tests/run-all.js
+    npm install                       # dev-only: Playwright (no runtime deps/build)
+    npx playwright install chromium   # one-time browser install
+    npm test                          # or: node tests/run-all.js [--jobs=N] [--check-only]
 
-Runs everything and exits non-zero if anything fails. Starts a static server on
-8199 if one is not already up, and stops it afterwards.
+Runs everything and exits non-zero if anything fails. Before starting, it runs a
+static registry check (also runnable via `node tests/run-all.js --check-only`
+or `npm run test:static`) so no new test file can sit orphaned in `tests/`
+without being registered in `STATIC_SUITES`, `PARALLEL_SUITES`, `SERIAL_SUITES`,
+or the `IGNORED_FILES` helper allowlist (`run-all.js`, `_pw.js`, `ink.js`,
+`tap.js`).
+
+Static suites run first, then browser suites run across a bounded worker pool
+(`--jobs=N` or `FITFORGE_TEST_JOBS=N`, defaulting to `min(4, cpuCount)`) sharing
+a local static server on 8199 (or `FITFORGE_PORT`) that is stopped afterwards.
+Timing- and CPU-throttling-sensitive suites (`tab-loader`, `nav-motion`,
+`perf-budget`) run **serially** after the parallel pool drains. All browser
+suites load Playwright through `tests/_pw.js`, which uses the standard
+`playwright` package by default and honors optional `PLAYWRIGHT_MODULE_PATH` and
+`FITFORGE_CHROMIUM` (or `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH`) overrides.
 
 This is the one that matters. The recurring failure here was never a missing
 test — it was that nothing ran the tests. Five suites sat broken for months,

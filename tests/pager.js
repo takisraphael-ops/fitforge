@@ -8,7 +8,7 @@
 // those refusals has to land back on the behaviour the app had before.
 //
 //   node tests/pager.js   (needs `python3 -m http.server 8199` at the repo root)
-const { chromium } = require('/opt/node22/lib/node_modules/playwright/index.js');
+const { launchBrowser } = require('./_pw');
 
 let fails = 0;
 const check = (label, ok, detail = '') => {
@@ -21,7 +21,7 @@ const TABS = ['home', 'nutrition', 'stats', 'library'];
 const INK = require('./ink.js');
 
 (async () => {
-  const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
+  const b = await launchBrowser();
   const c = await b.newContext({
     viewport: { width: 390, height: 844 }, serviceWorkers: 'block', hasTouch: true
   });

@@ -35,7 +35,7 @@
 // before believing it — and if it fails twice, believe it.
 //
 //   node tests/perf-budget.js   (needs `python3 -m http.server 8199` at the repo root)
-const { chromium } = require('/opt/node22/lib/node_modules/playwright/index.js');
+const { launchBrowser } = require('./_pw');
 
 let fails = 0;
 const check = (label, ok, detail = '') => { if (!ok) fails++; console.log(`   ${ok ? 'PASS' : 'FAIL'}  ${label}${detail ? `  — ${detail}` : ''}`); };
@@ -47,7 +47,7 @@ const BOOT_RUNS = 4; // first run is discarded as cache warm-up
 const TABS = ['nutrition', 'stats', 'library', 'home'];
 
 (async () => {
-  const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
+  const b = await launchBrowser();
   const c = await b.newContext({ viewport: { width: 390, height: 900 }, serviceWorkers: 'block', hasTouch: true });
   const p = await c.newPage();
   const errs = [];

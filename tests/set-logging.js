@@ -10,7 +10,7 @@
 // tap was intercepted and the run died there rather than testing anything.
 //
 //   node tests/set-logging.js   (needs `python3 -m http.server 8199` at the repo root)
-const { chromium } = require('/opt/node22/lib/node_modules/playwright/index.js');
+const { launchBrowser } = require('./_pw');
 const path = require('path');
 const fs = require('fs');
 const SS = process.env.FITFORGE_SHOTS || path.resolve(__dirname, '..', '.shots');
@@ -21,7 +21,7 @@ let fails = 0;
 const check = (label, ok, detail = '') => { if (!ok) fails++; console.log(`   ${ok ? 'PASS' : 'FAIL'}  ${label}${detail ? `  — ${detail}` : ''}`); };
 
 (async () => {
-  const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
+  const b = await launchBrowser();
   const c = await b.newContext({ viewport: { width: 390, height: 900 }, serviceWorkers: 'block', hasTouch: true });
   const page = await c.newPage();
   const errs = [];

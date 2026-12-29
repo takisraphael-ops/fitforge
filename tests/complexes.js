@@ -17,7 +17,7 @@
 // buried in a description someone has to go looking for.
 //
 //   node tests/complexes.js   (needs `python3 -m http.server 8199`)
-const { chromium } = require('/opt/node22/lib/node_modules/playwright/index.js');
+const { launchBrowser } = require('./_pw');
 const path = require('path');
 const fs = require('fs');
 
@@ -163,7 +163,7 @@ console.log('\n=== 2. the lifts that had to exist first ===');
 
 // ================= 3. on screen ===========================================
 (async () => {
-  const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
+  const b = await launchBrowser();
   const c = await b.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block', hasTouch: true });
   const page = await c.newPage();
   const errs = [];

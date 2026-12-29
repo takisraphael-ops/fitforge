@@ -18,7 +18,7 @@
 // thing like the 0.72 survives.
 //
 //   node tests/strength-standards.js   (needs `python3 -m http.server 8199`)
-const { chromium } = require('/opt/node22/lib/node_modules/playwright/index.js');
+const { launchBrowser } = require('./_pw');
 const path = require('path');
 const fs = require('fs');
 
@@ -112,7 +112,7 @@ const literal = (name) => {
 
   // ================= 4. through the app ==================================
   console.log('\n=== 4. the tier a card actually shows ===');
-  const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
+  const b = await launchBrowser();
   const c = await b.newContext({ viewport: { width: 390, height: 900 }, serviceWorkers: 'block', hasTouch: true });
   const page = await c.newPage();
   const errs = [];

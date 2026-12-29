@@ -21,7 +21,7 @@
 // row instead of eight — looks plausible.
 //
 //   node tests/benchmarks.js   (needs `python3 -m http.server 8199`)
-const { chromium } = require('/opt/node22/lib/node_modules/playwright/index.js');
+const { launchBrowser } = require('./_pw');
 const path = require('path');
 const fs = require('fs');
 
@@ -268,7 +268,7 @@ console.log('\n=== 2. Hyrox: all eight stations, or say so ===');
 
 // ================= 3. the two engine paths ================================
 (async () => {
-  const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
+  const b = await launchBrowser();
   const c = await b.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block', hasTouch: true });
   const page = await c.newPage();
   const errs = [];

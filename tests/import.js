@@ -18,7 +18,7 @@
 // asserts the data that was already there is byte-for-byte still there.
 //
 //   node tests/import.js   (needs `python3 -m http.server 8199` at the repo root)
-const { chromium } = require('/opt/node22/lib/node_modules/playwright/index.js');
+const { launchBrowser } = require('./_pw');
 
 let fails = 0;
 const check = (label, ok, detail = '') => {
@@ -74,7 +74,7 @@ const REJECT = [
 ];
 
 (async () => {
-  const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
+  const b = await launchBrowser();
   const c = await b.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
   const page = await c.newPage();
   const errs = [];

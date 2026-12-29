@@ -19,7 +19,7 @@
 //      and Home still has to render something that answers the question.
 //
 //   node tests/muscle-map.js   (needs `python3 -m http.server 8199` at the repo root)
-const { chromium } = require('/opt/node22/lib/node_modules/playwright/index.js');
+const { launchBrowser } = require('./_pw');
 const path = require('path');
 const fs = require('fs');
 const SS = process.env.FITFORGE_SHOTS || path.resolve(__dirname, '..', '.shots');
@@ -84,7 +84,7 @@ const seed = async (opts) => {
 };
 
 (async () => {
-  const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
+  const b = await launchBrowser();
   const errs = [];
 
   // One page per scenario: the fallback case has to block a script at load.

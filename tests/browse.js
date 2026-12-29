@@ -21,7 +21,7 @@
 // because then there would be no body-part filter at all; section 7 pins that.
 //
 //   node tests/browse.js   (needs `python3 -m http.server 8199`)
-const { chromium } = require('/opt/node22/lib/node_modules/playwright/index.js');
+const { launchBrowser } = require('./_pw');
 const path = require('path');
 const fs = require('fs');
 
@@ -43,7 +43,7 @@ const countIn = (p, g, s) => DB.filter((e) =>
   tx(e).pillar === p && (!g || tx(e).group === g) && (!s || tx(e).sub === s)).length;
 
 (async () => {
-  const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
+  const b = await launchBrowser();
   const c = await b.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block', hasTouch: true });
   const page = await c.newPage();
   const errs = [];

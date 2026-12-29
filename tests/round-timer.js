@@ -10,7 +10,7 @@
 // that height, so every row of the readout is checked against its own chord.
 //
 //   node tests/round-timer.js   (needs `python3 -m http.server 8199` at the repo root)
-const { chromium } = require('/opt/node22/lib/node_modules/playwright/index.js');
+const { launchBrowser } = require('./_pw');
 const path = require('path');
 const fs = require('fs');
 const SS = process.env.FITFORGE_SHOTS || path.resolve(__dirname, '..', '.shots');
@@ -30,7 +30,7 @@ const LABELS = [
 ];
 
 (async () => {
-  const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium', args: ['--autoplay-policy=no-user-gesture-required'] });
+  const b = await launchBrowser({ args: ['--autoplay-policy=no-user-gesture-required'] });
   const c = await b.newContext({ viewport: { width: 390, height: 900 }, serviceWorkers: 'block', hasTouch: true });
   const page = await c.newPage();
   const errs = [];

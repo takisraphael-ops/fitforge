@@ -8,7 +8,7 @@
 // in place and ticked.
 //
 //   node tests/past-session.js   (needs `python3 -m http.server 8199`)
-const { chromium } = require('/opt/node22/lib/node_modules/playwright/index.js');
+const { launchBrowser } = require('./_pw');
 
 let fails = 0;
 const check = (label, ok, detail = '') => {
@@ -17,7 +17,7 @@ const check = (label, ok, detail = '') => {
 };
 
 (async () => {
-  const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
+  const b = await launchBrowser();
   const c = await b.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block', hasTouch: true, isMobile: true });
   const p = await c.newPage();
 

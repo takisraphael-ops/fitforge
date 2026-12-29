@@ -9,7 +9,7 @@
 // element on the topmost layer, checks that elementFromPoint at its centre
 // actually lands on that element. It finds the whole class of bug, including
 // on screens that have no test at all.
-const { chromium } = require(process.env.PLAYWRIGHT_PATH || 'playwright');
+const { launchBrowser } = require('./_pw');
 const SS = process.env.SHOT_DIR || require('os').tmpdir();
 
 // Roots that, when present, own the screen. The audit only inspects the
@@ -153,7 +153,7 @@ window.__audit = async function (layerRoots) {
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 (async () => {
-  const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium', args: ['--autoplay-policy=no-user-gesture-required'] });
+  const b = await launchBrowser({ args: ['--autoplay-policy=no-user-gesture-required'] });
   const c = await b.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block', hasTouch: true });
   const page = await c.newPage();
   const errs = [];

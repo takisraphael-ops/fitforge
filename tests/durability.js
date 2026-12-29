@@ -9,7 +9,7 @@
 // fail against the silent version.
 //
 //   node tests/durability.js   (needs `python3 -m http.server 8199` at the repo root)
-const { chromium } = require('/opt/node22/lib/node_modules/playwright/index.js');
+const { launchBrowser } = require('./_pw');
 
 let fails = 0;
 const check = (label, ok, detail = '') => {
@@ -18,7 +18,7 @@ const check = (label, ok, detail = '') => {
 };
 
 (async () => {
-  const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
+  const b = await launchBrowser();
   const ctxOpts = { viewport: { width: 390, height: 844 }, serviceWorkers: 'block', hasTouch: true, isMobile: true };
 
   console.log('=== 1. a healthy browser: no banner, an honest Settings line ===');

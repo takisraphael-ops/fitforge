@@ -6,7 +6,7 @@
 // when the third was looked at closely.
 //
 //   node tests/nav-motion.js   (needs `python3 -m http.server 8199` at the repo root)
-const { chromium } = require('/opt/node22/lib/node_modules/playwright/index.js');
+const { launchBrowser } = require('./_pw');
 const fs = require('fs');
 const path = require('path');
 
@@ -85,7 +85,7 @@ function liftTabConstants() {
       `v=${s.v.toFixed(3)}`);
   }
 
-  const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
+  const b = await launchBrowser();
   const c = await b.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block', hasTouch: true });
   const page = await c.newPage();
   const errs = [];
