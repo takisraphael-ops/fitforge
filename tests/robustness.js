@@ -16,7 +16,7 @@
 // did not come from the app itself, so nothing else could have caught them.
 //
 //   node tests/robustness.js   (needs `python3 -m http.server 8199` at the repo root)
-const { chromium } = require('/opt/node22/lib/node_modules/playwright/index.js');
+const { launchBrowser } = require('./_pw');
 
 let fails = 0;
 const check = (label, ok, detail = '') => {
@@ -115,7 +115,7 @@ const SURFACES = [
 ];
 
 (async () => {
-  const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
+  const b = await launchBrowser();
   for (const c of CASES) {
     const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block', hasTouch: true });
     const page = await ctx.newPage();

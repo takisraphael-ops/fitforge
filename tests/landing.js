@@ -11,7 +11,7 @@
 // what is actually in storage rather than against itself.
 //
 //   node tests/landing.js   (needs `python3 -m http.server 8199` at the repo root)
-const { chromium } = require('/opt/node22/lib/node_modules/playwright/index.js');
+const { launchBrowser } = require('./_pw');
 const path = require('path');
 const fs = require('fs');
 const SS = process.env.FITFORGE_SHOTS || path.resolve(__dirname, '..', '.shots');
@@ -66,7 +66,7 @@ const seed = async (o) => {
 };
 
 (async () => {
-  const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
+  const b = await launchBrowser();
   const c = await b.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block', hasTouch: true });
   const page = await c.newPage();
   const errs = [];

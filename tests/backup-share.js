@@ -7,14 +7,14 @@
 // Chromium has neither) and drives the real export paths.
 //
 //   node tests/backup-share.js   (needs `python3 -m http.server 8199` at the repo root)
-const { chromium } = require('/opt/node22/lib/node_modules/playwright/index.js');
+const { launchBrowser } = require('./_pw');
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 let fails = 0;
 const check = (label, ok, detail = '') => { if (!ok) fails++; console.log(`   ${ok ? 'PASS' : 'FAIL'}  ${label}${detail ? `  — ${detail}` : ''}`); };
 
 (async () => {
-  const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
+  const b = await launchBrowser();
   const ctxOpts = { viewport: { width: 390, height: 900 }, serviceWorkers: 'block', hasTouch: true };
 
   const PREFS = { onboarded: true, sex: 'male', dob: '1995-04-12', heightCm: 180, warmupPrompt: false };

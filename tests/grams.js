@@ -6,7 +6,7 @@
 //   node tests/grams.js   (needs `python3 -m http.server 8199` at the repo root)
 const fs = require('fs');
 const path = require('path');
-const { chromium } = require('/opt/node22/lib/node_modules/playwright/index.js');
+const { launchBrowser } = require('./_pw');
 
 let fails = 0;
 const check = (label, ok, detail = '') => {
@@ -68,7 +68,7 @@ console.log('=== 1. every entry, dish or ingredient, is scalable and sane ===');
 
 // ---- live: the flow --------------------------------------------------------
 (async () => {
-  const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
+  const b = await launchBrowser();
   const ctxOpts = { viewport: { width: 390, height: 844 }, serviceWorkers: 'block', hasTouch: true, isMobile: true };
   const c = await b.newContext(ctxOpts);
   const p = await c.newPage();
