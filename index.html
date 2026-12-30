@@ -9,8 +9,9 @@
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="icon" href="./icons/icon-192.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+  <link rel="preload" href="./fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin />
   <!-- Inter is self-hosted; the @font-face rules live at the top of styles.css. -->
-  <link rel="stylesheet" href="./css/styles.css?v=292" />
+  <link rel="stylesheet" href="./css/styles.css?h=a1710c7e41" />
 </head>
 <body>
   <!-- Launch splash — orbit mark, plays once per load then fades into the app -->
@@ -57,24 +58,22 @@
     <header id="header" class="header"></header>
     <main id="main"></main>
   </div>
-  <!-- Cache-bust query so PWA clients cannot stick on old JS -->
-  <script src="./data/exercises.js?v=292"></script>
-  <script src="./data/meals.js?v=292"></script>
-  <script src="./data/ingredients.js?v=292"></script>
-  <script src="./data/sessions.js?v=292"></script>
-  <script src="./data/learn.js?v=292"></script>
-  <!-- After learn.js: the pattern guides are appended to LEARN_ARTICLES. -->
-  <script src="./data/diet-plans.js?v=292"></script>
-  <script src="./data/progressions.js?v=292"></script>
-  <script src="./data/disciplines.js?v=292"></script>
-  <script src="./js/meal-search.js?v=292"></script>
-  <script src="./js/diet-plan.js?v=292"></script>
-  <script src="./js/progression.js?v=292"></script>
-  <script src="./js/exercise-links.js?v=292"></script>
-  <script src="./js/utils.js?v=292"></script>
-  <script src="./js/storage.js?v=292"></script>
-  <script src="./js/body-map.js?v=292"></script>
-  <script src="./js/interval-runner.js?v=292"></script>
-  <script src="./js/app.js?v=292"></script>
+  <!-- Per-file SHA-256 ?h= hashes managed by tools/bump.js --sync.
+       Secondary datasets (learn, diet-plans, meals, ingredients) lazy-load via
+       js/lazy.js on first feature entry while staying in sw.js PRECACHE. -->
+  <script defer src="./data/exercises.js?h=ed55ade30f"></script>
+  <script defer src="./data/sessions.js?h=041f1e49bd"></script>
+  <script defer src="./data/progressions.js?h=867292e3da"></script>
+  <script defer src="./data/disciplines.js?h=663d1891d8"></script>
+  <script defer src="./js/meal-search.js?h=9f2a10bd2f"></script>
+  <script defer src="./js/diet-plan.js?h=4e29bfecb1"></script>
+  <script defer src="./js/progression.js?h=48a6b8c4e2"></script>
+  <script defer src="./js/exercise-links.js?h=800a1f6bdc"></script>
+  <script defer src="./js/utils.js?h=e7729283f4"></script>
+  <script defer src="./js/storage.js?h=aa2e8cc14b"></script>
+  <script defer src="./js/lazy.js?h=b0789c69af"></script>
+  <script defer src="./js/body-map.js?h=ab9153455b"></script>
+  <script defer src="./js/interval-runner.js?h=b9e4d9fecc"></script>
+  <script defer src="./js/app.js?h=5f4801da06"></script>
 </body>
 </html>

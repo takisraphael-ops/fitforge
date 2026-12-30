@@ -73,7 +73,7 @@ console.log('=== 1. every entry, dish or ingredient, is scalable and sane ===');
   const c = await b.newContext(ctxOpts);
   const p = await c.newPage();
   await p.goto('http://localhost:8199/index.html', { waitUntil: 'load' });
-  await p.waitForFunction(() => window.Storage && window.U && window.MEALS_DB);
+  await p.waitForFunction(() => window.Storage && window.U && window.Lazy);
   await p.evaluate(async () => {
     await Storage.clearAll();
     for (const [k, v] of Object.entries({ onboarded: true, sex: 'male', dob: '1990-01-01', heightCm: 180 })) await Storage.setPref(k, v);
@@ -81,6 +81,7 @@ console.log('=== 1. every entry, dish or ingredient, is scalable and sane ===');
   await p.reload({ waitUntil: 'load' });
   await p.waitForTimeout(2200);
   await p.evaluate(() => document.querySelectorAll('.splash').forEach(n => n.remove()));
+  await p.evaluate(() => window.Lazy.load('meals'));
 
   console.log('\n=== 2. search finds the raw ingredient, not just the dish ===');
   const hit = await p.evaluate(() => {
