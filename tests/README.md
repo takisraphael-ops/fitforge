@@ -703,3 +703,14 @@ out transient full-screen layers — the cold-start splash and the tab-transitio
 loader — which the old `.click()` calls sailed straight through.
 
 `reportTapMisses()` prints anything it refused to tap.
+
+## `sw-cache.js`
+
+Verifies the Phase 2 caching and lazy-loading invariants: secondary datasets
+(`learn.js`, `diet-plans.js`, `meals.js`, `ingredients.js`) stay off initial
+Home boot, every precached asset appears once with zero bare-URL duplicates in
+`sw.js` (and all 4 lazy datasets are precached on install), missing `.js`
+requests never fall back to `index.html`, offline cold-boot navigation into
+Nutrition and Learn renders cleanly with zero errors, and `tools/bump.js --check`
+enforces per-file SHA-256 invalidation.
+

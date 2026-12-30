@@ -2,6 +2,7 @@
 (function () {
   const $ = (sel) => document.querySelector(sel);
   const { el, clear } = U;
+  const ensureLazy = (group) => (window.Lazy ? window.Lazy.load(group) : Promise.resolve());
 
   // ============ Icons (inline SVG) ============
   const icons = {
@@ -11020,15 +11021,19 @@
       reserve" wins over "rep" at the same position. Ordinary words are
       excluded upstream by the `auto` flag — linking every "set" would turn a
       paragraph into a minefield. */
-  const AUTO_TERMS = (() => {
-    const terms = (window.LEARN_TERMS || []).filter((t) => t.auto);
-    return terms
+  let _autoTermsCache = null;
+  function getAutoTerms() {
+    if (_autoTermsCache) return _autoTermsCache;
+    if (!window.LEARN_TERMS) return [];
+    const terms = window.LEARN_TERMS.filter((t) => t.auto);
+    _autoTermsCache = terms
       .map((t) => {
         const forms = [t.label, ...(t.aliases || [])].sort((a, b) => b.length - a.length);
         return { term: t, re: new RegExp(`\\b(${forms.map(escapeRe).join("|")})\\b`, "i") };
       })
       .sort((a, b) => b.term.label.length - a.term.label.length);
-  })();
+    return _autoTermsCache;
+  }
 
   /** Where the Watch button points for an exercise: the curated clip if one
       has been picked, otherwise a search. Both callers go through here so they
@@ -11098,7 +11103,7 @@
     let rest = text;
     for (;;) {
       let best = null;
-      for (const c of AUTO_TERMS) {
+      for (const c of getAutoTerms()) {
         if (used.has(c.term.id)) continue;
         const m = c.re.exec(rest);
         if (m && (!best || m.index < best.index)) best = { c, index: m.index, matched: m[0] };
@@ -11153,7 +11158,8 @@
     if (releaseArticleFocus) { releaseArticleFocus(); releaseArticleFocus = null; }
   }
 
-  function openArticle(slug) {
+  async function openArticle(slug) {
+    await ensureLazy("learn");
     const a = articleBySlug(slug);
     if (!a) return;
     closeArticle();
@@ -11460,7 +11466,8 @@
 
   /** The list of patterns, reached from Nutrition. Reading comes first — each
       row opens the guide, which is where the decision is actually made. */
-  function openDietPlanPicker() {
+  async function openDietPlanPicker() {
+    await ensureLazy("learn");
     const body = el("div", {});
     body.appendChild(el("div", { class: "learn-note" }, window.DIET_PLAN_NOTE || ""));
     const list = el("div", { class: "plan-picker", "data-testid": "plan-picker" });
@@ -11779,7 +11786,7 @@
   }
 
   async function renderLibrary(view) {
-    const all = await getAllExercises();
+    const [all] = await Promise.all([getAllExercises(), ensureLazy("learn")]);
     const bwKg = await getBodyweightKg();
     const workouts = await Storage.getWorkouts();
 
@@ -12577,7 +12584,7 @@
   }
 
   async function openExerciseDetail(exerciseId, fallback = null) {
-    const all = await getAllExercises();
+    const [all] = await Promise.all([getAllExercises(), ensureLazy("learn")]);
     let ex = all.find(e => e.id === exerciseId);
     if (!ex && fallback) {
       ex = {
@@ -13938,6 +13945,7 @@
   // Saved meals shortcut — quick sheet to re-log a saved meal (optionally into
   // a specific section) or jump to create/edit one.
   async function openSavedMealsSheet(sectionHint = null, dateHint = null) {
+    if (state.prefs.dietPlanId) await ensureLazy("learn");
     const date = dateHint || U.todayISO();
     const isBackdated = date !== U.todayISO();
     const body = el("div", { "data-testid": "saved-sheet-body" });
@@ -14351,7 +14359,8 @@
     const panelIcon = (key) => el("span", { class: "npanel-icon", html: NICONS[key] || NICONS.other });
 
     const [meals, supplements, suppLogs, savedMeals] = await Promise.all([
-      Storage.getMeals(), Storage.getSupplements(), Storage.getSupplementLogs(), Storage.getMealTemplates()
+      Storage.getMeals(), Storage.getSupplements(), Storage.getSupplementLogs(), Storage.getMealTemplates(),
+      ensureLazy("meals"), ensureLazy("learn")
     ]);
     const savedCount = (savedMeals || []).length;
     const today = U.todayISO();
@@ -15393,7 +15402,8 @@
     });
   }
 
-  function openQuickAdd(sectionHint = null, dateHint = null) {
+  async function openQuickAdd(sectionHint = null, dateHint = null) {
+    await Promise.all([ensureLazy("meals"), state.prefs.dietPlanId ? ensureLazy("learn") : Promise.resolve()]);
     const db = window.MEALS_DB || [];
     const MS = window.MealSearch;
     if (!db.length || !MS) { openMealForm(null, sectionHint || "snack", dateHint); return; }
@@ -15571,6 +15581,7 @@
   }
 
   function openMealForm(existing = null, sectionHint = "breakfast", dateHint = null, opts = {}) {
+    if (state.prefs.dietPlanId) ensureLazy("learn").catch(() => {});
     const nameI = el("input", { class: "input", placeholder: "e.g. Chicken and rice", value: existing?.name || "" });
     const kcalI = el("input", { class: "input input-num", type: "number", inputmode: "numeric", placeholder: "kcal", value: existing?.kcal ?? "" });
     const proteinI = el("input", {

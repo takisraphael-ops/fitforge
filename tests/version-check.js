@@ -1,19 +1,21 @@
-// index.html, sw.js and every asset reference must agree on one version.
-//
-// They are three files that have to be edited together by hand, and that ritual
-// failed silently for ten releases: sw.js's PRECACHE stayed pinned at ?v=156
-// while index.html shipped ?v=165. Cache keys include the query string, so not
-// one precached script could serve a real request — the app kept working purely
-// on the runtime cache, which is exactly why nobody noticed.
+// index.html, js/lazy.js, js/app.js, and sw.js must stay in lockstep:
+//   * One release version across sw.js CACHE, app.js SW registration, and APP_VERSION.
+//   * Per-file SHA-256 ?h=<10-hex> hashes on every JS/CSS/data asset matching disk.
+//   * Zero duplicate base paths in sw.js PRECACHE (no bare + versioned doubling).
+//   * Every boot and lazy asset is precached with the exact matching hash.
+//   * Zero off-origin requests on the critical path; self-hosted fonts precached.
 //
 // Static, no browser. Run it before every release, or let run-all do it.
 //
 //   node tests/version-check.js
+const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..');
 const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
+const hashFile = (f) =>
+  crypto.createHash('sha256').update(fs.readFileSync(path.join(ROOT, f))).digest('hex').slice(0, 10);
 
 let fails = 0;
 const check = (label, ok, detail = '') => {
@@ -24,94 +26,123 @@ const check = (label, ok, detail = '') => {
 const index = read('index.html');
 const sw = read('sw.js');
 const app = read('js/app.js');
+const lazy = read('js/lazy.js');
 
-// --- what version does each file think it is? ---
-const indexVersions = [...new Set([...index.matchAll(/\?v=(\d+)/g)].map(m => m[1]))];
+const parseList = (src, name) => {
+  const m = src.match(new RegExp(`const ${name} = \\[([\\s\\S]*?)\\];`));
+  return m ? [...m[1].matchAll(/"([^"]+)"/g)].map(x => x[1]) : null;
+};
+
+// --- 1. release version lockstep across sw.js and app.js ---
 const cacheName = (sw.match(/fitforge-v(\d+)/) || [])[1];
 const appSw = (app.match(/sw\.js\?v=(\d+)/) || [])[1];
+const appVer = (app.match(/const APP_VERSION = (\d+);/) || [])[1];
 
-console.log('=== one version, three files ===');
-console.log(`  index.html assets : ${indexVersions.join(', ') || '(none)'}`);
+console.log('=== release version ===');
 console.log(`  sw.js CACHE       : ${cacheName || '(none)'}`);
 console.log(`  app.js SW register: ${appSw || '(none)'}`);
+console.log(`  app.js APP_VERSION: ${appVer || '(none)'}`);
 
-check('index.html uses a single version for every asset',
-  indexVersions.length === 1, indexVersions.join(', '));
-check('sw.js CACHE matches index.html', cacheName === indexVersions[0],
-  `${cacheName} vs ${indexVersions[0]}`);
-check("app.js's SW registration matches", appSw === indexVersions[0],
-  `${appSw} vs ${indexVersions[0]}`);
+check('sw.js CACHE matches app.js SW registration', !!cacheName && cacheName === appSw,
+  `${cacheName} vs ${appSw}`);
+check('app.js states an APP_VERSION', !!appVer, appVer || 'not found');
+check('APP_VERSION matches sw.js CACHE', !!appVer && appVer === cacheName,
+  `APP_VERSION ${appVer} vs cache ${cacheName}`);
 
-// --- sw.js must not hand-pin versions any more ---
+// --- 2. sw.js single-entry precache with per-file SHA-256 hashes ---
+const swHashed = parseList(sw, 'HASHED_ASSETS');
+const swStatic = parseList(sw, 'STATIC');
+const swShell = parseList(sw, 'SHELL');
+check('sw.js defines HASHED_ASSETS, STATIC, and SHELL lists',
+  Array.isArray(swHashed) && Array.isArray(swStatic) && Array.isArray(swShell));
+
 const swPins = [...new Set([...sw.matchAll(/["'`]\.\/[^"'`]*\?v=(\d+)/g)].map(m => m[1]))];
-check('sw.js hard-codes no asset versions of its own',
+check('sw.js hard-codes no ?v= asset versions of its own',
   swPins.length === 0, swPins.length ? `still pins ?v=${swPins.join(', ')}` : '');
 
-// --- every script index.html loads must be precachable ---
-const indexAssets = [...index.matchAll(/(?:src|href)="\.\/([^"?]+)(?:\?v=\d+)?"/g)]
-  .map(m => m[1])
-  .filter(f => /\.(js|css)$/.test(f));
-const swList = (sw.match(/const VERSIONED = \[([\s\S]*?)\];/) || [])[1] || '';
-const missing = indexAssets.filter(f => !swList.includes(f));
-check('every JS/CSS asset in index.html is in the precache list',
-  missing.length === 0, missing.join(', '));
+const swHashedMap = new Map();
+const swHashBad = [];
+for (const entry of (swHashed || [])) {
+  const m = entry.match(/^\.\/([^"?]+)\?h=([0-9a-f]{10})$/);
+  if (!m) { swHashBad.push(`malformed: ${entry}`); continue; }
+  const [, rel, h] = m;
+  swHashedMap.set(rel, h);
+  const full = path.join(ROOT, rel);
+  if (!fs.existsSync(full)) { swHashBad.push(`missing: ${rel}`); continue; }
+  const want = hashFile(rel);
+  if (h !== want) swHashBad.push(`${rel}: ${h} != ${want}`);
+}
+check('every sw.js HASHED_ASSETS entry exists and matches disk SHA-256',
+  swHashBad.length === 0, swHashBad.slice(0, 4).join('; '));
 
-// --- and each of those files actually exists ---
-const gone = indexAssets.filter(f => !fs.existsSync(path.join(ROOT, f)));
-check('every referenced asset exists on disk', gone.length === 0, gone.join(', '));
+const seenBase = new Map();
+const dupes = [];
+for (const entry of [...(swShell || []), ...(swStatic || []), ...(swHashed || [])]) {
+  const base = entry.split('?')[0];
+  if (seenBase.has(base)) dupes.push(`${base} (${seenBase.get(base)} & ${entry})`);
+  seenBase.set(base, entry);
+}
+check('sw.js PRECACHE has zero duplicate base paths',
+  dupes.length === 0, dupes.join(', '));
 
-// --- nothing may reach off-origin on the critical path ---
-//
-// An offline-first app cannot depend on a third party to boot. Inter used to
-// arrive from fonts.googleapis.com as a render-blocking stylesheet, which held
-// every script behind it (12.7s to DOMContentLoaded, against 122ms without it)
-// and never arrived at all offline. It is self-hosted now, and the service
-// worker deliberately passes cross-origin requests straight through — so
-// anything added here in future would be uncacheable and unavailable offline.
+// --- 3. index.html assets use exact ?h= hashes matching disk & sw.js ---
+const staleV = [...index.matchAll(/(?:src|href)="\.\/[^"?]+\?v=\d+"/g)].map(m => m[0]);
+check('index.html uses per-file ?h= instead of stale ?v=',
+  staleV.length === 0, staleV.join(', '));
+
+const indexAssets = [...index.matchAll(/(?:src|href)="\.\/([^"?]+)(?:\?h=([0-9a-f]+))?"/g)]
+  .filter(([, rel]) => /\.(js|css)$/.test(rel));
+const indexBad = [];
+for (const [, rel, h] of indexAssets) {
+  const full = path.join(ROOT, rel);
+  if (!h || h.length !== 10) { indexBad.push(`no ?h= on ${rel}`); continue; }
+  if (!fs.existsSync(full)) { indexBad.push(`missing ${rel}`); continue; }
+  const want = hashFile(rel);
+  if (h !== want) indexBad.push(`stale hash ${rel}: ${h} != ${want}`);
+  if (swHashedMap.get(rel) !== h) indexBad.push(`not in sw.js HASHED_ASSETS with matching hash: ${rel}`);
+}
+check('every JS/CSS asset in index.html matches disk hash and sw.js PRECACHE',
+  indexAssets.length > 0 && indexBad.length === 0, indexBad.slice(0, 4).join('; '));
+
+// --- 4. js/lazy.js assets match disk SHA-256 & are precached in sw.js ---
+const lazyBlock = (lazy.match(/const ASSETS = \{([\s\S]*?)\};/) || [])[1] || '';
+const lazyEntries = [...lazyBlock.matchAll(/"([^"]+)"\s*:\s*"([^"]+)"/g)].map(m => [m[1], m[2]]);
+const lazyBad = [];
+for (const [rel, url] of lazyEntries) {
+  const m = url.match(/^\.\/([^"?]+)\?h=([0-9a-f]{10})$/);
+  if (!m || m[1] !== rel) { lazyBad.push(`malformed: ${rel} -> ${url}`); continue; }
+  const full = path.join(ROOT, rel);
+  if (!fs.existsSync(full)) { lazyBad.push(`missing: ${rel}`); continue; }
+  const want = hashFile(rel);
+  if (m[2] !== want) lazyBad.push(`stale hash ${rel}: ${m[2]} != ${want}`);
+  if (swHashedMap.get(rel) !== want) lazyBad.push(`missing or mismatched in sw.js PRECACHE: ${rel}`);
+}
+check('every lazy asset in js/lazy.js matches disk hash and sw.js PRECACHE',
+  lazyEntries.length > 0 && lazyBad.length === 0, lazyBad.slice(0, 4).join('; '));
+
+// --- 5. nothing may reach off-origin on the critical path ---
 const offOrigin = [...index.matchAll(/(?:src|href)="(https?:\/\/[^"]+)"/g)].map(m => m[1]);
 check('index.html requests nothing from another origin',
   offOrigin.length === 0, offOrigin.join(', '));
 
-const cssUrls = [...fs.readFileSync(path.join(ROOT, 'css/styles.css'), 'utf8')
-  .matchAll(/url\(\s*["']?(https?:\/\/[^)"']+)/g)].map(m => m[1]);
+const css = read('css/styles.css');
+const cssUrls = [...css.matchAll(/url\(\s*["']?(https?:\/\/[^)"']+)/g)].map(m => m[1]);
 check('styles.css loads no remote fonts or images',
   cssUrls.length === 0, cssUrls.join(', '));
 
-// The font files themselves have to exist and be precached, or the first
-// offline launch renders in the fallback stack.
-const fontRefs = [...fs.readFileSync(path.join(ROOT, 'css/styles.css'), 'utf8')
-  .matchAll(/url\(\s*["']?\.\.\/(fonts\/[^)"']+)/g)].map(m => m[1]);
+// Self-hosted fonts must exist and be precached.
+const fontRefs = [...css.matchAll(/url\(\s*["']?\.\.\/(fonts\/[^)"']+)/g)].map(m => m[1]);
 check('the self-hosted fonts are referenced', fontRefs.length > 0, `${fontRefs.length} face(s)`);
 const missingFonts = fontRefs.filter(f => !fs.existsSync(path.join(ROOT, f)));
 check('every font file exists on disk', missingFonts.length === 0, missingFonts.join(', '));
 const unprecached = fontRefs.filter(f => !sw.includes(f));
 check('every font file is in the precache list', unprecached.length === 0, unprecached.join(', '));
 
-// --- the default accent is stated in two files and must match ---
-//
-// styles.css carries a bare :root accent as well as one block per accent id.
-// The bare one is what paints the splash, because that is on screen before
-// app.js has read the stored preference and set data-accent. Change the
-// default in app.js alone and every cold launch opens on the old colour for
-// about a second and then swaps — which reads as a bug in the splash rather
-// than as the stale default it is.
-const css = fs.readFileSync(path.join(ROOT, 'css/styles.css'), 'utf8');
-const appjs = fs.readFileSync(path.join(ROOT, 'js/app.js'), 'utf8');
-
-// The version is now stated in four places, and Settings prints one of them.
-// A stale constant there is worse than none: it would name the wrong build to
-// someone trying to work out what they are running.
-const appVer = (appjs.match(/const APP_VERSION = (\d+);/) || [])[1];
-check('app.js states an APP_VERSION', !!appVer, appVer || 'not found');
-check('and it matches the service worker cache', appVer === cacheName,
-  `APP_VERSION ${appVer} vs cache ${cacheName}`);
-
-const defAccent = (appjs.match(/const DEFAULT_ACCENT = "([a-z]+)"/) || [])[1];
+// --- 6. the default accent is stated in two files and must match ---
+const defAccent = (app.match(/const DEFAULT_ACCENT = "([a-z]+)"/) || [])[1];
 check('app.js names a default accent', !!defAccent, defAccent || 'not found');
 
 if (defAccent) {
-  // Pull the tokens for the default from its own light and dark blocks, then
-  // from whatever the bare :root and .dark say before any attribute is set.
   const tokens = (block) => {
     const out = {};
     for (const m of block.matchAll(/(--(?:accent|accent-hover|accent-soft|on-accent))\s*:\s*([^;]+);/g)) {
@@ -124,7 +155,6 @@ if (defAccent) {
     const m = css.match(re);
     return m ? tokens(m[1]) : null;
   };
-  // The bare declarations: everything before the first data-accent block.
   const bare = css.slice(0, css.indexOf('[data-accent='));
   const lightBare = tokens(bare.slice(0, bare.indexOf('.dark')));
   const darkBare = tokens(bare.slice(bare.indexOf('.dark')));

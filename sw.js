@@ -1,18 +1,38 @@
-// Service Worker — network-first for app code so bug fixes propagate, cache-first for icons/fonts
-// IMPORTANT: bump CACHE version whenever app JS/CSS/HTML changes materially so old clients recover.
+// Service Worker — content-hashed persistent asset cache + network-first shell.
+// IMPORTANT: bump CACHE version (via `node tools/bump.js`) whenever releasing,
+// and run `node tools/bump.js --sync` whenever JS/CSS/data changes so per-file
+// SHA-256 hashes stay aligned across index.html, js/lazy.js, and sw.js.
 const CACHE = "fitforge-v292";
-// Derived from CACHE, not hand-listed. This was pinned at ?v=156 while the app
-// shipped ?v=165 — and cache keys include the query string, so not one
-// precached script could ever serve a real request. The list and the version
-// were three files apart and drifted for ten releases without a sound.
-const V = CACHE.replace("fitforge-v", "");
-const VERSIONED = [
-  "./css/styles.css", "./js/app.js", "./js/storage.js", "./js/utils.js",
-  "./js/body-map.js", "./js/interval-runner.js", "./js/meal-search.js",
-  "./js/diet-plan.js", "./js/progression.js", "./js/exercise-links.js",
-  "./data/exercises.js", "./data/meals.js", "./data/ingredients.js", "./data/sessions.js", "./data/learn.js",
-  "./data/diet-plans.js", "./data/progressions.js", "./data/disciplines.js"
+const ASSET_CACHE = "fitforge-assets";
+
+// Single canonical entry per JS/CSS/data asset (no bare + ?v= doubling).
+// Unchanged hashed URLs are preserved in ASSET_CACHE across releases so an
+// app-only edit never re-downloads untouched datasets or styles.
+// BEGIN_HASHED_ASSETS (managed by tools/bump.js --sync)
+const HASHED_ASSETS = [
+  "./css/styles.css?h=a1710c7e41",
+  "./data/diet-plans.js?h=60d9efbc23",
+  "./data/disciplines.js?h=663d1891d8",
+  "./data/exercises.js?h=ed55ade30f",
+  "./data/ingredients.js?h=b266b0af47",
+  "./data/learn.js?h=7cdb72753a",
+  "./data/meals.js?h=d3c4ca5a1a",
+  "./data/progressions.js?h=867292e3da",
+  "./data/sessions.js?h=041f1e49bd",
+  "./js/app.js?h=5f4801da06",
+  "./js/body-map.js?h=ab9153455b",
+  "./js/diet-plan.js?h=4e29bfecb1",
+  "./js/exercise-links.js?h=800a1f6bdc",
+  "./js/interval-runner.js?h=b9e4d9fecc",
+  "./js/lazy.js?h=b0789c69af",
+  "./js/meal-search.js?h=9f2a10bd2f",
+  "./js/progression.js?h=48a6b8c4e2",
+  "./js/storage.js?h=aa2e8cc14b",
+  "./js/utils.js?h=e7729283f4"
 ];
+// END_HASHED_ASSETS
+
+const SHELL = ["./", "./index.html"];
 // Never versioned: the font binaries are content-addressed by name and change
 // only if the typeface itself is replaced. styles.css references them without
 // a query, so they must be cached without one.
@@ -21,24 +41,40 @@ const STATIC = [
   "./icons/icon-192.png", "./icons/icon-512.png", "./icons/apple-touch-icon.png",
   "./fonts/inter-latin.woff2", "./fonts/inter-latin-ext.woff2"
 ];
-const PRECACHE = [
-  "./", "./index.html",
-  ...VERSIONED.map(u => `${u}?v=${V}`),
-  ...VERSIONED,                                   // bare URLs, for direct hits
-  ...STATIC
-];
+const SHELL_AND_STATIC = [...SHELL, ...STATIC];
+const PRECACHE = [...SHELL_AND_STATIC, ...HASHED_ASSETS];
+const HASHED_SET = new Set(HASHED_ASSETS.map(u => new URL(u, self.location.href).href));
 
 self.addEventListener("install", (e) => {
   e.waitUntil(
-    caches.open(CACHE).then(c => c.addAll(PRECACHE)).then(() => self.skipWaiting())
+    Promise.all([
+      caches.open(CACHE).then(c => c.addAll(SHELL_AND_STATIC)),
+      caches.open(ASSET_CACHE).then(async (assets) => {
+        // Fetch only newly hashed entries; unchanged files stay in ASSET_CACHE.
+        const missing = [];
+        for (const u of HASHED_ASSETS) {
+          const hit = await assets.match(u);
+          if (!hit) missing.push(u);
+        }
+        if (missing.length) await assets.addAll(missing);
+      })
+    ]).then(() => self.skipWaiting())
   );
 });
 
 self.addEventListener("activate", (e) => {
   e.waitUntil(
-    caches.keys()
-      .then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k))))
-      .then(() => self.clients.claim())
+    Promise.all([
+      caches.keys().then(keys =>
+        Promise.all(keys.filter(k => k !== CACHE && k !== ASSET_CACHE).map(k => caches.delete(k)))
+      ),
+      caches.open(ASSET_CACHE).then(async (assets) => {
+        const reqs = await assets.keys();
+        await Promise.all(
+          reqs.filter(req => !HASHED_SET.has(req.url)).map(req => assets.delete(req))
+        );
+      })
+    ]).then(() => self.clients.claim())
   );
 });
 
@@ -46,12 +82,29 @@ self.addEventListener("message", (e) => {
   if (e.data === "SKIP_WAITING") self.skipWaiting();
 });
 
-// Network-first for HTML/JS/CSS/JSON so users get fresh code when online.
-// Cache-first for static images/icons/fonts.
+// Content-hashed assets: cache-first from ASSET_CACHE (immutable by URL hash).
+// Navigations / unhashed app code: network-first with a 2s timeout race.
+// Static images/icons/fonts: cache-first from CACHE.
 self.addEventListener("fetch", (e) => {
   if (e.request.method !== "GET") return;
   const url = new URL(e.request.url);
-  if (url.origin !== self.location.origin) return; // let cross-origin (e.g. Google Fonts) pass through
+  if (url.origin !== self.location.origin) return; // let cross-origin requests pass through
+
+  // Case 1: known content-hashed asset (immutable for a given ?h=).
+  if (HASHED_SET.has(url.href)) {
+    e.respondWith(
+      caches.open(ASSET_CACHE).then(async (assets) => {
+        const cached = await assets.match(e.request);
+        if (cached) return cached;
+        const res = await fetch(e.request);
+        if (res && res.status === 200 && res.type === "basic") {
+          assets.put(e.request, res.clone());
+        }
+        return res;
+      })
+    );
+    return;
+  }
 
   const dest = e.request.destination;
   const isAppCode = ["document", "script", "style", "worker", ""].includes(dest) ||
@@ -60,31 +113,46 @@ self.addEventListener("fetch", (e) => {
                     url.pathname.endsWith(".css") ||
                     url.pathname === "/" || url.pathname === "";
 
+  // Case 2: app shell / navigations / unhashed script or style hits.
   if (isAppCode) {
     // Network-first, but only for as long as the network deserves. Without a
     // timeout the cache was consulted ONLY after fetch rejected — so on wifi
     // you are joined to but that never routes (gyms, hotels, captive portals)
     // launch hung on the splash for the browser's own multi-tens-of-seconds
-    // timeout with a complete cache sitting unused. That is the everyday
-    // offline case, and it looked like the app was broken.
+    // timeout with a complete cache sitting unused.
     const NET_MS = 2000;
     const fromNet = fetch(e.request).then(res => {
       if (res && res.status === 200 && res.type === "basic") {
-        const clone = res.clone();
-        caches.open(CACHE).then(c => c.put(e.request, clone));
+        // Cache only shell/navigations in CACHE; never pollute ASSET_CACHE
+        // with unhashed bare URLs or error responses.
+        const isShell = dest === "document" ||
+                        url.pathname === "/" ||
+                        url.pathname === "" ||
+                        url.pathname.endsWith(".html");
+        if (isShell) {
+          const clone = res.clone();
+          caches.open(CACHE).then(c => c.put(e.request, clone));
+        }
       }
       return res;
     });
     e.respondWith(
-      caches.match(e.request).then(cached => {
-        if (!cached) // Only a navigation may fall back to the shell. Handing index.html to a
-        // <script> tag returns HTML with status 200 and yields
-        // "Unexpected token '<'" and a white screen — a failure that looks
-        // nothing like the network problem it actually is.
-        return fromNet.catch(() =>
-          dest === "document" ? caches.match("./index.html") : Response.error());
+      caches.match(e.request).then(async (exact) => {
+        // Fall back to ignoreSearch only for non-document hits so a bare URL
+        // like ./js/app.js can resolve to ./js/app.js?h=<hash> while a missing
+        // file like ./js/does-not-exist.js still misses and never gets HTML.
+        const cached = exact || (dest !== "document"
+          ? await caches.match(e.request, { ignoreSearch: true })
+          : undefined);
+        if (!cached) {
+          // Only a navigation may fall back to the shell. Handing index.html to a
+          // <script> tag returns HTML with status 200 and yields
+          // "Unexpected token '<'" and a white screen.
+          return fromNet.catch(() =>
+            dest === "document" ? caches.match("./index.html") : Response.error());
+        }
         // We have a copy: race it. Slow network yields to cache, and the fetch
-        // still completes in the background to refresh it for next time.
+        // still completes in the background to refresh the shell for next time.
         return Promise.race([
           fromNet.catch(() => cached),
           new Promise(resolve => setTimeout(() => resolve(cached), NET_MS))
@@ -92,7 +160,7 @@ self.addEventListener("fetch", (e) => {
       })
     );
   } else {
-    // Cache-first for images/icons/etc.
+    // Case 3: cache-first for images/icons/fonts.
     e.respondWith(
       caches.match(e.request).then(cached =>
         cached || fetch(e.request).then(res => {
