@@ -35,6 +35,85 @@
     prefs: {}              // { kcalGoal, kcalGoalMode, sex, age, heightCm, activityLevel, defaultRestSec, theme }
   };
 
+  // ============ Tab DOM cache & dirty-flag registry ============
+  const ALL_CACHE_TABS = ["home", "nutrition", "library", "stats", "history"];
+  const CACHEABLE_TABS = new Set(ALL_CACHE_TABS);
+  const STORE_TO_TABS = {
+    workouts: ALL_CACHE_TABS,
+    meals: ["home", "nutrition", "stats"],
+    customExercises: ["home", "library", "stats", "history"],
+    bodyweights: ["home", "nutrition", "library", "stats"],
+    templates: ["home", "library"],
+    mealTemplates: ["nutrition"],
+    supplements: ["nutrition"],
+    supplementLogs: ["nutrition"],
+    prefs: "all",
+    "*": "all",
+    fsHandles: []
+  };
+  const tabCache = new Map();     // tabId -> { view, key, epoch }
+  const dirtyTabs = new Set(ALL_CACHE_TABS);
+  const tabEpoch = { home: 0, nutrition: 0, library: 0, stats: 0, history: 0 };
+  let switchSeq = 0;
+  let libraryScrollHandler = null;
+  let storageWatched = false;
+
+  function markDirty(tabs) {
+    const list = (tabs === "all" || tabs === "*")
+      ? ALL_CACHE_TABS
+      : (Array.isArray(tabs) ? tabs : [tabs]);
+    for (const t of list) {
+      if (!CACHEABLE_TABS.has(t)) continue;
+      tabEpoch[t] += 1;
+      dirtyTabs.add(t);
+      tabCache.delete(t);
+    }
+  }
+
+  function hasRequiredLazyData(tab) {
+    if (!window.Lazy) return true;
+    if (tab === "nutrition") return window.Lazy.isLoaded("meals") && window.Lazy.isLoaded("learn");
+    if (tab === "library") return window.Lazy.isLoaded("learn");
+    return true;
+  }
+
+  function tabRenderKey(tab) {
+    const today = U.todayISO();
+    const activeW = state.activeWorkout ? state.activeWorkout.id : "";
+    const lazyState = window.Lazy
+      ? `${window.Lazy.isLoaded("meals") ? 1 : 0}${window.Lazy.isLoaded("learn") ? 1 : 0}`
+      : "11";
+    const flags = tab === "nutrition"
+      ? `${pulseSavedHero ? 1 : 0}:${pendingNutritionPanel || ""}`
+      : tab === "history"
+      ? `${finishFlourish ? 1 : 0}`
+      : tab === "library"
+      ? `${pendingPickerCat || ""}`
+      : "";
+    return `${today}|${activeW}|${lazyState}|${flags}`;
+  }
+
+  function getCachedTabView(tab) {
+    if (!CACHEABLE_TABS.has(tab) || dirtyTabs.has(tab)) return null;
+    const entry = tabCache.get(tab);
+    if (!entry) return null;
+    if (entry.epoch !== tabEpoch[tab]) return null;
+    if (entry.key !== tabRenderKey(tab)) return null;
+    if (!entry.view || entry.view.childElementCount === 0) return null;
+    if (entry.view.querySelector(".render-error")) return null;
+    return entry.view;
+  }
+
+  function storeTabCache(tab, view, startEpoch, hadOneShotFlag) {
+    if (!CACHEABLE_TABS.has(tab) || hadOneShotFlag) return;
+    if (!view || view.childElementCount === 0) return;
+    if (view.querySelector(".render-error")) return;
+    if (tabEpoch[tab] !== startEpoch) return;
+    if (!hasRequiredLazyData(tab)) return;
+    tabCache.set(tab, { view, key: tabRenderKey(tab), epoch: startEpoch });
+    dirtyTabs.delete(tab);
+  }
+
   // ============ Bootstrap ============
   // ---- One tab owns the live workout -------------------------------------
   //
@@ -60,6 +139,7 @@
     // Runner overlays hold their own copy of the session; they go too.
     document.querySelectorAll(".srun, .rest-overlay, [data-testid=\"rest-timer\"]").forEach(n => n.remove());
     toast("Workout continued in another tab");
+    markDirty("all");
     renderMain();
   }
 
@@ -1799,6 +1879,15 @@
   }
 
   function renderMain() {
+    const seq = ++switchSeq;
+    const tab = state.tab;
+    const isCacheable = CACHEABLE_TABS.has(tab);
+    const startEpoch = isCacheable ? tabEpoch[tab] : -1;
+    const hadOneShotFlag = (tab === "nutrition" && (pulseSavedHero || !!pendingNutritionPanel))
+      || (tab === "history" && finishFlourish)
+      || (tab === "library" && !!pendingPickerCat);
+    if (isCacheable) tabCache.delete(tab);
+
     applyDaypart();
     // No header bar anywhere: it carried the logo and nothing else, and the
     // mark now rides in Home's greeting row.
@@ -1814,10 +1903,11 @@
     // a blank screen with no dock and no way out but knowing to reload. The
     // page must always end this function navigable: an error state and the
     // dock, never a void.
-    let rendered = null;
+    let view = null, rendered = null, threw = false;
     try {
-      ({ rendered } = buildTabView(main));
+      ({ view, rendered } = buildTabView(main));
     } catch (err) {
+      threw = true;
       console.error("renderMain failed", err);
       renderMainError(main);
     }
@@ -1833,12 +1923,22 @@
     // rejected renderer surfaces instead of silently truncating the tab.
     const rollUp = () => requestAnimationFrame(() => applyCountUps(main));
     if (rendered && typeof rendered.then === "function") {
-      rendered.then(rollUp, (err) => {
+      rendered.then(() => {
+        if (isCacheable && !threw && seq === switchSeq && state.tab === tab && !main.querySelector(".render-error")) {
+          storeTabCache(tab, view, startEpoch, hadOneShotFlag);
+        }
+        rollUp();
+      }, (err) => {
         console.error("tab render failed", err);
         if (!main.querySelector(".render-error")) renderMainError(main);
         rollUp();
       });
-    } else rollUp();
+    } else {
+      if (isCacheable && !threw && seq === switchSeq && state.tab === tab && !main.querySelector(".render-error")) {
+        storeTabCache(tab, view, startEpoch, hadOneShotFlag);
+      }
+      rollUp();
+    }
   }
 
   /** The screen a failed render shows instead of a void. */
@@ -2070,10 +2170,34 @@
     // page is never taken apart: the tab is assembled in a container parked
     // off to the side, and #main is cleared only at the moment there is a
     // finished view to put in it.
-    const stage = makeTabStage();
+    const seq = ++switchSeq;
     nutritionScrollKey = null; nutritionScrollTop = 0;
     workoutScrollIdx = 0; workoutScrollTop = 0;
     state.tab = id;
+
+    // Fast path: reuse clean detached tab DOM without touching IndexedDB or
+    // rebuilding the view tree off screen.
+    if (!firstVisit) {
+      const cachedView = getCachedTabView(id);
+      if (cachedView) {
+        cachedView.style.transform = "";
+        cachedView.style.willChange = "";
+        cachedView.style.top = "";
+        cachedView.style.opacity = "";
+        cachedView.classList.remove("tab-ghost");
+        const doRender = () => { mountView(cachedView); window.scrollTo(0, 0); };
+        animateTabSwitch(!animate ? 0 : dir, doRender);
+        if (onShown) onShown();
+        return;
+      }
+    }
+
+    const stage = makeTabStage();
+    const isCacheable = CACHEABLE_TABS.has(id);
+    const startEpoch = isCacheable ? tabEpoch[id] : -1;
+    const hadOneShotFlag = (id === "nutrition" && (pulseSavedHero || !!pendingNutritionPanel))
+      || (id === "history" && finishFlourish)
+      || (id === "library" && !!pendingPickerCat);
 
     let staged;
     try {
@@ -2088,9 +2212,21 @@
       return;
     }
 
+    let renderFailed = false;
+    if (staged.rendered && typeof staged.rendered.then === "function") {
+      staged.rendered.then(null, () => { renderFailed = true; });
+    }
+
     const show = () => {
       if (stage.dataset.spent) return;
       stage.dataset.spent = "1";
+      if (seq !== switchSeq) {
+        stage.remove();
+        return;
+      }
+      if (isCacheable && !renderFailed && !staged.view.querySelector('[data-testid="render-error"]')) {
+        storeTabCache(id, staged.view, startEpoch, hadOneShotFlag);
+      }
       const doRender = () => { mountView(staged.view); window.scrollTo(0, 0); };
       stage.remove();
       animateTabSwitch((firstVisit || !animate) ? 0 : dir, doRender);
@@ -2265,7 +2401,10 @@
     // Clear any half-finished previous transition so rapid swipes stay clean.
     main.querySelectorAll(".view.tab-ghost").forEach(g => g.remove());
 
-    const ghost = oldView;
+    // Clone the outgoing view for the sliding ghost so cached tab DOM nodes
+    // are never mutated with .tab-ghost or inline transition styles.
+    const ghost = oldView.cloneNode(true);
+    ghost.querySelectorAll("[id]").forEach(n => n.removeAttribute("id"));
     ghost.classList.add("tab-ghost");
     // Where the reader actually was. The mount scrolls to the top and the
     // ghost is positioned from the top of #main, so without this the page you
@@ -2273,7 +2412,7 @@
     // a page you were not looking at, which reads as the previous page
     // flashing up.
     const leftAt = window.scrollY || 0;
-    main.removeChild(ghost);           // detach so renderMain's clear() won't destroy it
+    main.removeChild(oldView);         // detach live view untouched (may be cached)
     main.classList.add("tab-anim");
 
     doRender();                         // builds the new .view into #main (scrolls to top)
@@ -2489,20 +2628,14 @@
 
   function bumpDataStamp() { dataStamp++; }
 
-  // One wrap at startup beats a bump at every call site, which is the version
-  // that goes stale the first time someone adds a new write.
   function watchStorageWrites() {
-    if (typeof Storage === "undefined" || Storage.__stampWrapped) return;
-    for (const name of Object.keys(Storage)) {
-      if (!/^(save|delete|import|clear)/.test(name)) continue;
-      const fn = Storage[name];
-      if (typeof fn !== "function") continue;
-      Storage[name] = function (...args) {
-        bumpDataStamp();
-        return fn.apply(Storage, args);
-      };
-    }
-    Storage.__stampWrapped = true;
+    if (storageWatched || typeof Storage === "undefined" || typeof Storage.onChange !== "function") return;
+    storageWatched = true;
+    Storage.onChange(({ store }) => {
+      if (store === "fsHandles") return;
+      bumpDataStamp();
+      markDirty(Object.prototype.hasOwnProperty.call(STORE_TO_TABS, store) ? STORE_TO_TABS[store] : "all");
+    });
   }
 
   function snapshotPane(tabId) {
@@ -3794,7 +3927,7 @@
     // "You" tab: profile header (targets + setup/settings) then your stats.
     const headerHost = el("div", { "data-testid": "you-header" });
     view.appendChild(headerHost);
-    buildYouHeader().then(node => { if (node) headerHost.appendChild(node); });
+    const headerPromise = buildYouHeader().then(node => { if (node) headerHost.appendChild(node); });
 
     const seg = el("div", { class: "seg-control", "data-testid": "stats-seg" },
       el("button", {
@@ -3812,7 +3945,8 @@
     view.appendChild(seg);
     const inner = el("div");
     view.appendChild(inner);
-    if (state.tab === "history") renderHistory(inner); else renderStats(inner);
+    const contentPromise = state.tab === "history" ? renderHistory(inner) : renderStats(inner);
+    await Promise.all([headerPromise, contentPromise]);
   }
 
   // Profile header for the You tab — targets + setup/edit/settings entry points.
@@ -6936,6 +7070,7 @@
     startWorkoutTimer();
     // A fresh session belongs to the tab that started it.
     claimActiveWorkout();
+    markDirty("all");
     renderMain();
     // Offer movement prep once the session screen is up, so skipping it lands
     // you straight in the workout.
@@ -7926,6 +8061,7 @@
     if (state.workoutInterval) { clearInterval(state.workoutInterval); state.workoutInterval = null; }
     stopRestTimer();
     await Storage.setPref("activeWorkoutId", null);
+    markDirty("all");
     renderMain();
   }
 
@@ -8056,6 +8192,7 @@
 
     const finishedWorkout = w;
     state.activeWorkout = null;
+    markDirty("all");
     if (state.workoutInterval) { clearInterval(state.workoutInterval); state.workoutInterval = null; }
     stopRestTimer();
     // Offer to save as template if not started from one and has enough content
@@ -12281,9 +12418,17 @@
       }
     }
     let magRAF = null;
-    const scheduleMagnify = () => { if (magRAF) return; magRAF = requestAnimationFrame(() => { magRAF = null; applyMagnify(); }); };
+    const scheduleMagnify = () => {
+      if (!view.isConnected || magRAF) return;
+      magRAF = requestAnimationFrame(() => {
+        magRAF = null;
+        if (view.isConnected) applyMagnify();
+      });
+    };
     grid.addEventListener("scroll", scheduleMagnify, { passive: true });
-    window.addEventListener("scroll", scheduleMagnify, { passive: true });
+    if (libraryScrollHandler) window.removeEventListener("scroll", libraryScrollHandler);
+    libraryScrollHandler = scheduleMagnify;
+    window.addEventListener("scroll", libraryScrollHandler, { passive: true });
 
     function matchesActiveZone(ex) {
       if (!activeZone || activeZone === "all") return true;
@@ -18740,6 +18885,7 @@
       state.prefs = await loadPrefs();
       applyTheme(state.prefs.theme);
       applyAccent(state.prefs.accent);
+      markDirty("all");
       closeModal();
       renderMain();
       const bits = [];

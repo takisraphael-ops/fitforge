@@ -73,6 +73,18 @@ window.Storage = (function () {
   function onStorageHealth(cb) {
     if (typeof cb === "function") healthListeners.push(cb);
   }
+  const changeListeners = new Set();
+  function emitChange(store, op) {
+    const evt = { store, op };
+    for (const cb of changeListeners) {
+      try { cb(evt); } catch (_) { /* subscriber errors must never break storage writes */ }
+    }
+  }
+  function onChange(cb) {
+    if (typeof cb !== "function") return () => {};
+    changeListeners.add(cb);
+    return () => { changeListeners.delete(cb); };
+  }
   // Built from STORES so a new store can never be forgotten here — the
   // hardcoded literal this replaced was exactly one store behind the moment
   // fsHandles arrived, which would have crashed every memory-mode write.
@@ -204,6 +216,7 @@ window.Storage = (function () {
       memDeletes[store].delete(key);
       mem[store].set(key, payload);
       notifyHealth();
+      emitChange(store, "put");
       return payload;
     }
     return new Promise((res, rej) => {
@@ -213,6 +226,7 @@ window.Storage = (function () {
         req.onerror = () => rej(req.error || new Error("put failed"));
         tx.oncomplete = () => {
           if (key != null && (memDeletes[store].delete(key) | mem[store].delete(key))) notifyHealth();
+          emitChange(store, "put");
           res(payload);
         };
         tx.onerror = () => rej(tx.error || new Error("transaction failed"));
@@ -231,6 +245,7 @@ window.Storage = (function () {
       // moment the database reopens still holding the record.
       memDeletes[store].add(key);
       notifyHealth();
+      emitChange(store, "del");
       return;
     }
     return new Promise((res, rej) => {
@@ -240,6 +255,7 @@ window.Storage = (function () {
         req.onerror = () => rej(req.error || new Error("delete failed"));
         tx.oncomplete = () => {
           if (mem[store].delete(key) | memDeletes[store].delete(key)) notifyHealth();
+          emitChange(store, "del");
           res();
         };
         tx.onerror = () => rej(tx.error || new Error("transaction failed"));
@@ -283,13 +299,17 @@ window.Storage = (function () {
     const d = await open();
     if (!d) {
       mem[store].clear();
+      emitChange(store, "clearStore");
       return;
     }
     return new Promise((res, rej) => {
       try {
         const tx = d.transaction(store, "readwrite");
         tx.objectStore(store).clear();
-        tx.oncomplete = () => res();
+        tx.oncomplete = () => {
+          emitChange(store, "clearStore");
+          res();
+        };
         tx.onerror = () => rej(tx.error);
       } catch (err) {
         rej(err);
@@ -350,6 +370,7 @@ window.Storage = (function () {
       memDeletes[store].delete(key);
       mem[store].set(key, value);
       notifyHealth();
+      emitChange(store, "putRaw");
       return value;
     }
     return new Promise((res, rej) => {
@@ -358,6 +379,7 @@ window.Storage = (function () {
         tx.objectStore(store).put(value);
         tx.oncomplete = () => {
           if (key != null && (memDeletes[store].delete(key) | mem[store].delete(key))) notifyHealth();
+          emitChange(store, "putRaw");
           res(value);
         };
         tx.onerror = () => rej(tx.error || new Error("put failed"));
@@ -479,6 +501,7 @@ window.Storage = (function () {
     try {
       if (mode === "replace") await Promise.all(DATA_STORES.map(clearStore));
       await writeAll(data);
+      emitChange("*", "importAll");
     } catch (err) {
       if (rollback) {
         try {
@@ -486,12 +509,14 @@ window.Storage = (function () {
           await writeAll(rollback, true);
         } catch (_) { /* nothing further we can do; the original error is the one to report */ }
       }
+      emitChange("*", "importAll");
       throw err;
     }
   }
 
   async function clearAll() {
     await Promise.all(STORES.map(clearStore));
+    emitChange("*", "clearAll");
   }
 
   function isPersistent() { return usePersistent && !!db; }
@@ -514,7 +539,7 @@ window.Storage = (function () {
   }
 
   return {
-    open, isPersistent, requestPersistent, storageHealth, onStorageHealth,
+    open, isPersistent, requestPersistent, storageHealth, onStorageHealth, onChange,
     saveWorkout, getWorkouts, deleteWorkout, getWorkout,
     saveMeal, getMeals, deleteMeal,
     saveCustomExercise, getCustomExercises, deleteCustomExercise,
