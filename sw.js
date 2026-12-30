@@ -19,7 +19,7 @@ const HASHED_ASSETS = [
   "./data/meals.js?h=d3c4ca5a1a",
   "./data/progressions.js?h=867292e3da",
   "./data/sessions.js?h=041f1e49bd",
-  "./js/app.js?h=5f4801da06",
+  "./js/app.js?h=45c5ad469d",
   "./js/body-map.js?h=ab9153455b",
   "./js/diet-plan.js?h=4e29bfecb1",
   "./js/exercise-links.js?h=800a1f6bdc",
@@ -27,7 +27,7 @@ const HASHED_ASSETS = [
   "./js/lazy.js?h=b0789c69af",
   "./js/meal-search.js?h=9f2a10bd2f",
   "./js/progression.js?h=48a6b8c4e2",
-  "./js/storage.js?h=aa2e8cc14b",
+  "./js/storage.js?h=7893fabbe3",
   "./js/utils.js?h=e7729283f4"
 ];
 // END_HASHED_ASSETS

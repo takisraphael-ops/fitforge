@@ -24,14 +24,11 @@
 // phone approximation — because the unthrottled CI container boots in ~35 ms
 // and would be measuring itself, not the app a lifter holds.
 //
-// Measured at v291 under that throttle: boot median ≈ 126 ms; tab switch
-// median ≈ 520 ms. The tab figure is by design, not rot: since the staged-
-// swap redesign, a switch builds the destination completely off screen,
-// waits for it to stop growing, and only then swaps — a beat of latency
-// deliberately traded for never flashing a half-built page. The budgets sit
-// ~3–5× over those medians: wide enough to absorb scheduler jitter on shared
-// hardware, far too narrow to pass the order-of-magnitude rot this suite
-// exists to catch. If a budget fails without an obvious cause, re-run once
+// Measured at v292 with detached tab DOM caching under that throttle: boot
+// median ≈ 238 ms; warm tab switch median ≈ 22 ms (down from ≈ 903 ms before
+// caching). TAB_BUDGET_MS sits conservatively at 750 ms — wide enough for
+// noisy 2-vCPU CI runners while still catching any regression back to uncached
+// full-tab rebuilds. If a budget fails without an obvious cause, re-run once
 // before believing it — and if it fails twice, believe it.
 //
 //   node tests/perf-budget.js   (needs `python3 -m http.server 8199` at the repo root)
@@ -42,7 +39,7 @@ const check = (label, ok, detail = '') => { if (!ok) fails++; console.log(`   ${
 const median = (xs) => { const s = [...xs].sort((a, b) => a - b); return s[Math.floor(s.length / 2)]; };
 
 const BOOT_BUDGET_MS = 650;
-const TAB_BUDGET_MS = 1500;
+const TAB_BUDGET_MS = 750;
 const BOOT_RUNS = 4; // first run is discarded as cache warm-up
 const TABS = ['nutrition', 'stats', 'library', 'home'];
 

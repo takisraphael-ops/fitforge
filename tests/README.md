@@ -714,3 +714,14 @@ requests never fall back to `index.html`, offline cold-boot navigation into
 Nutrition and Learn renders cleanly with zero errors, and `tools/bump.js --check`
 enforces per-file SHA-256 invalidation.
 
+## `tab-cache.js`
+
+Verifies Phase 2.3 detached tab DOM caching and store-driven dirty flags:
+clean warm tab switches reuse the exact cached DOM node, mutations to
+`workouts`, `meals`, `bodyweights`, `prefs`, and `importAll("replace")`
+invalidate affected tabs immediately (while device-local `fsHandles` writes do
+not), rapid cold navigation never permanently caches a loading state, and
+cycling all tabs leaves one `.view`, one `<h1>`, zero duplicate `id`s, and the
+matching active dock button.
+
+
