@@ -16,7 +16,7 @@ const check = (label, ok, detail = '') => {
   console.log(`   ${ok ? 'PASS' : 'FAIL'}  ${label}${detail ? `  — ${detail}` : ''}`);
 };
 
-const SRC = fs.readFileSync(path.join(__dirname, '..', 'js', 'app.js'), 'utf8');
+const SRC = require('./_app-source').readAllAppSources();
 const INK = require('./ink.js');
 
 // stepSpring lives inside the app's IIFE, so reach it the way the strength

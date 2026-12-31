@@ -120,7 +120,7 @@ for (const [rel, url] of lazyEntries) {
 check('every lazy asset in js/lazy.js matches disk hash and sw.js PRECACHE',
   lazyEntries.length > 0 && lazyBad.length === 0, lazyBad.slice(0, 4).join('; '));
 
-// --- 4b. js/ff.js and modular js/ui & js/modals files are wired into index.html + sw.js ---
+// --- 4b. js/ff.js and all nested modular js/*/*.js files are wired into index.html + sw.js ---
 const walkJs = (relDir) => {
   const absDir = path.join(ROOT, relDir);
   if (!fs.existsSync(absDir)) return [];
@@ -132,7 +132,16 @@ const walkJs = (relDir) => {
   }
   return out.sort();
 };
-const modularFiles = ['js/ff.js', ...walkJs('js/ui'), ...walkJs('js/modals')];
+const walkNestedJs = () => {
+  const jsRoot = path.join(ROOT, 'js');
+  if (!fs.existsSync(jsRoot)) return [];
+  const out = [];
+  for (const entry of fs.readdirSync(jsRoot, { withFileTypes: true })) {
+    if (entry.isDirectory()) out.push(...walkJs(path.posix.join('js', entry.name)));
+  }
+  return out.sort();
+};
+const modularFiles = ['js/ff.js', ...walkNestedJs()];
 const modBad = [];
 for (const rel of modularFiles) {
   const full = path.join(ROOT, rel);
@@ -145,7 +154,7 @@ for (const rel of modularFiles) {
   else if (sm[1] !== want) modBad.push(`stale index.html hash for ${rel}: ${sm[1]} != ${want}`);
   if (swHashedMap.get(rel) !== want) modBad.push(`missing or mismatched in sw.js HASHED_ASSETS: ${rel}`);
 }
-check('every modular JS file (js/ff.js, js/ui/*, js/modals/*) is deferred in index.html and precached in sw.js',
+check('every modular JS file (js/ff.js, js/*/*.js) is deferred in index.html and precached in sw.js',
   modularFiles.length > 0 && modBad.length === 0, modBad.slice(0, 4).join('; ') || `${modularFiles.length} file(s)`);
 
 // --- 5. nothing may reach off-origin on the critical path ---

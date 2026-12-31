@@ -31,7 +31,7 @@ const check = (label, ok, detail = '') => {
 // Both tables live inside app.js's IIFE, so they cannot be reached from the
 // page. Lifted out of the source as plain literals instead — the same trick
 // tests/taxonomy.js uses on the data files.
-const APP = fs.readFileSync(path.resolve(__dirname, '..', 'js/app.js'), 'utf8');
+const APP = require('./_app-source').readAllAppSources();
 const literal = (name) => {
   const at = APP.search(new RegExp(`const ${name} = [\\[{]`));
   if (at < 0) return null;

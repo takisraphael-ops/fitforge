@@ -29,7 +29,7 @@ const ROOT = path.resolve(__dirname, '..');
 // ================= 1. the static promises =================
 console.log('=== 1. the pieces exist ===');
 {
-  const app = fs.readFileSync(path.join(ROOT, 'js/app.js'), 'utf8');
+  const app = require('./_app-source').readAllAppSources();
   const css = fs.readFileSync(path.join(ROOT, 'css/styles.css'), 'utf8');
   check('there is an sr-only utility', /\.sr-only\s*\{/.test(css));
   check('it is hidden visually but not from AT',

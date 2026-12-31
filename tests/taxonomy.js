@@ -187,7 +187,7 @@ console.log('\n=== 4. depth follows the content ===');
 // ================= 5. the names that were already taken ==================
 console.log('\n=== 5. no collision with the names already in use ===');
 {
-  const app = fs.readFileSync(path.join(ROOT, 'js/app.js'), 'utf8');
+  const app = require('./_app-source').readAllAppSources();
   // `group` is how supersets are grouped on a workout entry, and `pillar` is
   // on session templates. Nesting is what keeps those separate — flattening
   // taxon back out would silently overload both.

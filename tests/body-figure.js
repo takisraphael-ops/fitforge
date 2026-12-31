@@ -17,7 +17,7 @@ const check = (label, ok, detail = '') => {
   console.log(`   ${ok ? 'PASS' : 'FAIL'}  ${label}${detail ? `  — ${detail}` : ''}`);
 };
 
-const SRC = fs.readFileSync(path.join(__dirname, '..', 'js', 'app.js'), 'utf8');
+const SRC = require('./_app-source').readAllAppSources();
 
 // Which parts each category should light, read off the source rather than
 // restated here — a table stated twice is a table that drifts.

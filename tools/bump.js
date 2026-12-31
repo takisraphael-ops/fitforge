@@ -23,7 +23,6 @@ const LAZY_FILES = [
   'data/meals.js',
   'data/ingredients.js'
 ];
-const MODULAR_DIRS = ['js/ui', 'js/modals'];
 const BASE_HASHED_FILES = [
   'css/styles.css',
   'data/diet-plans.js',
@@ -63,9 +62,13 @@ function walkJs(relDir) {
 }
 
 function getModularFiles() {
+  const jsRoot = p('js');
+  if (!fs.existsSync(jsRoot)) return [];
   const files = new Set();
-  for (const dir of MODULAR_DIRS) {
-    for (const f of walkJs(dir)) files.add(f);
+  for (const entry of fs.readdirSync(jsRoot, { withFileTypes: true })) {
+    if (entry.isDirectory()) {
+      for (const f of walkJs(path.posix.join('js', entry.name))) files.add(f);
+    }
   }
   return [...files].sort();
 }
@@ -266,7 +269,7 @@ function checkHashes({ quiet = false } = {}) {
       problems.push(`index.html asset ${rel}?h=${h} does not match sw.js HASHED_ASSETS`);
     }
   }
-  // Ensure js/ff.js and every file under js/ui/ and js/modals/ is wired into both index.html and sw.js.
+  // Ensure js/ff.js and every nested file under js/*/*.js is wired into both index.html and sw.js.
   for (const rel of requiredInIndexAndSw) {
     if (!indexRefSet.has(rel)) {
       problems.push(`modular JS file orphaned off index.html: ${rel}`);
