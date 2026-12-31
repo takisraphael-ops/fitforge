@@ -22,7 +22,7 @@ const check = (label, ok, detail = '') => {
 };
 
 const ROOT = path.join(__dirname, '..');
-const APP = fs.readFileSync(path.join(ROOT, 'js', 'app.js'), 'utf8');
+const APP = require('./_app-source').readAllAppSources();
 
 (async () => {
   const b = await launchBrowser();

@@ -494,9 +494,7 @@ const seed = async (o) => {
     // The release steps 60px off the cap first, so no click fires and no
     // workout starts under the remaining checks.
     await open({ plan: TRAIN, todaySlot: 'preset-pull', weekWork: 2 });
-    const radialPath = path.resolve(__dirname, '..', 'js', 'ui', 'radial.js');
-    const src = (fs.existsSync(radialPath) ? fs.readFileSync(radialPath, 'utf8') + '\n' : '') +
-      fs.readFileSync(path.resolve(__dirname, '..', 'js', 'app.js'), 'utf8');
+    const src = require('./_app-source').readAllAppSources();
     const holdMs = Number((src.match(/RADIAL_HOLD_MS = (\d+)/) || [])[1]);
     const hintMs = Number((src.match(/RADIAL_HINT_MS = (\d+)/) || [])[1]);
     const at4 = await page.evaluate(() => {

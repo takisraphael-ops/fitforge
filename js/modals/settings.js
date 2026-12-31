@@ -18,12 +18,7 @@
       "getBodyweightKg",
       "hasLoggedBodyweight",
       "myKit",
-      "buildStorageHealthRow",
-      "buildAutoBackupRow",
-      "formatBackupWhen",
-      "exportData",
-      "exportCSV",
-      "importData",
+      "backup",
       "openProfileQuiz",
       "openModal",
       "closeModal",
@@ -40,11 +35,13 @@
       APP_VERSION, ACCENTS, DEFAULT_ACCENT, BACKUP_REMINDER_EVERY,
       GEAR_META, GEAR_ORDER, icons,
       applyAccent, syncThemeColorMeta, getBodyweightKg, hasLoggedBodyweight, myKit,
-      buildStorageHealthRow, buildAutoBackupRow, formatBackupWhen,
-      exportData, exportCSV, importData,
       openProfileQuiz, openModal, closeModal, confirmDialog,
       renderMain, toast, wheelField, wheelizeSelect, wheelRange
     } = ctx;
+    const {
+      buildStorageHealthRow, buildAutoBackupRow, formatBackupWhen,
+      exportData, exportCSV, importData
+    } = ctx.backup;
     const state = {
       get prefs() { return ctx.getPrefs(); },
       set prefs(v) { ctx.setPrefs(v); },

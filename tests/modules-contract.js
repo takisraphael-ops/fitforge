@@ -1,10 +1,10 @@
 // Module contract check for Phase 3 window.FF architecture.
 //
 // Guards:
-//   1. Static wiring: js/ff.js and every .js file under js/ui/ and js/modals/
-//      is loaded with <script defer> in index.html (ff.js first, modules before
+//   1. Static wiring: js/ff.js and every .js file under any js/<subdir>/ is
+//      loaded with <script defer> in index.html (ff.js first, modules before
 //      js/app.js), listed in sw.js HASHED_ASSETS with matching SHA-256 hash,
-//      and passes `node --check`.
+//      registers at least one FF module, and passes `node --check`.
 //   2. Runtime wiring: booting the app produces zero page errors, and
 //      window.FF.list() shows every registered module initialized 1:1 with
 //      a truthy API on window.FF.initialized[name].
@@ -18,16 +18,9 @@ const fs = require('fs');
 const path = require('path');
 const { spawnSync } = require('child_process');
 const { launchBrowser } = require('./_pw');
+const { ROOT, listNestedJsFiles } = require('./_app-source');
 
-const ROOT = path.resolve(__dirname, '..');
-const EXPECTED_MODULES = ['profileQuiz', 'radial', 'exercisePicker', 'settings'];
-const EXPECTED_FILES = [
-  'js/ff.js',
-  'js/modals/profile-quiz.js',
-  'js/ui/radial.js',
-  'js/ui/exercise-picker.js',
-  'js/modals/settings.js'
-];
+const BASELINE_MODULES = ['profileQuiz', 'radial', 'exercisePicker', 'settings'];
 
 let fails = 0;
 const check = (label, ok, detail = '') => {
@@ -38,25 +31,26 @@ const check = (label, ok, detail = '') => {
 const sha10 = (rel) =>
   crypto.createHash('sha256').update(fs.readFileSync(path.join(ROOT, rel))).digest('hex').slice(0, 10);
 
-function walkJs(relDir) {
-  const absDir = path.join(ROOT, relDir);
-  if (!fs.existsSync(absDir)) return [];
-  const out = [];
-  for (const entry of fs.readdirSync(absDir, { withFileTypes: true })) {
-    const childRel = path.posix.join(relDir, entry.name);
-    if (entry.isDirectory()) out.push(...walkJs(childRel));
-    else if (entry.isFile() && entry.name.endsWith('.js')) out.push(childRel);
-  }
-  return out.sort();
-}
-
 (async () => {
   // ================= 1. static wiring =================
   console.log('=== 1. static module wiring ===');
-  const discovered = ['js/ff.js', ...walkJs('js/ui'), ...walkJs('js/modals')];
-  const missingExpected = EXPECTED_FILES.filter(f => !discovered.includes(f));
-  check('expected Phase 3.1 & 3.2 module files exist on disk',
-    missingExpected.length === 0, missingExpected.join(', ') || `${discovered.length} files`);
+  const nestedFiles = listNestedJsFiles();
+  const discovered = ['js/ff.js', ...nestedFiles];
+  const expectedModules = new Set(BASELINE_MODULES);
+  const unregisteredFiles = [];
+
+  for (const rel of nestedFiles) {
+    const src = fs.readFileSync(path.join(ROOT, rel), 'utf8');
+    const regs = [...src.matchAll(/FF\.register\(\s*["']([^"']+)["']/g)].map(m => m[1]);
+    if (!regs.length) unregisteredFiles.push(rel);
+    for (const name of regs) expectedModules.add(name);
+  }
+
+  check('js/ff.js and nested js/*/*.js modules discovered dynamically',
+    nestedFiles.length >= 4 && fs.existsSync(path.join(ROOT, 'js/ff.js')),
+    `${discovered.length} files (${nestedFiles.length} nested)`);
+  check('every nested js/*/*.js file calls FF.register(...)',
+    unregisteredFiles.length === 0, unregisteredFiles.join(', '));
 
   const indexSrc = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
   const swSrc = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
@@ -97,7 +91,7 @@ function walkJs(relDir) {
 
   check('every modular JS file is loaded with defer and matching ?h= in index.html',
     badIndex.length === 0, badIndex.join('; '));
-  check('every js/ui/* and js/modals/* script loads after js/ff.js and before js/app.js',
+  check('every js/*/*.js script loads after js/ff.js and before js/app.js',
     badOrder.length === 0, badOrder.join(', '));
   check('every modular JS file is in sw.js HASHED_ASSETS with matching SHA-256',
     badSw.length === 0, badSw.join('; '));
@@ -138,9 +132,10 @@ function walkJs(relDir) {
 
     const regSorted = [...runtime.list.registered].sort();
     const initSorted = [...runtime.list.initialized].sort();
-    const missingExpectedMods = EXPECTED_MODULES.filter(m => !regSorted.includes(m));
+    const expectedSorted = [...expectedModules].sort();
+    const missingExpectedMods = expectedSorted.filter(m => !regSorted.includes(m));
 
-    check('window.FF registers all expected Phase 3.2 modules',
+    check('window.FF registers all discovered modules',
       missingExpectedMods.length === 0, regSorted.join(', '));
     check('every registered module is initialized 1:1 (no dangling modules)',
       JSON.stringify(regSorted) === JSON.stringify(initSorted),

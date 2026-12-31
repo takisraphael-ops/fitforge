@@ -188,7 +188,7 @@ const check = (label, ok, detail = '') => {
     // While the modal is up: the build line at its foot. version-check proves
     // the constant matches the service worker; this proves the line is
     // actually rendered — a constant nothing prints identifies no build.
-    const appjs = require('fs').readFileSync(require('path').join(__dirname, '..', 'js', 'app.js'), 'utf8');
+    const appjs = require('./_app-source').readAllAppSources();
     const srcVer = (appjs.match(/const APP_VERSION = (\d+);/) || [])[1];
     const verLine = await page.evaluate(() =>
       document.querySelector('[data-testid="settings-version"]')?.textContent || null);

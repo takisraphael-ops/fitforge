@@ -168,7 +168,7 @@ console.log('\n=== 2. Hyrox: all eight stations, or say so ===');
   console.log('\n   -- the kit --');
   // GEAR_ORDER is written out twice, in app.js and sessions.js, with a comment
   // saying they are kept in step. That is a promise, not a mechanism.
-  const appSrc = fs.readFileSync(path.join(ROOT, 'js/app.js'), 'utf8');
+  const appSrc = require('./_app-source').readAllAppSources();
   const sesSrc = fs.readFileSync(path.join(ROOT, 'data/sessions.js'), 'utf8');
   const order = (src) => (src.match(/const GEAR_ORDER = \[([\s\S]*?)\];/)[1].match(/"[^"]+"/g) || [])
     .map((x) => x.slice(1, -1));
@@ -236,7 +236,7 @@ console.log('\n=== 2. Hyrox: all eight stations, or say so ===');
 
     // The narrowing is implemented twice — sessions.js for presets, app.js
     // sessionMeta for user templates — with a comment promising they match.
-    const appSrc = fs.readFileSync(path.join(ROOT, 'js/app.js'), 'utf8');
+    const appSrc = require('./_app-source').readAllAppSources();
     const sesSrc = fs.readFileSync(path.join(ROOT, 'data/sessions.js'), 'utf8');
     const narrows = (src) => /\(e\.gear && e\.gear\.length\) \? e\.gear/.test(src);
     check('both gear derivations honour the override', narrows(appSrc) && narrows(sesSrc),

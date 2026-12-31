@@ -19,7 +19,7 @@ const HASHED_ASSETS = [
   "./data/meals.js?h=d3c4ca5a1a",
   "./data/progressions.js?h=867292e3da",
   "./data/sessions.js?h=041f1e49bd",
-  "./js/app.js?h=f6114fd723",
+  "./js/app.js?h=861b845150",
   "./js/body-map.js?h=ab9153455b",
   "./js/diet-plan.js?h=4e29bfecb1",
   "./js/exercise-links.js?h=800a1f6bdc",
@@ -28,12 +28,18 @@ const HASHED_ASSETS = [
   "./js/lazy.js?h=b0789c69af",
   "./js/meal-search.js?h=9f2a10bd2f",
   "./js/modals/profile-quiz.js?h=4cab0a095e",
-  "./js/modals/settings.js?h=e1f2321395",
+  "./js/modals/settings.js?h=23be8e8118",
   "./js/progression.js?h=48a6b8c4e2",
+  "./js/services/backup.js?h=f60bb3193a",
   "./js/storage.js?h=7893fabbe3",
   "./js/ui/exercise-picker.js?h=23af0eba8c",
   "./js/ui/radial.js?h=84656bcd63",
-  "./js/utils.js?h=e7729283f4"
+  "./js/utils.js?h=e7729283f4",
+  "./js/views/home.js?h=e7574942f8",
+  "./js/views/library.js?h=e81d0b42c7",
+  "./js/views/nutrition.js?h=5155f5c93b",
+  "./js/views/stats.js?h=d383394d4a",
+  "./js/views/workout.js?h=f5de8284e3"
 ];
 // END_HASHED_ASSETS
 

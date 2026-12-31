@@ -89,10 +89,11 @@ const SERIAL_SUITES = [
 
 // Non-suite JS files intentionally allowed in tests/.
 const IGNORED_FILES = new Set([
-  'run-all.js',  // this test runner
-  '_pw.js',      // shared Playwright loader & browser launcher helper
-  'ink.js',      // shared coverage helper imported by nav-motion.js and pager.js
-  'tap.js'       // documented reusable safeTap helper (see tests/README.md)
+  'run-all.js',      // this test runner
+  '_pw.js',          // shared Playwright loader & browser launcher helper
+  '_app-source.js',  // shared app source concatenation helper for static checks
+  'ink.js',          // shared coverage helper imported by nav-motion.js and pager.js
+  'tap.js'           // documented reusable safeTap helper (see tests/README.md)
 ]);
 
 const ALL_SUITES = [...STATIC_SUITES, ...PARALLEL_SUITES, ...SERIAL_SUITES];
