@@ -156,6 +156,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   const b = await launchBrowser({ args: ['--autoplay-policy=no-user-gesture-required'] });
   const c = await b.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block', hasTouch: true });
   const page = await c.newPage();
+  await page.addInitScript({ content: AUDIT });
   const errs = [];
   page.on('pageerror', e => errs.push('PAGEERR: ' + e.message));
 
@@ -187,15 +188,14 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   await page.waitForTimeout(600);
   await page.evaluate(() => { const s = document.getElementById('splash'); if (s) s.remove(); });
   await page.waitForTimeout(2200);
-  await page.addScriptTag({ content: AUDIT });
 
   const results = [];
   const check = async (name, setup, { shots = false, expectLayer = null } = {}) => {
     try { await setup(); } catch (e) { results.push({ name, error: String(e).slice(0, 120) }); return; }
     await sleep(900);
-    // The audit helper is lost on reload/navigation, so re-inject defensively.
+    // The audit helper is re-installed automatically on navigation via addInitScript.
     const has = await page.evaluate(() => typeof window.__audit === 'function');
-    if (!has) await page.addScriptTag({ content: AUDIT });
+    if (!has) await page.evaluate(AUDIT);
     const r = await page.evaluate(roots => window.__audit(roots), LAYER_ROOTS);
     // A sheet with nothing in it fails no reachability check — there is
     // nothing to cover. "Add exercise" opened an empty modal for a month

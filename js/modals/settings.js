@@ -696,6 +696,31 @@
           "Changes how weights and distances are shown and entered. Everything already logged is converted on screen, not rewritten — food macros stay in grams either way.")
       );
 
+      const dateLocaleBtn = (loc, label, sub) => el("button", {
+        class: "seg-btn" + ((state.prefs.dateLocale || "auto") === loc ? " active" : ""),
+        type: "button", "data-testid": `date-locale-${loc}`,
+        on: { click: async () => {
+          if ((state.prefs.dateLocale || "auto") === loc) return;
+          state.prefs.dateLocale = loc;
+          U.setDateLocale(loc);
+          await Storage.setPref("dateLocale", loc);
+          closeModal();
+          renderMain();
+          toast(loc === "auto" ? "Using browser date format" : `Date format set to ${label}`);
+          openSettings();
+        } }
+      }, el("span", {}, label), el("span", { class: "seg-btn-sub" }, sub));
+
+      const dateFormatSection = el("div", {},
+        el("div", { class: "settings-section-title mt-16" }, "Date format"),
+        el("div", { class: "seg-control seg-control-block" },
+          dateLocaleBtn("auto", "Auto", "Browser"),
+          dateLocaleBtn("en-GB", "UK", "31 Dec"),
+          dateLocaleBtn("en-US", "US", "Dec 31")),
+        el("div", { class: "text-xs text-faint", style: "margin-top: 6px" },
+          "Controls how dates are displayed on screen. Stored logs and backup exports always use ISO YYYY-MM-DD.")
+      );
+
       const appearanceSection = el("div", {},
         el("div", { class: "settings-section-title mt-16" }, "Appearance"),
         el("div", { class: "seg-control seg-control-block" }, themeLight, themeDark),
@@ -721,6 +746,7 @@
 
         appearanceSection,
         unitsSection,
+        dateFormatSection,
 
         el("div", { class: "settings-section-title mt-16", "data-step": "1" }, "1 · Body"),
         el("div", { class: "text-xs text-faint", style: "margin: -4px 0 10px" },
@@ -880,8 +906,10 @@
               lastBackupAt: null,
               backupSnoozedUntil: null,
               theme: null,
-              accent: null
+              accent: null,
+              dateLocale: "auto"
             };
+            U.setDateLocale("auto");
             state.activeWorkout = null;
             closeModal();
             renderMain();

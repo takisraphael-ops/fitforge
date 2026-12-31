@@ -247,8 +247,7 @@
       try {
         const d = new Date(iso);
         if (!Number.isFinite(d.getTime())) return "Unknown";
-        // Prefer UK date; include time when useful.
-        return d.toLocaleString("en-GB", {
+        return d.toLocaleString(U.getDateLocale(), {
           day: "2-digit", month: "short", year: "numeric",
           hour: "2-digit", minute: "2-digit"
         });
@@ -529,8 +528,9 @@
     function chooseImportMode(summary, fileName) {
       return new Promise((resolve) => {
         closeModal();
+        const ac = new AbortController();
         let settled = false;
-        const done = (v) => { if (settled) return; settled = true; closeModal(); resolve(v); };
+        const done = (v) => { if (settled) return; settled = true; ac.abort(); closeModal(); resolve(v); };
         const overlay = el("div", { class: "modal-overlay", id: "modal-overlay",
           on: { click: (e) => { if (e.target === overlay) done(null); } } });
         const modal = el("div", { class: "modal modal-sm" });
@@ -582,10 +582,9 @@
         overlay.appendChild(modal);
         document.body.appendChild(overlay);
         const onKey = (e) => {
-          if (settled) { document.removeEventListener("keydown", onKey); return; }
-          if (e.key === "Escape") { document.removeEventListener("keydown", onKey); done(null); }
+          if (e.key === "Escape") done(null);
         };
-        document.addEventListener("keydown", onKey);
+        document.addEventListener("keydown", onKey, { signal: ac.signal });
       });
     }
 

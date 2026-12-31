@@ -21,7 +21,8 @@ const check = (label, ok, detail = '') => {
   const boot = async (seed, arg) => {
     await p.goto('http://localhost:8199/index.html', { waitUntil: 'load' });
     await p.waitForFunction(() => window.Storage && window.U);
-    await p.evaluate(async ({ fn, a }) => { await Storage.clearAll(); await eval(`(${fn})`)(a); }, { fn: seed.toString(), a: arg });
+    await p.evaluate(() => Storage.clearAll());
+    await p.evaluate(seed, arg);
     await p.reload({ waitUntil: 'load' });
     await p.waitForTimeout(2400);
     await p.evaluate(() => document.querySelectorAll('.splash').forEach(n => n.remove()));

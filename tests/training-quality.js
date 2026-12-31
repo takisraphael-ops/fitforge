@@ -17,11 +17,8 @@ const PREFS = { onboarded: true, guidedSets: false, warmupPrompt: false, radialD
 async function bootWith(p, seed) {
   await p.goto('http://localhost:8199/index.html', { waitUntil: 'load' });
   await p.waitForFunction(() => window.Storage && window.U);
-  await p.evaluate(async (fn) => {
-    await Storage.clearAll();
-    // eslint-disable-next-line no-eval
-    await eval(`(${fn})`)();
-  }, seed.toString());
+  await p.evaluate(() => Storage.clearAll());
+  await p.evaluate(seed);
   await p.reload({ waitUntil: 'load' });
   await p.waitForTimeout(2400);
   await p.evaluate(() => document.querySelectorAll('.splash').forEach(n => n.remove()));

@@ -42,6 +42,7 @@ const BASE_HASHED_FILES = [
   'js/lazy.js',
   'js/meal-search.js',
   'js/progression.js',
+  'js/splash.js',
   'js/storage.js',
   'js/utils.js'
 ];

@@ -36,7 +36,8 @@ console.log('=== 1. the README matches the code ===');
   const boot = async (seed) => {
     await p.goto('http://localhost:8199/index.html', { waitUntil: 'load' });
     await p.waitForFunction(() => window.Storage && window.U);
-    await p.evaluate(async (fn) => { await Storage.clearAll(); await eval(`(${fn})`)(); }, seed.toString());
+    await p.evaluate(() => Storage.clearAll());
+    await p.evaluate(seed);
     await p.reload({ waitUntil: 'load' });
     await p.waitForTimeout(2000);
     await p.evaluate(() => document.querySelectorAll('.splash').forEach(n => n.remove()));
@@ -210,16 +211,18 @@ console.log('=== 1. the README matches the code ===');
   // Splash: the app hands readiness to the splash rather than racing it.
   const splashWired = await p2.evaluate(async () => {
     const html = await (await fetch('/index.html')).text();
+    const splash = await (await fetch('/js/splash.js')).text();
     const app = await (await fetch('/js/app.js')).text();
     return {
-      exposes: /__ffSplashDone/.test(html),
+      linked: /<script\s+src="\.\/js\/splash\.js\?h=[0-9a-f]{10}"><\/script>/.test(html),
+      exposes: /__ffSplashDone/.test(splash),
       called: /__ffSplashDone/.test(app),
-      noFixedHold: !/hold = reduce \? 300 : 1400/.test(html),
-      failsafe: /setTimeout\(done, 4000\)/.test(html)
+      noFixedHold: !/hold = reduce \? 300 : 1400/.test(splash),
+      failsafe: /setTimeout\(done, 4000\)/.test(splash)
     };
   });
   check('the splash is dismissed by readiness, not a stopwatch',
-    splashWired.exposes && splashWired.called && splashWired.noFixedHold, JSON.stringify(splashWired));
+    splashWired.linked && splashWired.exposes && splashWired.called && splashWired.noFixedHold, JSON.stringify(splashWired));
   check('with a failsafe if boot never reports in', splashWired.failsafe);
   await p2.close();
 
