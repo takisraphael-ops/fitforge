@@ -724,4 +724,14 @@ not), rapid cold navigation never permanently caches a loading state, and
 cycling all tabs leaves one `.view`, one `<h1>`, zero duplicate `id`s, and the
 matching active dock button.
 
+## `modules-contract.js`
+
+Verifies the Phase 3 `window.FF` module contract: `js/ff.js` and every `.js`
+file under `js/ui/` and `js/modals/` is loaded with `<script defer>` in
+`index.html` (in order before `js/app.js`), precached in `sw.js`
+`HASHED_ASSETS` with the matching SHA-256 hash, passes `node --check`, boots
+with zero page errors, initializes every registered module 1:1 in
+`window.FF.list()`, and enforces `FF.assertDeps`, `FF.init`, and `FF.register`
+error guards.
+
 

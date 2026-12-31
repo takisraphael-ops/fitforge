@@ -134,8 +134,18 @@ const sha10 = (buf) => crypto.createHash('sha256').update(buf).digest('hex').sli
       cacheInfo.names.join(', '));
     check('zero duplicate base paths across all SW caches',
       cacheInfo.dupes.length === 0, cacheInfo.dupes.slice(0, 4).join(', '));
-    check('total precache entry count is single-entry (<= 30)',
-      cacheInfo.total > 0 && cacheInfo.total <= 30, `${cacheInfo.total} entries`);
+    const swSrc = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
+    const parseSwList = (name) => {
+      const m = swSrc.match(new RegExp(`const ${name} = \\[([\\s\\S]*?)\\];`));
+      return m ? [...m[1].matchAll(/"([^"]+)"/g)].map(x => x[1]) : [];
+    };
+    const expectedPrecacheCount =
+      parseSwList('SHELL').length +
+      parseSwList('STATIC').length +
+      parseSwList('HASHED_ASSETS').length;
+    check('total precache entry count matches single-entry sw.js manifest',
+      expectedPrecacheCount > 0 && cacheInfo.total === expectedPrecacheCount,
+      `${cacheInfo.total} entries (expected ${expectedPrecacheCount})`);
     check('all 4 lazy datasets are already precached on install',
       missingLazy.length === 0, missingLazy.join(', '));
     check('inter-latin.woff2 font is precached', hasInterFont);

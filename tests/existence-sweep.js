@@ -18,8 +18,17 @@ const JS_DIR = path.resolve(__dirname, '../js');
 const DIR = path.resolve(process.argv[2] || __dirname);
 
 // ---------- 1. which testids belong to something a finger can operate ----------
-const app = fs.readdirSync(JS_DIR).filter(f => f.endsWith('.js'))
-  .map(f => fs.readFileSync(path.join(JS_DIR, f), 'utf8')).join('\n;\n');
+function walkJs(dir) {
+  const out = [];
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) out.push(...walkJs(full));
+    else if (entry.isFile() && entry.name.endsWith('.js')) out.push(full);
+  }
+  return out.sort();
+}
+const app = walkJs(JS_DIR)
+  .map(f => fs.readFileSync(f, 'utf8')).join('\n;\n');
 const interactive = new Map(); // testid (or prefix) -> why
 
 // Walk every `el("tag", { ... "data-testid": X ... })` and decide from the tag

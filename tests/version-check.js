@@ -120,6 +120,34 @@ for (const [rel, url] of lazyEntries) {
 check('every lazy asset in js/lazy.js matches disk hash and sw.js PRECACHE',
   lazyEntries.length > 0 && lazyBad.length === 0, lazyBad.slice(0, 4).join('; '));
 
+// --- 4b. js/ff.js and modular js/ui & js/modals files are wired into index.html + sw.js ---
+const walkJs = (relDir) => {
+  const absDir = path.join(ROOT, relDir);
+  if (!fs.existsSync(absDir)) return [];
+  const out = [];
+  for (const entry of fs.readdirSync(absDir, { withFileTypes: true })) {
+    const childRel = path.posix.join(relDir, entry.name);
+    if (entry.isDirectory()) out.push(...walkJs(childRel));
+    else if (entry.isFile() && entry.name.endsWith('.js')) out.push(childRel);
+  }
+  return out.sort();
+};
+const modularFiles = ['js/ff.js', ...walkJs('js/ui'), ...walkJs('js/modals')];
+const modBad = [];
+for (const rel of modularFiles) {
+  const full = path.join(ROOT, rel);
+  if (!fs.existsSync(full)) { modBad.push(`missing on disk: ${rel}`); continue; }
+  const want = hashFile(rel);
+  const esc = rel.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const scriptRe = new RegExp(`<script\\s+defer\\s+src="\\.\\/${esc}\\?h=([0-9a-f]{10})"\\s*><\\/script>`);
+  const sm = index.match(scriptRe);
+  if (!sm) modBad.push(`missing <script defer> in index.html: ${rel}`);
+  else if (sm[1] !== want) modBad.push(`stale index.html hash for ${rel}: ${sm[1]} != ${want}`);
+  if (swHashedMap.get(rel) !== want) modBad.push(`missing or mismatched in sw.js HASHED_ASSETS: ${rel}`);
+}
+check('every modular JS file (js/ff.js, js/ui/*, js/modals/*) is deferred in index.html and precached in sw.js',
+  modularFiles.length > 0 && modBad.length === 0, modBad.slice(0, 4).join('; ') || `${modularFiles.length} file(s)`);
+
 // --- 5. nothing may reach off-origin on the critical path ---
 const offOrigin = [...index.matchAll(/(?:src|href)="(https?:\/\/[^"]+)"/g)].map(m => m[1]);
 check('index.html requests nothing from another origin',
