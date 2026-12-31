@@ -48,8 +48,7 @@
         if (!open) return;
         const o = open;
         open = null;
-        document.removeEventListener("keydown", o.onKey, true);
-        document.removeEventListener("pointermove", o.onMove, true);
+        o.ac.abort();
         o.overlay.remove();
       }
 
@@ -466,9 +465,10 @@
         // way to keep moves coming once the thumb leaves the control, but it is
         // allowed to fail, and if it does the aim goes dead the moment you move
         // — which is the only thing this menu is for.
+        const ac = new AbortController();
         const onMove = (e) => aim(e.clientX, e.clientY);
-        document.addEventListener("keydown", onKey, true);
-        document.addEventListener("pointermove", onMove, true);
+        document.addEventListener("keydown", onKey, { capture: true, signal: ac.signal });
+        document.addEventListener("pointermove", onMove, { capture: true, signal: ac.signal });
         scrim.addEventListener("pointerdown", () => close());
 
         document.body.appendChild(overlay);
@@ -477,7 +477,7 @@
         // the thumb to actually go somewhere.
         // baseX/baseY are where the menu was summoned from, kept so a repaint can
         // lay the next level out from the same origin the first one used.
-        open = { overlay, slices, cx: ax, cy: ay, onKey, onMove, active: null,
+        open = { overlay, slices, cx: ax, cy: ay, ac, active: null,
           ring: !!ring, ringline: painted.ringline, hub: painted.hub,
           baseX: cx, baseY: cy, fromX: startX, fromY: startY };
         buzz(12);

@@ -85,7 +85,7 @@
       if (!runnerState) return;
       const o = runnerState;
       runnerState = null;
-      document.removeEventListener("keydown", o.onKey, true);
+      o.ac.abort();
       if (o.releaseFocus) o.releaseFocus();
       o.overlay.remove();
       if (dismiss) guidedDismissed = true;
@@ -491,11 +491,12 @@
       const onKey = (e) => {
         if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); closeSetRunner(); renderMainKeepScroll(); }
       };
-      document.addEventListener("keydown", onKey, true);
+      const ac = new AbortController();
+      document.addEventListener("keydown", onKey, { capture: true, signal: ac.signal });
       document.body.appendChild(overlay);
       // paint() is what renderRestTimer calls; it is a no-op mid-commit so the
       // screen never shows the set that is in the middle of being logged.
-      runnerState = { overlay, onKey, paint: () => { if (!committing) render(); } };
+      runnerState = { overlay, ac, paint: () => { if (!committing) render(); } };
       render();
       // After the first render, so there is a LOG SET button to land on.
       releaseRunnerFocus = trapFocus(overlay, { initial: overlay.querySelector('[data-testid="srun-log"]') });

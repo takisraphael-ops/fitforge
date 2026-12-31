@@ -10,7 +10,7 @@ const ASSET_CACHE = "fitforge-assets";
 // app-only edit never re-downloads untouched datasets or styles.
 // BEGIN_HASHED_ASSETS (managed by tools/bump.js --sync)
 const HASHED_ASSETS = [
-  "./css/styles.css?h=a1710c7e41",
+  "./css/styles.css?h=3c2cb1eae3",
   "./data/diet-plans.js?h=60d9efbc23",
   "./data/disciplines.js?h=663d1891d8",
   "./data/exercises.js?h=ed55ade30f",
@@ -19,27 +19,28 @@ const HASHED_ASSETS = [
   "./data/meals.js?h=d3c4ca5a1a",
   "./data/progressions.js?h=867292e3da",
   "./data/sessions.js?h=041f1e49bd",
-  "./js/app.js?h=861b845150",
+  "./js/app.js?h=7bcc921532",
   "./js/body-map.js?h=ab9153455b",
   "./js/diet-plan.js?h=4e29bfecb1",
   "./js/exercise-links.js?h=800a1f6bdc",
   "./js/ff.js?h=6d56cfceae",
-  "./js/interval-runner.js?h=b9e4d9fecc",
+  "./js/interval-runner.js?h=729039c41b",
   "./js/lazy.js?h=b0789c69af",
   "./js/meal-search.js?h=9f2a10bd2f",
   "./js/modals/profile-quiz.js?h=4cab0a095e",
-  "./js/modals/settings.js?h=23be8e8118",
+  "./js/modals/settings.js?h=36e8f353bc",
   "./js/progression.js?h=48a6b8c4e2",
-  "./js/services/backup.js?h=f60bb3193a",
+  "./js/services/backup.js?h=96c478d01f",
+  "./js/splash.js?h=24555cb18b",
   "./js/storage.js?h=7893fabbe3",
   "./js/ui/exercise-picker.js?h=23af0eba8c",
-  "./js/ui/radial.js?h=84656bcd63",
-  "./js/utils.js?h=e7729283f4",
-  "./js/views/home.js?h=e7574942f8",
-  "./js/views/library.js?h=e81d0b42c7",
+  "./js/ui/radial.js?h=2851e0f2bb",
+  "./js/utils.js?h=da7c337bcd",
+  "./js/views/home.js?h=110459dadb",
+  "./js/views/library.js?h=9fe342df04",
   "./js/views/nutrition.js?h=5155f5c93b",
   "./js/views/stats.js?h=d383394d4a",
-  "./js/views/workout.js?h=f5de8284e3"
+  "./js/views/workout.js?h=73cc80e6af"
 ];
 // END_HASHED_ASSETS
 

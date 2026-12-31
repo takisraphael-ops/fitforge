@@ -55,7 +55,7 @@
   const dirtyTabs = new Set(ALL_CACHE_TABS);
   const tabEpoch = { home: 0, nutrition: 0, library: 0, stats: 0, history: 0 };
   let switchSeq = 0;
-  let libraryScrollHandler = null;
+  let libraryScrollController = null;
   let storageWatched = false;
 
   function markDirty(tabs) {
@@ -281,13 +281,13 @@
     }
     // iOS only lets an AudioContext open inside a user gesture. Take the very
     // first one, so every later cue has a live context to schedule onto.
+    const unlockAc = new AbortController();
     const unlockAudio = () => {
       try { IntervalRunner.unlock(); } catch (_) {}
-      document.removeEventListener("pointerdown", unlockAudio);
-      document.removeEventListener("keydown", unlockAudio);
+      unlockAc.abort();
     };
-    document.addEventListener("pointerdown", unlockAudio, { once: false });
-    document.addEventListener("keydown", unlockAudio, { once: false });
+    document.addEventListener("pointerdown", unlockAudio, { signal: unlockAc.signal });
+    document.addEventListener("keydown", unlockAudio, { signal: unlockAc.signal });
 
     migrateTimedHolds();
     render();
@@ -767,8 +767,11 @@
     // rendering pounds against a restored metric profile.
     const units = pick("units", U.DEFAULT_UNITS);
     U.setUnits(units);
+    const dateLocale = pick("dateLocale", "auto");
+    U.setDateLocale(dateLocale);
     return {
       units,
+      dateLocale,
       profileName: pick("profileName", ""),
       kcalGoal: pick("kcalGoal", 2200),
       // auto = Mifflin/TDEE budget; manual = user override
@@ -2338,17 +2341,18 @@
     // each of three tabs, on a fresh install. The animation is decoration; a
     // finger on the screen is someone who has finished looking at it.
     let hold = null, gone = false;
+    const ac = new AbortController();
     const dismiss = () => {
       if (gone) return;
       gone = true;
       clearTimeout(hold);
-      document.removeEventListener("keydown", onKey, true);
+      ac.abort();
       overlay.classList.add("tabload-out");   // also drops pointer-events
       setTimeout(() => overlay.remove(), 430);
     };
     const onKey = () => dismiss();
     overlay.addEventListener("pointerdown", dismiss);
-    document.addEventListener("keydown", onKey, true);
+    document.addEventListener("keydown", onKey, { capture: true, signal: ac.signal });
     hold = setTimeout(dismiss, 1500);
   }
 
@@ -2917,7 +2921,7 @@
 
   function closeNumPad() {
     if (!numpadState) return;
-    document.removeEventListener("keydown", numpadState.keyHandler, true);
+    numpadState.ac.abort();
     const input = numpadState.input;
     numpadState.overlay.remove();
     numpadState = null;
@@ -3203,8 +3207,9 @@
       else return;
       e.preventDefault(); e.stopPropagation();
     };
-    document.addEventListener("keydown", keyHandler, true);
-    numpadState = { overlay, input, keyHandler };
+    const ac = new AbortController();
+    document.addEventListener("keydown", keyHandler, { capture: true, signal: ac.signal });
+    numpadState = { overlay, input, ac };
   }
 
   /**
@@ -3222,13 +3227,14 @@
   function openForkSheet({ label, testid, panels, tip }) {
     const overlay = el("div", { class: "qa-fork-overlay", "data-testid": testid, role: "dialog", "aria-modal": "true", "aria-label": label });
     function onKey(e) { if (e.key === "Escape") { e.preventDefault(); close(); } }
+    const ac = new AbortController();
     let release = null;
     const close = () => {
-      document.removeEventListener("keydown", onKey, true);
+      ac.abort();
       overlay.remove();
       if (release) { release(); release = null; }
     };
-    document.addEventListener("keydown", onKey, true);
+    document.addEventListener("keydown", onKey, { capture: true, signal: ac.signal });
 
     const CLOSE_ART = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg>`;
     const nodes = panels.map((p) => el("button", {
@@ -4789,19 +4795,20 @@
   // the top of the dock. One listener at a time: renderWorkout runs on every
   // re-render, and adding a fresh resize handler each time would pile them up
   // against nodes that are no longer on the page.
-  let pickerFitHandler = null;
+  let pickerFitController = null;
   function fitPickerScreen(host) {
+    if (pickerFitController) pickerFitController.abort();
+    const ac = new AbortController();
+    pickerFitController = ac;
     const fit = () => {
-      if (!host.isConnected) return;
+      if (!host.isConnected) { ac.abort(); return; }
       const top = host.getBoundingClientRect().top;
       const dock = document.querySelector(".dock");
       const floor = dock ? dock.getBoundingClientRect().top : window.innerHeight;
       const h = Math.round(floor - top - 8);
       if (h > 240) host.style.height = h + "px";
     };
-    if (pickerFitHandler) window.removeEventListener("resize", pickerFitHandler);
-    pickerFitHandler = fit;
-    window.addEventListener("resize", fit);
+    window.addEventListener("resize", fit, { signal: ac.signal });
     requestAnimationFrame(() => requestAnimationFrame(fit));
   }
 
@@ -5311,7 +5318,7 @@
 
   function suggestedName() {
     const d = new Date();
-    const weekday = d.toLocaleDateString("en-GB", { weekday: "long" });
+    const weekday = d.toLocaleDateString(U.getDateLocale(), { weekday: "long" });
     return `${weekday} Workout`;
   }
 
@@ -8819,10 +8826,11 @@
     // Escape ends the run the same way the End button does — with the same
     // confirmation, so a stray keypress cannot bin a set of efforts. This was
     // the only full-screen surface in the app with no keyboard way out.
+    const ac = new AbortController();
     const onEsc = (e) => { if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); endBtn.click(); } };
-    document.addEventListener("keydown", onEsc, true);
+    document.addEventListener("keydown", onEsc, { capture: true, signal: ac.signal });
     const releaseIvrFocus = trapFocus(overlay, { initial: pauseBtn });
-    const releaseIvr = () => { document.removeEventListener("keydown", onEsc, true); releaseIvrFocus(); };
+    const releaseIvr = () => { ac.abort(); releaseIvrFocus(); };
 
     runner = IntervalRunner.create({
       steps,
@@ -9163,7 +9171,9 @@
   const termById = (id) => (window.LEARN_TERMS || []).find((t) => t.id === id) || null;
   const articleBySlug = (slug) => (window.LEARN_ARTICLES || []).find((a) => a.slug === slug) || null;
 
+  let termPopoverAc = null;
   function closeTermPopover() {
+    if (termPopoverAc) { termPopoverAc.abort(); termPopoverAc = null; }
     const p = document.getElementById("term-popover");
     if (p) p.remove();
   }
@@ -9198,8 +9208,12 @@
     const fitsBelow = below + pop.offsetHeight < window.innerHeight - 10;
     pop.style.left = `${left}px`;
     pop.style.top = fitsBelow ? `${below}px` : `${Math.max(10, r.top - pop.offsetHeight - 8)}px`;
+    const ac = new AbortController();
+    termPopoverAc = ac;
     setTimeout(() => {
-      document.addEventListener("click", closeTermPopover, { once: true });
+      if (!ac.signal.aborted) {
+        document.addEventListener("click", closeTermPopover, { once: true, signal: ac.signal });
+      }
     }, 0);
   }
 
@@ -9254,15 +9268,15 @@
     return wrap;
   }
 
-  let learnOverlayKeyHandler = null;
+  let learnOverlayAc = null;
   let releaseArticleFocus = null;
   function closeArticle() {
     closeTermPopover();
     const o = document.getElementById("learn-overlay");
     if (o) o.remove();
-    if (learnOverlayKeyHandler) {
-      document.removeEventListener("keydown", learnOverlayKeyHandler, true);
-      learnOverlayKeyHandler = null;
+    if (learnOverlayAc) {
+      learnOverlayAc.abort();
+      learnOverlayAc = null;
     }
     if (releaseArticleFocus) { releaseArticleFocus(); releaseArticleFocus = null; }
   }
@@ -9294,13 +9308,14 @@
         a.planId ? planArticleFooter(a.planId) : null
       )
     );
-    learnOverlayKeyHandler = (e) => {
+    learnOverlayAc = new AbortController();
+    const onArticleKey = (e) => {
       if (e.key !== "Escape") return;
       e.preventDefault(); e.stopPropagation();
       if (document.getElementById("term-popover")) closeTermPopover();
       else closeArticle();
     };
-    document.addEventListener("keydown", learnOverlayKeyHandler, true);
+    document.addEventListener("keydown", onArticleKey, { capture: true, signal: learnOverlayAc.signal });
     document.body.appendChild(overlay);
     overlay.scrollTop = 0;
     // Land on the title, not the Back button: a reader should hear what it has
@@ -10446,11 +10461,12 @@
     let curM = Math.round((parseInt(t.slice(3, 5), 10) || 0) / 5) * 5;
     if (curM >= 60) { curM = 0; curH = (curH + 1) % 24; }
 
+    const ac = new AbortController();
     const overlay = el("div", { class: "wsheet-overlay", "data-testid": "when-sheet",
       on: { click: (e) => { if (e.target === overlay) close(); } } });
     function onKey(e) { if (e.key === "Escape") { e.preventDefault(); close(); } }
-    const close = () => { document.removeEventListener("keydown", onKey); overlay.remove(); };
-    document.addEventListener("keydown", onKey);
+    const close = () => { ac.abort(); overlay.remove(); };
+    document.addEventListener("keydown", onKey, { signal: ac.signal });
 
     const pad2 = (n) => String(n).padStart(2, "0");
     const dayC = buildWheel({
@@ -10499,11 +10515,12 @@
   // Generic date wheel. Used to open a past day, and to re-date a workout.
   function openDateSheet({ title, date, confirmLabel, testid, onPick }) {
     const items = recentDayItems(120, date);
+    const ac = new AbortController();
     const overlay = el("div", { class: "wsheet-overlay", "data-testid": testid || "date-sheet",
       on: { click: (e) => { if (e.target === overlay) close(); } } });
     function onKey(e) { if (e.key === "Escape") { e.preventDefault(); close(); } }
-    const close = () => { document.removeEventListener("keydown", onKey); overlay.remove(); };
-    document.addEventListener("keydown", onKey);
+    const close = () => { ac.abort(); overlay.remove(); };
+    document.addEventListener("keydown", onKey, { signal: ac.signal });
 
     let picked = date || (items[1] ? items[1].value : U.todayISO());
     const wheelC = buildWheel({
@@ -11418,10 +11435,11 @@
     let recents = [];
     let expandedId = null;
 
+    const ac = new AbortController();
     const overlay = el("div", { class: "qa-overlay", on: { click: (e) => { if (e.target === overlay) close(); } } });
     function onEsc(e) { if (e.key === "Escape") { e.preventDefault(); close(); } }
-    function close() { document.removeEventListener("keydown", onEsc); overlay.remove(); }
-    document.addEventListener("keydown", onEsc);
+    function close() { ac.abort(); overlay.remove(); }
+    document.addEventListener("keydown", onEsc, { signal: ac.signal });
 
     const searchI = el("input", {
       class: "input qa-search",
@@ -11905,9 +11923,10 @@
   function openWheelSheet({ title, items, value, unit, onPick }) {
     const overlay = el("div", { class: "wsheet-overlay", "data-testid": "wheel-sheet",
       on: { click: (e) => { if (e.target === overlay) close(); } } });
+    const ac = new AbortController();
     function onKey(e) { if (e.key === "Escape") { e.preventDefault(); close(); } }
-    const close = () => { document.removeEventListener("keydown", onKey); overlay.remove(); };
-    document.addEventListener("keydown", onKey);
+    const close = () => { ac.abort(); overlay.remove(); };
+    document.addEventListener("keydown", onKey, { signal: ac.signal });
     const wheelC = buildWheel({ items, value, itemHeight: 44, visibleCount: 5, variant: "wheel-sheet" });
     const sheet = el("div", { class: "wsheet" },
       el("div", { class: "wsheet-title" }, title || "Choose"),
@@ -12023,8 +12042,9 @@
       const okLabel = opts.okLabel || "Confirm";
       const cancelLabel = opts.cancelLabel || "Cancel";
       const danger = !!opts.danger;
+      const ac = new AbortController();
       let settled = false;
-      const done = (v) => { if (settled) return; settled = true; overlay.remove(); resolve(v); };
+      const done = (v) => { if (settled) return; settled = true; ac.abort(); overlay.remove(); resolve(v); };
 
       const overlay = el("div", { class: "modal-overlay dialog-overlay", "data-testid": "confirm-dialog",
         on: { click: (e) => { if (e.target === overlay) done(false); } } });
@@ -12048,18 +12068,18 @@
       setTimeout(() => okBtn.focus(), 30);
 
       const onKey = (e) => {
-        if (settled) { document.removeEventListener("keydown", onKey); return; }
-        if (e.key === "Escape") { document.removeEventListener("keydown", onKey); done(false); }
-        else if (e.key === "Enter") { document.removeEventListener("keydown", onKey); done(true); }
+        if (e.key === "Escape") done(false);
+        else if (e.key === "Enter") done(true);
       };
-      document.addEventListener("keydown", onKey);
+      document.addEventListener("keydown", onKey, { signal: ac.signal });
     });
   }
 
   function alertDialog(message, opts = {}) {
     return new Promise((resolve) => {
+      const ac = new AbortController();
       let settled = false;
-      const done = () => { if (settled) return; settled = true; overlay.remove(); resolve(); };
+      const done = () => { if (settled) return; settled = true; ac.abort(); overlay.remove(); resolve(); };
 
       // Same stacking rule as confirmDialog — an alert must not take the
       // screen it was raised from with it.
@@ -12080,10 +12100,9 @@
       setTimeout(() => okBtn.focus(), 30);
 
       const onKey = (e) => {
-        if (settled) { document.removeEventListener("keydown", onKey); return; }
-        if (e.key === "Escape" || e.key === "Enter") { document.removeEventListener("keydown", onKey); done(); }
+        if (e.key === "Escape" || e.key === "Enter") done();
       };
-      document.addEventListener("keydown", onKey);
+      document.addEventListener("keydown", onKey, { signal: ac.signal });
     });
   }
 
@@ -12111,15 +12130,16 @@
     releaseModalFocus = trapFocus(modal);
     // Every other overlay in the app closed on Escape; the plain modal — which
     // is most of them, including Settings and every editor — did not.
-    modalKeyHandler = (e) => { if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); closeModal(); } };
-    document.addEventListener("keydown", modalKeyHandler, true);
+    modalKeyAc = new AbortController();
+    const onModalKey = (e) => { if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); closeModal(); } };
+    document.addEventListener("keydown", onModalKey, { capture: true, signal: modalKeyAc.signal });
   }
   let releaseModalFocus = null;
-  let modalKeyHandler = null;
+  let modalKeyAc = null;
   function closeModal() {
     const o = document.getElementById("modal-overlay");
     if (o) o.remove();
-    if (modalKeyHandler) { document.removeEventListener("keydown", modalKeyHandler, true); modalKeyHandler = null; }
+    if (modalKeyAc) { modalKeyAc.abort(); modalKeyAc = null; }
     if (releaseModalFocus) { releaseModalFocus(); releaseModalFocus = null; }
   }
 
@@ -12199,10 +12219,11 @@
       if (!e.shiftKey && i === list.length - 1) { e.preventDefault(); list[0].focus(); }
       else if (e.shiftKey && i === 0) { e.preventDefault(); list[list.length - 1].focus(); }
     };
-    document.addEventListener("keydown", onKey, true);
+    const ac = new AbortController();
+    document.addEventListener("keydown", onKey, { capture: true, signal: ac.signal });
 
     return function release() {
-      document.removeEventListener("keydown", onKey, true);
+      ac.abort();
       if (previous && document.contains(previous)) {
         try { previous.focus({ preventScroll: true }); } catch (_) {}
       }
@@ -12230,8 +12251,8 @@
   // ============ View module initializers ============
   const { renderLibrary } = FF.init("library", {
     getPrefs: () => state.prefs,
-    getLibraryScrollHandler: () => libraryScrollHandler,
-    setLibraryScrollHandler: (fn) => { libraryScrollHandler = fn; },
+    getLibraryScrollController: () => libraryScrollController,
+    setLibraryScrollController: (ac) => { libraryScrollController = ac; },
     closeModal,
     daysAgoLabel,
     emptyState,

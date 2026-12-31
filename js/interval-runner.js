@@ -302,6 +302,7 @@
       } else {
         creditThrough(lastStepIndex === -1 ? 0 : lastStepIndex, -1);
       }
+      ac.abort();
       stopKeepAlive();
       releaseWakeLock();
     }
@@ -338,7 +339,8 @@
       };
     }
 
-    document.addEventListener("visibilitychange", onVisibility);
+    const ac = new AbortController();
+    document.addEventListener("visibilitychange", onVisibility, { signal: ac.signal });
 
     return {
       plan,
@@ -424,7 +426,7 @@
         if (!finished) { finished = true; finalise(); }
         clearCues();
         if (tick) { clearTimeout(tick); tick = null; }
-        document.removeEventListener("visibilitychange", onVisibility);
+        ac.abort();
         const s = summary();
         if (ctx) { try { ctx.close(); } catch (_) {} ctx = null; bus = null; }
         return s;

@@ -3,8 +3,8 @@
   window.FF.register("library", (ctx) => {
     window.FF.assertDeps("library", ctx, [
       "getPrefs",
-      "getLibraryScrollHandler",
-      "setLibraryScrollHandler",
+      "getLibraryScrollController",
+      "setLibraryScrollController",
       "closeModal",
       "daysAgoLabel",
       "emptyState",
@@ -726,7 +726,7 @@
       // Magnify wheel: the card nearest the wheel's centre grows and brightens,
       // neighbours shrink and fade. Runs on scroll (of the wheel and the page).
       function applyMagnify() {
-        if (!grid.isConnected) { window.removeEventListener("scroll", scheduleMagnify); return; }
+        if (!grid.isConnected) { scrollAc.abort(); return; }
         const rect = grid.getBoundingClientRect();
         if (!rect.height) return;
         const mid = rect.top + rect.height / 2;
@@ -758,10 +758,11 @@
         });
       };
       grid.addEventListener("scroll", scheduleMagnify, { passive: true });
-      const prevScrollHandler = ctx.getLibraryScrollHandler();
-      if (prevScrollHandler) window.removeEventListener("scroll", prevScrollHandler);
-      ctx.setLibraryScrollHandler(scheduleMagnify);
-      window.addEventListener("scroll", scheduleMagnify, { passive: true });
+      const scrollAc = new AbortController();
+      const prevScrollController = ctx.getLibraryScrollController();
+      if (prevScrollController) prevScrollController.abort();
+      ctx.setLibraryScrollController(scrollAc);
+      window.addEventListener("scroll", scheduleMagnify, { passive: true, signal: scrollAc.signal });
 
       function matchesActiveZone(ex) {
         if (!activeZone || activeZone === "all") return true;

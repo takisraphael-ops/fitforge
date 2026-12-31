@@ -642,7 +642,7 @@
 
       // 1) Greeting — date eyebrow, greeting, streak flame pill
       const profileName = (state.prefs?.profileName || "").trim();
-      const dateStr = new Date().toLocaleDateString("en-GB",
+      const dateStr = new Date().toLocaleDateString(U.getDateLocale(),
         { weekday: "short", day: "numeric", month: "short" }).toUpperCase();
       // One line, not three. This block used to be a 62px logo bar plus a 58px
       // greeting in 26px type — 173px, a fifth of the first screen, before the

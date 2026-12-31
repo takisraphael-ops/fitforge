@@ -162,6 +162,20 @@ const offOrigin = [...index.matchAll(/(?:src|href)="(https?:\/\/[^"]+)"/g)].map(
 check('index.html requests nothing from another origin',
   offOrigin.length === 0, offOrigin.join(', '));
 
+// --- 5b. strict CSP and zero inline scripts ---
+const cspMatch = index.match(/<meta\s+http-equiv="Content-Security-Policy"\s+content="([^"]+)"\s*\/?>/i);
+const csp = cspMatch ? cspMatch[1] : '';
+const scriptSrc = (csp.match(/(?:^|;)\s*script-src\s+([^;]+)/i) || [])[1] || '';
+const inlineScripts = [...index.matchAll(/<script\b([^>]*)>/gi)].filter(([, attrs]) => !/\bsrc\s*=/i.test(attrs));
+check('index.html defines a strict Content-Security-Policy meta tag',
+  !!csp && !/frame-ancestors/i.test(csp), csp ? 'present, no frame-ancestors' : 'missing');
+const scriptTokens = scriptSrc.trim().split(/\s+/).filter(Boolean);
+check('CSP script-src blocks inline and eval execution',
+  scriptTokens.includes("'self'") && !scriptTokens.includes("'unsafe-inline'") && !scriptTokens.includes("'unsafe-eval'"),
+  scriptSrc.trim() || 'missing');
+check('index.html contains zero inline <script> blocks',
+  inlineScripts.length === 0, `${inlineScripts.length} inline`);
+
 const css = read('css/styles.css');
 const cssUrls = [...css.matchAll(/url\(\s*["']?(https?:\/\/[^)"']+)/g)].map(m => m[1]);
 check('styles.css loads no remote fonts or images',

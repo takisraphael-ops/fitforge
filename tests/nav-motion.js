@@ -453,15 +453,20 @@ function liftTabConstants() {
 
     const worstDuring = async (label, body) => {
       await clearOverlays();
-      const low = await page.evaluate(async (src) => {
-        let low = 100, stop = false;
-        const tick = () => { if (!stop) { low = Math.min(low, window.__ink()); requestAnimationFrame(tick); } };
+      await page.evaluate(() => {
+        window.__inkLow = 100;
+        window.__inkStop = false;
+        const tick = () => {
+          if (!window.__inkStop) {
+            window.__inkLow = Math.min(window.__inkLow, window.__ink());
+            requestAnimationFrame(tick);
+          }
+        };
         requestAnimationFrame(tick);
-        await eval('(' + src + ')()');
-        await new Promise(r => setTimeout(r, 1400));
-        stop = true;
-        return low;
-      }, body.toString());
+      });
+      await page.evaluate(body);
+      await page.waitForTimeout(1400);
+      const low = await page.evaluate(() => { window.__inkStop = true; return window.__inkLow; });
       check(label, low >= 55, `worst ${low}% of the screen`);
       await page.evaluate(() => document.querySelector('[data-testid="dock-home"]').click());
       await page.waitForTimeout(1200);

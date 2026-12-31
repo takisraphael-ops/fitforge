@@ -734,4 +734,14 @@ with zero page errors, initializes every registered module 1:1 in
 `window.FF.list()`, and enforces `FF.assertDeps`, `FF.init`, and `FF.register`
 error guards.
 
+## `hardening.js`
+
+Verifies Phase 4 runtime hardening and polish: zero `securitypolicyviolation`
+events across normal app usage plus active blocking of inline scripts and
+external `fetch()` calls, repeat open/close stability across modals and sheets
+(`AbortController` cleanup), unlocked manifest orientation (`"any"`) with zero
+horizontal overflow and reachable nav/modal actions at landscape (`844×390`)
+and tablet (`768×1024`) viewports, and locale-aware `U.formatDate()` formatting
+while keeping `U.todayISO()` strictly `YYYY-MM-DD`.
+
 

@@ -5,6 +5,15 @@ window.U = {
     const y = date.getFullYear(), m = String(date.getMonth() + 1).padStart(2, "0"), d = String(date.getDate()).padStart(2, "0");
     return `${y}-${m}-${d}`;
   },
+  _dateLocale: "auto",
+  setDateLocale(loc) {
+    const s = typeof loc === "string" ? loc.trim() : "";
+    U._dateLocale = (!s || s === "auto") ? "auto" : s;
+  },
+  getDateLocale() {
+    if (U._dateLocale && U._dateLocale !== "auto") return U._dateLocale;
+    return (typeof navigator !== "undefined" && navigator.language) || "en-GB";
+  },
   formatDate(iso, opts = {}) {
     if (!iso) return "";
     // Date-only ISO (YYYY-MM-DD) must be treated as local calendar day,
@@ -17,7 +26,13 @@ window.U = {
       d = new Date(iso);
     }
     if (Number.isNaN(d.getTime())) return String(iso);
-    return d.toLocaleDateString("en-GB", { weekday: opts.weekday || "short", day: "numeric", month: "short", year: opts.year });
+    const fmtOpts = { weekday: opts.weekday || "short", day: "numeric", month: "short", year: opts.year };
+    const locale = opts.locale || U.getDateLocale();
+    try {
+      return d.toLocaleDateString(locale, fmtOpts);
+    } catch (_) {
+      return d.toLocaleDateString("en-GB", fmtOpts);
+    }
   },
   formatTime(seconds) {
     if (!seconds || seconds < 0) return "0:00";

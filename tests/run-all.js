@@ -76,7 +76,8 @@ const PARALLEL_SUITES = [
   { name: 'backup-share', file: 'backup-share.js' },
   { name: 'sw-cache', file: 'sw-cache.js' },
   { name: 'tab-cache', file: 'tab-cache.js' },
-  { name: 'modules-contract', file: 'modules-contract.js' }
+  { name: 'modules-contract', file: 'modules-contract.js' },
+  { name: 'hardening', file: 'hardening.js' }
 ];
 
 // CPU- and wall-clock-sensitive suites run serially after the parallel pool

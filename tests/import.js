@@ -83,20 +83,21 @@ const REJECT = [
   await page.goto('http://localhost:8199/index.html', { waitUntil: 'load' });
   await page.waitForFunction(() => window.Storage && window.U);
 
-  const attempt = (payload, mode) => page.evaluate(async ({ p, mode, mine }) => {
-    // eslint-disable-next-line no-new-func
-    await (new Function('return ' + mine))()();
-    const snap = async () => ({
-      workouts: (await Storage.getWorkouts()).map(w => w.id).sort().join(','),
-      meals: (await Storage.getMeals()).map(m => m.id).sort().join(','),
-      bodyweights: (await Storage.getBodyweights()).map(x => x.date).sort().join(','),
-      goal: await Storage.getPref('kcalGoal', null)
-    });
-    const before = await snap();
-    let threw = null;
-    try { await Storage.importAll(p, mode); } catch (e) { threw = (e.message || String(e)).slice(0, 90); }
-    return { before, after: await snap(), threw };
-  }, { p: payload, mode, mine: MINE.toString() });
+  const attempt = async (payload, mode) => {
+    await page.evaluate(MINE);
+    return page.evaluate(async ({ p, mode }) => {
+      const snap = async () => ({
+        workouts: (await Storage.getWorkouts()).map(w => w.id).sort().join(','),
+        meals: (await Storage.getMeals()).map(m => m.id).sort().join(','),
+        bodyweights: (await Storage.getBodyweights()).map(x => x.date).sort().join(','),
+        goal: await Storage.getPref('kcalGoal', null)
+      });
+      const before = await snap();
+      let threw = null;
+      try { await Storage.importAll(p, mode); } catch (e) { threw = (e.message || String(e)).slice(0, 90); }
+      return { before, after: await snap(), threw };
+    }, { p: payload, mode });
+  };
 
   // =============== 1. a good backup still works ============================
   console.log('=== 1. a good backup imports, both ways ===');
@@ -138,9 +139,8 @@ const REJECT = [
   // platform boundary; no app code is touched.
   console.log('\n=== 3. a write that fails after validation rolls back ===');
   {
-    const r = await page.evaluate(async (mine) => {
-      // eslint-disable-next-line no-new-func
-      await (new Function('return ' + mine))()();
+    await page.evaluate(MINE);
+    const r = await page.evaluate(async () => {
       const snap = async () => ({
         w: (await Storage.getWorkouts()).map(x => x.id).sort().join(','),
         goal: await Storage.getPref('kcalGoal', null)
@@ -157,7 +157,7 @@ const REJECT = [
       } catch (e) { threw = (e.message || String(e)).slice(0, 40); }
       IDBObjectStore.prototype.put = realPut;
       return { before, after: await snap(), threw };
-    }, MINE.toString());
+    });
     console.log('   ', JSON.stringify(r));
     check('the failure is reported, not swallowed', !!r.threw, r.threw || 'nothing thrown');
     check('every workout is back', r.after.w === r.before.w, `${r.after.w} vs ${r.before.w}`);
@@ -169,9 +169,8 @@ const REJECT = [
   // =============== 4. export then import is lossless ========================
   console.log('\n=== 4. a backup this app wrote reads back identically ===');
   {
-    const r = await page.evaluate(async (mine) => {
-      // eslint-disable-next-line no-new-func
-      await (new Function('return ' + mine))()();
+    await page.evaluate(MINE);
+    const r = await page.evaluate(async () => {
       const before = JSON.stringify({
         w: await Storage.getWorkouts(), m: await Storage.getMeals(),
         bw: await Storage.getBodyweights(), goal: await Storage.getPref('kcalGoal', null)
@@ -186,7 +185,7 @@ const REJECT = [
         bw: await Storage.getBodyweights(), goal: await Storage.getPref('kcalGoal', null)
       });
       return { same: before === after, threw, beforeLen: before.length, afterLen: after.length };
-    }, MINE.toString());
+    });
     check('export -> wipe -> import returns exactly what was there',
       r.same && !r.threw, r.threw || `${r.beforeLen} vs ${r.afterLen} chars`);
   }
@@ -194,43 +193,58 @@ const REJECT = [
   // =============== 5. device-local fsHandles survive backup/restore =========
   console.log('\n=== 5. device-local fsHandles are excluded from backup/restore ===');
   {
-    const r = await page.evaluate(async ({ mine, good }) => {
-      // eslint-disable-next-line no-new-func
-      await (new Function('return ' + mine))()();
-      const sentinel = { kind: 'file', name: 'sentinel-backup.json', tag: 'keep-me' };
+    const sentinel = { kind: 'file', name: 'sentinel-backup.json', tag: 'keep-me' };
+    await page.evaluate(MINE);
+    const part1 = await page.evaluate(async ({ good, sentinel }) => {
       const isSentinel = (h) => !!h && h.kind === 'file' && h.name === 'sentinel-backup.json' && h.tag === 'keep-me';
-
       await Storage.saveBackupHandle(sentinel);
       const exported = await Storage.exportAll();
       const exportOmits = !Object.prototype.hasOwnProperty.call(exported, 'fsHandles');
-
-      // Replace import must replace user data while sparing fsHandles.
       await Storage.importAll(good, 'replace');
       const afterReplaceHandle = await Storage.getBackupHandle();
       const afterReplaceGoal = await Storage.getPref('kcalGoal', null);
+      return {
+        exportOmits,
+        replacePreserved: isSentinel(afterReplaceHandle) && afterReplaceGoal === 2345,
+        afterReplaceHandle,
+        afterReplaceGoal
+      };
+    }, { good: GOOD, sentinel });
 
-      // Crafted backups carrying fsHandles must be rejected without mutating existing data or handle.
-      // eslint-disable-next-line no-new-func
-      await (new Function('return ' + mine))()();
+    await page.evaluate(MINE);
+    const part2 = await page.evaluate(async ({ good, sentinel }) => {
+      const isSentinel = (h) => !!h && h.kind === 'file' && h.name === 'sentinel-backup.json' && h.tag === 'keep-me';
       await Storage.saveBackupHandle(sentinel);
       const craftedMixed = { ...good, fsHandles: [{ id: 'autoBackup', handle: { kind: 'file', name: 'hijacked.json' } }] };
       const craftedOnly = { version: 4, fsHandles: [{ id: 'autoBackup', handle: { kind: 'file', name: 'only-local.json' } }] };
-
       const mixedProblems = Storage.validateBackup(craftedMixed);
       const onlyProblems = Storage.validateBackup(craftedOnly);
-
       let mixedThrew = null;
       try { await Storage.importAll(craftedMixed, 'replace'); } catch (e) { mixedThrew = e.message || String(e); }
       let onlyThrew = null;
       try { await Storage.importAll(craftedOnly, 'replace'); } catch (e) { onlyThrew = e.message || String(e); }
-
       const afterCraftedHandle = await Storage.getBackupHandle();
       const afterCraftedWorkouts = (await Storage.getWorkouts()).map(w => w.id).sort().join(',');
       const afterCraftedGoal = await Storage.getPref('kcalGoal', null);
+      return {
+        mixedRejected: mixedProblems.some(p => /fsHandles/i.test(p)) && !!mixedThrew,
+        mixedProblems,
+        mixedThrew,
+        onlyRejected: onlyProblems.some(p => /fsHandles/i.test(p)) && !!onlyThrew,
+        onlyProblems,
+        onlyThrew,
+        craftedLeftDataIntact: isSentinel(afterCraftedHandle)
+          && afterCraftedWorkouts === 'mine0,mine1,mine2,mine3'
+          && afterCraftedGoal === 1111,
+        afterCraftedHandle,
+        afterCraftedWorkouts,
+        afterCraftedGoal
+      };
+    }, { good: GOOD, sentinel });
 
-      // Mid-import failure triggering replace rollback must also spare fsHandles.
-      // eslint-disable-next-line no-new-func
-      await (new Function('return ' + mine))()();
+    await page.evaluate(MINE);
+    const part3 = await page.evaluate(async ({ sentinel }) => {
+      const isSentinel = (h) => !!h && h.kind === 'file' && h.name === 'sentinel-backup.json' && h.tag === 'keep-me';
       await Storage.saveBackupHandle(sentinel);
       const beforeRollbackWorkouts = (await Storage.getWorkouts()).map(w => w.id).sort().join(',');
       const realPut = IDBObjectStore.prototype.put;
@@ -249,24 +263,7 @@ const REJECT = [
       const afterRollbackHandle = await Storage.getBackupHandle();
       const afterRollbackWorkouts = (await Storage.getWorkouts()).map(w => w.id).sort().join(',');
       const afterRollbackGoal = await Storage.getPref('kcalGoal', null);
-
       return {
-        exportOmits,
-        replacePreserved: isSentinel(afterReplaceHandle) && afterReplaceGoal === 2345,
-        afterReplaceHandle,
-        afterReplaceGoal,
-        mixedRejected: mixedProblems.some(p => /fsHandles/i.test(p)) && !!mixedThrew,
-        mixedProblems,
-        mixedThrew,
-        onlyRejected: onlyProblems.some(p => /fsHandles/i.test(p)) && !!onlyThrew,
-        onlyProblems,
-        onlyThrew,
-        craftedLeftDataIntact: isSentinel(afterCraftedHandle)
-          && afterCraftedWorkouts === 'mine0,mine1,mine2,mine3'
-          && afterCraftedGoal === 1111,
-        afterCraftedHandle,
-        afterCraftedWorkouts,
-        afterCraftedGoal,
         rollbackThrew,
         rollbackPreserved: !!rollbackThrew
           && isSentinel(afterRollbackHandle)
@@ -276,7 +273,9 @@ const REJECT = [
         afterRollbackWorkouts,
         afterRollbackGoal
       };
-    }, { mine: MINE.toString(), good: GOOD });
+    }, { sentinel });
+
+    const r = { ...part1, ...part2, ...part3 };
 
     check('exportAll() omits device-local fsHandles', r.exportOmits);
     check('importAll("replace") preserves fsHandles sentinel while replacing user data',

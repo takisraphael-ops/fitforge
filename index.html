@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; media-src 'self' blob: data:; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'" />
   <meta name="theme-color" content="#0a0d14" />
   <meta name="description" content="FitForge — an offline-first workout and nutrition tracker" />
   <title>FitForge — Offline Fitness Tracker</title>
@@ -11,7 +12,7 @@
   <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
   <link rel="preload" href="./fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin />
   <!-- Inter is self-hosted; the @font-face rules live at the top of styles.css. -->
-  <link rel="stylesheet" href="./css/styles.css?h=a1710c7e41" />
+  <link rel="stylesheet" href="./css/styles.css?h=3c2cb1eae3" />
 </head>
 <body>
   <!-- Launch splash — orbit mark, plays once per load then fades into the app -->
@@ -26,33 +27,7 @@
     <div class="splash-tag">MOVE · FUEL · RECOVER</div>
     <div class="splash-load"><i></i></div>
   </div>
-  <script>
-    (function () {
-      var s = document.getElementById("splash");
-      if (!s) return;
-      var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      // Dismissed when the app says it's ready, not on a fixed clock. The
-      // old 1400ms hold was disconnected from readiness in both directions:
-      // a fast boot (~200ms) sat behind a finished animation, and a slow one
-      // dropped the user onto a half-rendered page. A short floor keeps the
-      // mark from strobing on fast boots; the 4s ceiling is a failsafe so a
-      // crashed boot can't strand the splash forever.
-      var minHold = reduce ? 250 : 700;
-      var started = Date.now();
-      var t;
-      function done() {
-        clearTimeout(t);
-        s.classList.add("splash-done");
-        setTimeout(function () { if (s.parentNode) s.parentNode.removeChild(s); }, 400);
-      }
-      window.__ffSplashDone = function () {
-        var wait = Math.max(0, minHold - (Date.now() - started));
-        setTimeout(done, wait);
-      };
-      t = setTimeout(done, 4000);
-      s.addEventListener("click", done);
-    })();
-  </script>
+  <script src="./js/splash.js?h=24555cb18b"></script>
 
   <div class="app">
     <header id="header" class="header"></header>
@@ -70,21 +45,21 @@
   <script defer src="./js/diet-plan.js?h=4e29bfecb1"></script>
   <script defer src="./js/progression.js?h=48a6b8c4e2"></script>
   <script defer src="./js/exercise-links.js?h=800a1f6bdc"></script>
-  <script defer src="./js/utils.js?h=e7729283f4"></script>
+  <script defer src="./js/utils.js?h=da7c337bcd"></script>
   <script defer src="./js/storage.js?h=7893fabbe3"></script>
   <script defer src="./js/lazy.js?h=b0789c69af"></script>
   <script defer src="./js/body-map.js?h=ab9153455b"></script>
-  <script defer src="./js/interval-runner.js?h=b9e4d9fecc"></script>
-  <script defer src="./js/services/backup.js?h=f60bb3193a"></script>
-  <script defer src="./js/ui/radial.js?h=84656bcd63"></script>
+  <script defer src="./js/interval-runner.js?h=729039c41b"></script>
+  <script defer src="./js/services/backup.js?h=96c478d01f"></script>
+  <script defer src="./js/ui/radial.js?h=2851e0f2bb"></script>
   <script defer src="./js/ui/exercise-picker.js?h=23af0eba8c"></script>
   <script defer src="./js/modals/profile-quiz.js?h=4cab0a095e"></script>
-  <script defer src="./js/modals/settings.js?h=23be8e8118"></script>
-  <script defer src="./js/views/library.js?h=e81d0b42c7"></script>
+  <script defer src="./js/modals/settings.js?h=36e8f353bc"></script>
+  <script defer src="./js/views/library.js?h=9fe342df04"></script>
   <script defer src="./js/views/nutrition.js?h=5155f5c93b"></script>
-  <script defer src="./js/views/workout.js?h=f5de8284e3"></script>
-  <script defer src="./js/views/home.js?h=e7574942f8"></script>
+  <script defer src="./js/views/workout.js?h=73cc80e6af"></script>
+  <script defer src="./js/views/home.js?h=110459dadb"></script>
   <script defer src="./js/views/stats.js?h=d383394d4a"></script>
-  <script defer src="./js/app.js?h=861b845150"></script>
+  <script defer src="./js/app.js?h=7bcc921532"></script>
 </body>
 </html>
