@@ -23,7 +23,8 @@ const LAZY_FILES = [
   'data/meals.js',
   'data/ingredients.js'
 ];
-const HASHED_FILES = [
+const MODULAR_DIRS = ['js/ui', 'js/modals'];
+const BASE_HASHED_FILES = [
   'css/styles.css',
   'data/diet-plans.js',
   'data/disciplines.js',
@@ -37,6 +38,7 @@ const HASHED_FILES = [
   'js/body-map.js',
   'js/diet-plan.js',
   'js/exercise-links.js',
+  'js/ff.js',
   'js/interval-runner.js',
   'js/lazy.js',
   'js/meal-search.js',
@@ -44,6 +46,33 @@ const HASHED_FILES = [
   'js/storage.js',
   'js/utils.js'
 ];
+
+function walkJs(relDir) {
+  const absDir = p(relDir);
+  if (!fs.existsSync(absDir)) return [];
+  const out = [];
+  for (const entry of fs.readdirSync(absDir, { withFileTypes: true })) {
+    const childRel = path.posix.join(relDir, entry.name);
+    if (entry.isDirectory()) {
+      out.push(...walkJs(childRel));
+    } else if (entry.isFile() && entry.name.endsWith('.js')) {
+      out.push(childRel);
+    }
+  }
+  return out.sort();
+}
+
+function getModularFiles() {
+  const files = new Set();
+  for (const dir of MODULAR_DIRS) {
+    for (const f of walkJs(dir)) files.add(f);
+  }
+  return [...files].sort();
+}
+
+function getHashedFiles() {
+  return [...new Set([...BASE_HASHED_FILES, ...getModularFiles()])].sort();
+}
 
 function hashFile(relPath) {
   const buf = fs.readFileSync(p(relPath));
@@ -78,6 +107,7 @@ function parseLazyAssets(src) {
 }
 
 function syncHashes() {
+  const hashedFiles = getHashedFiles();
   // 1. Hash lazy datasets first and update js/lazy.js so its final bytes are
   //    ready before hashing js/lazy.js itself for index.html and sw.js.
   const lazyMap = {};
@@ -99,9 +129,9 @@ function syncHashes() {
   );
   if (nextLazy !== lazySrc) fs.writeFileSync(p('js/lazy.js'), nextLazy);
 
-  // 2. Hash all 19 assets (including final js/lazy.js and js/app.js bytes).
+  // 2. Hash all tracked + modular assets (including final js/lazy.js and js/app.js bytes).
   const hashes = {};
-  for (const f of HASHED_FILES) hashes[f] = hashFile(f);
+  for (const f of hashedFiles) hashes[f] = hashFile(f);
 
   // 3. Rewrite stylesheet & script asset URLs in index.html to ?h=<hash>.
   let indexSrc = read('index.html');
@@ -114,7 +144,7 @@ function syncHashes() {
   // 4. Rewrite HASHED_ASSETS in sw.js.
   const swLines = [
     'const HASHED_ASSETS = [',
-    ...HASHED_FILES.map((f, i) => `  "./${f}?h=${hashes[f]}"${i < HASHED_FILES.length - 1 ? ',' : ''}`),
+    ...hashedFiles.map((f, i) => `  "./${f}?h=${hashes[f]}"${i < hashedFiles.length - 1 ? ',' : ''}`),
     '];'
   ].join('\n') + '\n';
   const swSrc = read('sw.js');
@@ -131,9 +161,12 @@ function syncHashes() {
 }
 
 function checkHashes({ quiet = false } = {}) {
+  const hashedFiles = getHashedFiles();
+  const modularFiles = getModularFiles();
+  const requiredInIndexAndSw = ['js/ff.js', ...modularFiles];
   const problems = [];
   const expected = {};
-  for (const f of HASHED_FILES) {
+  for (const f of hashedFiles) {
     if (!fs.existsSync(p(f))) {
       problems.push(`missing file on disk: ${f}`);
       continue;
@@ -186,7 +219,7 @@ function checkHashes({ quiet = false } = {}) {
         problems.push(`sw.js hash stale for ${rel}: got ${h}, expected ${expected[rel]}`);
       }
     }
-    for (const f of HASHED_FILES) {
+    for (const f of hashedFiles) {
       if (!swHashedMap.has(f)) problems.push(`sw.js HASHED_ASSETS is missing ${f}`);
     }
     for (const f of LAZY_FILES) {
@@ -217,7 +250,9 @@ function checkHashes({ quiet = false } = {}) {
   }
   const indexRefs = [...indexSrc.matchAll(/(?:src|href)="\.\/([^"?]+)(?:\?h=([0-9a-f]+))?"/g)]
     .filter(([, rel]) => /\.(js|css)$/.test(rel));
+  const indexRefSet = new Set();
   for (const [, rel, h] of indexRefs) {
+    indexRefSet.add(rel);
     if (!h || h.length !== HASH_LEN) {
       problems.push(`index.html asset lacks ?h=<10-hex>: ${rel}`);
       continue;
@@ -231,13 +266,22 @@ function checkHashes({ quiet = false } = {}) {
       problems.push(`index.html asset ${rel}?h=${h} does not match sw.js HASHED_ASSETS`);
     }
   }
+  // Ensure js/ff.js and every file under js/ui/ and js/modals/ is wired into both index.html and sw.js.
+  for (const rel of requiredInIndexAndSw) {
+    if (!indexRefSet.has(rel)) {
+      problems.push(`modular JS file orphaned off index.html: ${rel}`);
+    }
+    if (!swHashedMap.has(rel)) {
+      problems.push(`modular JS file orphaned off sw.js HASHED_ASSETS: ${rel}`);
+    }
+  }
 
   if (!quiet) {
     if (problems.length) {
       console.error('asset hash check failed:');
       for (const msg of problems) console.error(`  FAIL  ${msg}`);
     } else {
-      console.log(`PASS  all ${HASHED_FILES.length} asset hashes match disk across index.html, js/lazy.js, and sw.js (0 duplicates)`);
+      console.log(`PASS  all ${hashedFiles.length} asset hashes match disk across index.html, js/lazy.js, and sw.js (0 duplicates, 0 modular orphans)`);
     }
   }
   return problems;

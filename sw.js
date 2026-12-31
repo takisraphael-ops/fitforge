@@ -19,15 +19,20 @@ const HASHED_ASSETS = [
   "./data/meals.js?h=d3c4ca5a1a",
   "./data/progressions.js?h=867292e3da",
   "./data/sessions.js?h=041f1e49bd",
-  "./js/app.js?h=45c5ad469d",
+  "./js/app.js?h=f6114fd723",
   "./js/body-map.js?h=ab9153455b",
   "./js/diet-plan.js?h=4e29bfecb1",
   "./js/exercise-links.js?h=800a1f6bdc",
+  "./js/ff.js?h=6d56cfceae",
   "./js/interval-runner.js?h=b9e4d9fecc",
   "./js/lazy.js?h=b0789c69af",
   "./js/meal-search.js?h=9f2a10bd2f",
+  "./js/modals/profile-quiz.js?h=4cab0a095e",
+  "./js/modals/settings.js?h=e1f2321395",
   "./js/progression.js?h=48a6b8c4e2",
   "./js/storage.js?h=7893fabbe3",
+  "./js/ui/exercise-picker.js?h=23af0eba8c",
+  "./js/ui/radial.js?h=84656bcd63",
   "./js/utils.js?h=e7729283f4"
 ];
 // END_HASHED_ASSETS

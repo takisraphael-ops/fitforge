@@ -29,9 +29,10 @@ jobs:
 
       - name: JS syntax check
         run: |
-          for f in sw.js js/*.js data/*.js tools/*.js tests/*.js; do
+          node --check sw.js
+          while IFS= read -r -d '' f; do
             node --check "$f"
-          done
+          done < <(find js data tools tests -name '*.js' -type f -print0 | sort -z)
 
   e2e:
     name: Playwright test suite
