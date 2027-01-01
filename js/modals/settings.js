@@ -506,7 +506,12 @@
         const profileReady = !!calc.complete;
         const isPersonal = goalMode === "manual" || (profileReady && bwLogged);
 
-        heroKcal.textContent = String(budget || "—");
+        clear(heroKcal);
+        if (budget) {
+          heroKcal.append(Math.round(budget).toLocaleString(), el("span", { class: "unit" }, "kcal"));
+        } else {
+          heroKcal.textContent = "—";
+        }
         heroKcal.classList.toggle("is-estimate", !isPersonal);
         heroBadge.textContent = isPersonal
           ? (goalMode === "manual" ? "Set by you" : "Suggested")
@@ -666,7 +671,10 @@
           "data-accent": a.id, "data-testid": `accent-${a.id}`,
           title: a.label, "aria-label": a.label,
           on: { click: () => setAccentChoice(a.id) }
-        }, el("span", { class: "accent-swatch-tick", html: icons.check })));
+        },
+          el("span", { class: "accent-swatch-chip" }, el("span", { class: "accent-swatch-tick", html: icons.check })),
+          el("span", { class: "accent-swatch-label" }, a.label)
+        ));
       }
       syncSwatches();
 

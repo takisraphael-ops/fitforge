@@ -199,11 +199,11 @@
   transition: width 400ms ease;
 }
 
-.macro-tile.is-protein .macro-tile-fill { background: linear-gradient(90deg, var(--macro-protein), #8fa9f2); }
+.macro-tile.is-protein .macro-tile-fill { background: linear-gradient(90deg, var(--macro-protein), color-mix(in srgb, var(--macro-protein) 72%, #fff)); }
 
-.macro-tile.is-carbs .macro-tile-fill { background: linear-gradient(90deg, #14b8a6, #4ade80); }
+.macro-tile.is-carbs .macro-tile-fill { background: linear-gradient(90deg, var(--macro-carbs), color-mix(in srgb, var(--macro-carbs) 72%, #fff)); }
 
-.macro-tile.is-fat .macro-tile-fill { background: linear-gradient(90deg, #f0a52a, #d9c07a); }
+.macro-tile.is-fat .macro-tile-fill { background: linear-gradient(90deg, var(--macro-fat), color-mix(in srgb, var(--macro-fat) 72%, #fff)); }
 
 .macro-tile-goal {
   font-size: 11px;

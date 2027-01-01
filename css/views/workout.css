@@ -28,13 +28,54 @@
 }
 
 .exercise-block-header {
-  padding: 14px 16px;
-  display: flex; justify-content: space-between; align-items: center;
+  padding: 12px 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
   border-bottom: 1px solid var(--border);
   background: var(--bg-sunken);
 }
 
-.exercise-block-title { font-weight: 600; font-size: 15px; }
+.exercise-block-header.is-stacked {
+  padding: 12px;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+}
+
+.exercise-block-title {
+  font-weight: 600;
+  font-size: 15px;
+  line-height: 1.3;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.exercise-block-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  align-items: center;
+}
+
+.exercise-block-actions .chip-sm {
+  padding: 3px 7px;
+  white-space: nowrap;
+}
+
+.exercise-block-actions .icon-btn {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  flex-shrink: 0;
+}
+
+.exercise-block-actions > :last-child {
+  margin-left: auto;
+}
 
 .exercise-block-body {
   padding: 12px 16px;
@@ -53,13 +94,13 @@
 
 .prev-hint-row {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
   gap: 10px;
   margin-bottom: 10px;
   padding: 8px 10px;
-  border-radius: 10px;
-  background: var(--surface-2, var(--bg));
+  border-radius: var(--radius-sm);
+  background: var(--bg-sunken);
   border: 1px solid var(--border);
 }
 
@@ -76,7 +117,6 @@
   display: flex;
   flex-wrap: wrap;
   gap: 4px;
-  margin-bottom: 4px;
 }
 
 .prev-set-chip {
@@ -109,6 +149,15 @@
   border-radius: var(--radius-sm);
   margin-bottom: 8px;
   font-family: var(--font-mono);
+}
+
+.prev-hint-row .prev-hint {
+  background: transparent;
+  padding: 0;
+  margin: 0;
+  border-radius: 0;
+  min-width: 0;
+  flex: 1;
 }
 
 .set-row {
@@ -728,7 +777,14 @@
 
 /* Rest target chip in the exercise header; accent when it overrides default. */
 
-.rest-target-chip { cursor: pointer; font-variant-numeric: tabular-nums; }
+.rest-target-chip {
+  cursor: pointer;
+  font-variant-numeric: tabular-nums;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
 
 .rest-target-chip.is-custom { color: var(--accent); border-color: var(--accent); }
 

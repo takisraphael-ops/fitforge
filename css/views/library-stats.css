@@ -253,7 +253,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 10px;
   width: 100%;
   padding: 12px 0;
   border: none;
@@ -268,9 +268,10 @@
 
 /* The per-lift e1RM trend, drawn rather than implied. */
 
-.stats-record-spark { flex: none; width: 64px; height: 24px; opacity: 0.9; }
+.stats-record-spark { flex: none; width: 56px; height: 24px; opacity: 0.95; }
 
-.stats-record-spark svg { display: block; width: 64px; height: 24px; }
+.stats-record-spark .sparkline-wrap,
+.stats-record-spark svg { display: block; width: 56px; height: 24px; }
 
 .stats-record-row:hover .stats-record-name { color: var(--accent); }
 
@@ -288,6 +289,9 @@
   font-size: 11px;
   color: var(--text-faint);
   margin-top: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .stats-record-value {
@@ -334,7 +338,24 @@
 /* Sparkline SVG — height is set inline; width stretches to container.
    preserveAspectRatio="none" keeps the vertical extent honest on wide screens. */
 
+.sparkline-wrap {
+  position: relative;
+  display: block;
+  width: 100%;
+}
+
 .sparkline { display: block; width: 100%; overflow: visible; }
+
+.sparkline-dot {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  background: var(--spark-color, var(--accent));
+  box-shadow: 0 0 0 2.5px color-mix(in srgb, var(--spark-color, var(--accent)) 28%, transparent);
+}
 
 /* Keep strokes crisp regardless of how the SVG scales horizontally. */
 
@@ -408,18 +429,25 @@
    Each carries the tone for the mode you're in, so the swatch is a preview
    rather than a label: what you tap is what the app becomes. */
 
-.accent-row { display: flex; gap: 10px; margin-top: 10px; }
+.accent-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: 10px; }
 
 .accent-swatch {
-  flex: 1; height: 46px; border-radius: 12px; cursor: pointer;
-  background: var(--sw); border: 2px solid transparent;
-  display: grid; place-items: center;
-  transition: transform 130ms ease, box-shadow 130ms ease, border-color 130ms ease;
+  display: flex; flex-direction: column; align-items: center; gap: 5px;
+  background: transparent; border: 0; padding: 0; cursor: pointer;
+  min-height: 46px;
+  transition: transform 130ms ease;
 }
 
 .accent-swatch:active { transform: scale(0.96); }
 
-.accent-swatch.active {
+.accent-swatch-chip {
+  width: 100%; height: 40px; border-radius: 12px;
+  background: var(--sw); border: 2px solid transparent;
+  display: grid; place-items: center;
+  transition: box-shadow 130ms ease, border-color 130ms ease;
+}
+
+.accent-swatch.active .accent-swatch-chip {
   border-color: var(--text);
   box-shadow: 0 0 0 2px var(--bg-elev) inset;
 }
@@ -430,6 +458,12 @@
 
 .accent-swatch.active .accent-swatch-tick { display: block; }
 
+.accent-swatch-label {
+  font-size: 11px; font-weight: 600; color: var(--text-muted); line-height: 1.1;
+}
+
+.accent-swatch.active .accent-swatch-label { color: var(--text); }
+
 /* Light mode shows the deep tones the light theme actually uses. */
 
 .accent-swatch[data-accent="ice"]    { --sw: #0a7683; --on-sw: #ffffff; }
@@ -438,7 +472,7 @@
 
 .accent-swatch[data-accent="cobalt"] { --sw: #4059c9; --on-sw: #ffffff; }
 
-.accent-swatch[data-accent="amber"]  { --sw: #9c5f10; --on-sw: #ffffff; }
+.accent-swatch[data-accent="amber"]  { --sw: #a65608; --on-sw: #ffffff; }
 
 .dark .accent-swatch[data-accent="ice"]    { --sw: #57c9d6; --on-sw: #05242a; }
 
@@ -472,6 +506,8 @@
 .you-profile-target { font-size: 14px; color: var(--text-muted); margin-top: 2px; font-variant-numeric: tabular-nums; }
 
 .you-profile-target strong { color: var(--text); font-weight: 700; }
+
+.you-profile-macros { display: inline-block; white-space: nowrap; }
 
 .you-profile-badge {
   flex: none; font-size: 11px; font-weight: 700; letter-spacing: 0.03em;
@@ -786,17 +822,25 @@
   border-radius: var(--radius-sm); padding: 10px 12px; margin-bottom: 12px;
 }
 
-.learn-list { display: flex; flex-direction: column; gap: 8px; }
+.learn-list {
+  display: flex; flex-direction: column; gap: 0;
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  box-shadow: var(--shadow-sm), var(--surface-highlight);
+}
 
 .learn-card {
   display: block; width: 100%; text-align: left; cursor: pointer;
-  padding: 13px 14px; border: 1px solid var(--border); border-radius: var(--radius);
-  background: var(--bg-elev); transition: border-color 140ms ease, transform 140ms ease;
+  padding: 14px 16px; border: 0; border-radius: 0;
+  background: transparent; transition: background-color 140ms ease;
 }
 
-.learn-card:active { transform: scale(0.995); }
+.learn-card + .learn-card { border-top: 1px solid var(--border); }
 
-.learn-card:hover { border-color: var(--border-strong); }
+.learn-card:active,
+.learn-card:hover { background: color-mix(in srgb, var(--accent) 6%, transparent); }
 
 .learn-card-title { font-size: 15px; font-weight: 700; color: var(--text); }
 
