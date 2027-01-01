@@ -1,0 +1,2026 @@
+/* FitForge Nutrition view styles: macros, energy hub, meal pager, supplements, eating patterns, and swipe-to-log. */
+@layer views {
+
+/* ============ Nutrition ============ */
+
+.meal-group { margin-bottom: 20px; }
+
+.meal-group-header {
+  display: flex; justify-content: space-between; align-items: center;
+  padding-bottom: 8px;
+  margin-bottom: 8px;
+  border-bottom: 1px solid var(--border);
+}
+
+.meal-group-title { font-weight: 600; font-size: 14px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); }
+
+.meal-group-kcal { font-family: var(--font-mono); font-size: 14px; color: var(--text-muted); }
+
+.meal-item {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.meal-item:last-child { border-bottom: none; }
+
+.meal-item-name { font-weight: 500; font-size: 14px; }
+
+.meal-item-meta { font-size: 12px; color: var(--text-faint); margin-top: 2px; }
+
+.meal-item-kcal { font-family: var(--font-mono); font-weight: 600; font-size: 14px; margin-right: 8px; }
+
+.meal-item-kcal.over { color: var(--danger); }
+
+.meal-saved-card { margin-bottom: 20px; }
+
+.meal-saved-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 12px;
+}
+
+.meal-saved-item {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg-sunken);
+  overflow: hidden;
+}
+
+.meal-saved-main {
+  flex: 1;
+  min-width: 0;
+  text-align: left;
+  background: transparent;
+  border: none;
+  color: inherit;
+  padding: 10px 12px;
+  cursor: pointer;
+  font: inherit;
+}
+
+.meal-saved-main:hover,
+.meal-saved-main:focus-visible {
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+  outline: none;
+}
+
+.meal-saved-name {
+  font-weight: 500;
+  font-size: 14px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.meal-saved-meta {
+  font-size: 12px;
+  color: var(--text-faint);
+  margin-top: 2px;
+  font-family: var(--font-mono);
+}
+
+.meal-saved-actions {
+  display: flex;
+  flex-shrink: 0;
+  padding-right: 4px;
+}
+
+.meal-reuse-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+  font-size: 13px;
+  color: var(--text-muted);
+  cursor: pointer;
+  user-select: none;
+}
+
+.meal-reuse-check input {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--accent);
+}
+
+.nutrition-history-row {
+  cursor: pointer;
+  border-radius: 8px;
+  margin: 0 -8px;
+  padding-left: 8px;
+  padding-right: 8px;
+  transition: background 120ms ease;
+}
+
+.nutrition-history-row:hover,
+.nutrition-history-row:focus-visible {
+  background: var(--bg-sunken);
+  outline: none;
+}
+
+.nutrition-section-strip {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.nutrition-section-chip {
+  background: var(--bg-sunken);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 6px 9px;
+  text-align: center;
+  min-width: 0;
+}
+
+.nutrition-section-chip.has-data {
+  border-color: color-mix(in srgb, var(--accent) 35%, var(--border));
+}
+
+.nutrition-section-chip-label {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-faint);
+  margin-bottom: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.nutrition-section-chip-kcal {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.nutrition-section-chip.has-data .nutrition-section-chip-kcal {
+  color: var(--text);
+}
+
+.nutrition-day-detail .meal-group {
+  padding: 0;
+  background: transparent;
+  box-shadow: none;
+  border: none;
+}
+
+.kcal-progress {
+  position: relative;
+  height: 10px;
+  background: var(--bg-sunken);
+  border-radius: 100px;
+  overflow: hidden;
+  margin-top: 8px;
+}
+
+.kcal-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent), var(--accent-hover));
+  border-radius: 100px;
+  transition: width 300ms ease;
+}
+
+.kcal-progress-fill.over { background: var(--danger); }
+
+/* ============ Macros ============ */
+
+.macro-breakdown {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+.macro-breakdown.compact {
+  margin-top: 8px;
+  padding-top: 8px;
+}
+
+.macro-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.macro-stat {
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--bg-sunken);
+  border: 1px solid var(--border);
+  min-width: 0;
+}
+
+.macro-stat-label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+  margin-bottom: 4px;
+}
+
+.macro-stat-value {
+  font-family: var(--font-mono);
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.macro-stat.macro-protein {
+  border-color: color-mix(in srgb, #5b8def 35%, var(--border));
+}
+
+.macro-stat.macro-carbs {
+  border-color: color-mix(in srgb, #d4a017 35%, var(--border));
+}
+
+.macro-stat.macro-fat {
+  border-color: color-mix(in srgb, var(--accent) 35%, var(--border));
+}
+
+html.dark .macro-stat.macro-protein { border-color: rgba(91, 141, 239, 0.35); }
+
+html.dark .macro-stat.macro-carbs { border-color: rgba(212, 160, 23, 0.35); }
+
+html.dark .macro-stat.macro-fat { border-color: color-mix(in srgb, var(--macro-fat) 40%, transparent); }
+
+.macro-bar {
+  display: flex;
+  height: 8px;
+  border-radius: 100px;
+  overflow: hidden;
+  background: var(--bg-sunken);
+  margin-top: 10px;
+}
+
+.macro-bar-seg { height: 100%; min-width: 2px; }
+
+.macro-bar-seg.protein { background: #5b8def; }
+
+.macro-bar-seg.carbs { background: #d4a017; }
+
+.macro-bar-seg.fat { background: var(--macro-fat); }
+
+.macro-bar-legend {
+  margin-top: 6px;
+  line-height: 1.35;
+}
+
+.meal-group-macros {
+  margin-top: 2px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+
+.macro-fields .input {
+  min-width: 0;
+}
+
+.macro-breakdown-title {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.macro-stat.over .macro-stat-value {
+  color: var(--danger, #c44);
+}
+
+.macro-goal-progress {
+  height: 4px;
+  border-radius: 99px;
+  background: color-mix(in srgb, var(--border) 80%, transparent);
+  margin-top: 8px;
+  overflow: hidden;
+}
+
+.macro-goal-progress-fill {
+  height: 100%;
+  border-radius: 99px;
+  background: currentColor;
+  transition: width 0.2s ease;
+}
+
+.macro-stat.macro-protein .macro-goal-progress-fill { background: var(--macro-protein); }
+
+.macro-stat.macro-carbs .macro-goal-progress-fill { background: var(--macro-carbs); }
+
+.macro-stat.macro-fat .macro-goal-progress-fill { background: var(--macro-fat); }
+
+.macro-goal-progress-fill.over {
+  background: var(--danger, #c44);
+}
+
+.macro-stat-sub {
+  margin-top: 4px;
+  font-size: 11px;
+  color: var(--text-faint);
+  font-variant-numeric: tabular-nums;
+}
+
+.macro-goal-auto-fields,
+.macro-goal-manual-fields {
+  margin-bottom: 8px;
+}
+
+.macro-form-hint {
+  flex: 1;
+  min-width: 140px;
+  line-height: 1.35;
+}
+
+/* ============ Energy / food room ============ */
+
+.energy-budget-card {
+  position: relative;
+  background: var(--hero-tint), var(--card-sheen), var(--bg-elev);
+  border: 1px solid var(--hero-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--glow), var(--shadow-sm);
+  padding: 22px 20px 20px;
+}
+
+.energy-budget-card .energy-status-chip {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+}
+
+.energy-budget-card .card-title {
+  font-size: 16px;
+  font-weight: 600;
+  text-transform: none;
+  letter-spacing: -0.01em;
+  color: var(--text);
+}
+
+.energy-budget-card.is-estimate {
+  border-color: var(--border-strong);
+  box-shadow: var(--shadow-sm);
+}
+
+.energy-status-estimate {
+  background: color-mix(in srgb, var(--bg) 70%, var(--border) 30%);
+  color: var(--text-muted);
+  border: 1px dashed var(--border-strong);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  font-size: 11px;
+}
+
+.energy-ring-wrap.is-estimate .energy-ring circle:last-child {
+  stroke: var(--text-faint);
+  stroke-dasharray: 6 5;
+  opacity: 0.85;
+}
+
+.energy-ring-main.is-estimate,
+.energy-mini-value.is-estimate,
+.macro-stat-value.is-estimate,
+.is-estimate {
+  color: var(--text-muted);
+}
+
+.energy-summary-line.is-estimate,
+.energy-mini-stats.is-estimate .energy-mini-label {
+  color: var(--text-faint);
+}
+
+.energy-setup-banner {
+  margin-top: 12px;
+  padding: 12px;
+  border-radius: var(--radius-md, 10px);
+  background: color-mix(in srgb, var(--accent) 10%, var(--bg) 90%);
+  border: 1px solid color-mix(in srgb, var(--accent) 28%, var(--border) 72%);
+}
+
+.macro-breakdown.is-estimate .macro-stat {
+  opacity: 0.92;
+}
+
+.macro-stat-label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 2px;
+}
+
+.macro-estimate-tag {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+  border: 1px dashed var(--border-strong);
+  border-radius: 999px;
+  padding: 1px 6px;
+  line-height: 1.4;
+  flex-shrink: 0;
+}
+
+.macro-estimate-hint {
+  font-style: normal;
+  color: var(--text-faint);
+}
+
+.stat-sub.is-estimate {
+  color: var(--text-faint);
+}
+
+.energy-budget-hero {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.energy-budget-number {
+  font-family: var(--font-mono);
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+
+.energy-budget-divider {
+  font-family: var(--font-mono);
+  font-size: 22px;
+  color: var(--text-faint);
+  padding-bottom: 4px;
+}
+
+.energy-budget-remain {
+  margin-left: auto;
+  text-align: right;
+}
+
+.energy-budget-remain.over .energy-budget-number {
+  color: var(--danger);
+}
+
+.energy-ring-block {
+  display: flex;
+  justify-content: center;
+  margin: 12px 0 4px;
+}
+
+.energy-ring-wrap {
+  position: relative;
+  width: 176px;
+  height: 176px;
+}
+
+.energy-ring circle:last-child {
+  filter: drop-shadow(0 0 7px color-mix(in srgb, var(--accent) 65%, transparent));
+}
+
+.energy-ring-wrap.is-estimate .energy-ring circle:last-child {
+  filter: none;
+}
+
+.energy-ring {
+  display: block;
+}
+
+.energy-ring-center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  gap: 2px;
+  text-align: center;
+  padding: 12px;
+}
+
+/* 40px made this the largest thing on the landing screen, in the block below
+   the one the screen is about. */
+
+.energy-ring-main {
+  font-family: var(--font-mono);
+  font-size: 34px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+
+.energy-ring-main.over {
+  color: var(--danger);
+}
+
+.energy-ring-sub {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+}
+
+.energy-summary-line {
+  text-align: center;
+  font-size: 14px;
+  color: var(--text-muted);
+  margin-top: 4px;
+}
+
+.energy-mini-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+.energy-mini-stat {
+  text-align: center;
+}
+
+.energy-mini-value {
+  font-family: var(--font-mono);
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.15;
+}
+
+.energy-mini-label {
+  font-size: 11px;
+  color: var(--text-faint);
+  margin-top: 2px;
+  text-transform: lowercase;
+}
+
+.energy-mini-stat.over .energy-mini-value {
+  color: var(--danger);
+}
+
+.energy-breakdown-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+}
+
+.energy-breakdown-toggle {
+  align-self: flex-start;
+}
+
+.energy-breakdown {
+  padding: 10px 12px;
+  border-radius: var(--radius-sm, 8px);
+  background: var(--bg-sunken);
+  border: 1px solid var(--border);
+}
+
+.energy-breakdown-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.energy-breakdown-row:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.energy-breakdown-row:first-of-type {
+  /* first data row after intro text */
+}
+
+.energy-breakdown-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.energy-breakdown-note {
+  font-size: 11px;
+  color: var(--text-faint);
+  margin-top: 2px;
+  line-height: 1.35;
+}
+
+.energy-breakdown-value {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--text-muted);
+}
+
+.energy-breakdown-row.strong .energy-breakdown-label,
+.energy-breakdown-row.strong .energy-breakdown-value {
+  color: var(--text);
+  font-weight: 700;
+}
+
+.energy-status-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 100px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  border: 1px solid var(--border);
+  background: var(--bg-sunken);
+  color: var(--text-muted);
+}
+
+/* All three read off the same scale as the ring they sit beside, so the chip
+   and the arc can never disagree about what kind of day this is. */
+
+.energy-status-deficit {
+  color: var(--state-ok);
+  background: color-mix(in srgb, var(--state-ok) 12%, transparent);
+  border-color: color-mix(in srgb, var(--state-ok) 30%, transparent);
+}
+
+.energy-status-maintain {
+  color: var(--state-warn);
+  background: color-mix(in srgb, var(--state-warn) 12%, transparent);
+  border-color: color-mix(in srgb, var(--state-warn) 30%, transparent);
+}
+
+.energy-status-surplus {
+  color: var(--state-over);
+  background: color-mix(in srgb, var(--state-over) 12%, transparent);
+  border-color: color-mix(in srgb, var(--state-over) 30%, transparent);
+}
+
+.energy-settings-preview {
+  margin-top: 8px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm, 8px);
+  background: var(--bg-sunken);
+  border: 1px solid var(--border);
+  line-height: 1.45;
+}
+
+/* The measured-maintenance readout, sitting under the field it fills in.
+   Accent-tinted rather than plain, because it is the one thing on this screen
+   made from the user's own data rather than from an equation. */
+
+.calib-card {
+  margin-top: 10px;
+  padding: 12px 14px;
+  background: color-mix(in srgb, var(--accent) 6%, var(--bg-elev));
+  border: 1px solid color-mix(in srgb, var(--accent) 22%, var(--border));
+  line-height: 1.45;
+}
+
+.calib-title {
+  font-size: 12px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase;
+  color: var(--text-muted); margin-bottom: 8px;
+}
+
+.settings-section-title {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin: 4px 0 10px;
+}
+
+.energy-mode-btn {
+  min-width: 88px;
+}
+
+.settings-check-row {
+  margin-bottom: 4px;
+}
+
+.settings-check-label {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text);
+  cursor: pointer;
+  line-height: 1.35;
+}
+
+.settings-check-label input[type="checkbox"] {
+  margin-top: 3px;
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  accent-color: var(--accent);
+}
+
+input:disabled.input,
+.select:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+/* Nutrition history row — date/meta on the left, kcal on the right */
+
+.nutrition-history-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 12px 0; border-bottom: 1px solid var(--border);
+}
+
+.nutrition-history-row > :first-child { min-width: 0; flex: 1; }
+
+.nutrition-history-row .meal-item-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.nutrition-history-row:last-child { border-bottom: none; }
+
+.nutrition-history-date { font-size: 13px; color: var(--text-muted); }
+
+.nutrition-history-bar { background: var(--bg-sunken); height: 6px; border-radius: 3px; overflow: hidden; }
+
+.nutrition-history-bar-fill { height: 100%; background: var(--accent); border-radius: 3px; }
+
+.nutrition-history-bar-fill.over { background: var(--danger); }
+
+.nutrition-history-kcal { font-family: var(--font-mono); font-size: 12px; text-align: right; color: var(--text-muted); }
+
+.nutrition-history-kcal.over { color: var(--danger); font-weight: 600; }
+
+.meal-item-kcal.over { color: var(--danger); }
+
+/* ============ Supplements (nutrition) ============ */
+
+.supplement-card { }
+
+.supplement-list { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+
+.supplement-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 10px;
+  align-items: center;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg-sunken);
+}
+
+.supplement-row.is-taken {
+  border-color: color-mix(in srgb, var(--success) 45%, var(--border));
+  background: color-mix(in srgb, var(--success) 10%, var(--bg-elev));
+}
+
+.supplement-main { min-width: 0; }
+
+.supplement-name { font-weight: 600; font-size: 14px; color: var(--text); }
+
+.supplement-meta { font-size: 12px; color: var(--text-faint); margin-top: 2px; }
+
+.supplement-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+
+.supplement-taken-btn {
+  min-width: 72px;
+  min-height: 40px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 1.5px solid var(--border-strong, var(--border));
+  background: var(--bg-elev);
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.supplement-taken-btn.is-on {
+  background: color-mix(in srgb, var(--success) 18%, var(--bg-elev));
+  border-color: var(--success);
+  color: var(--success);
+}
+
+.supplement-empty {
+  padding: 10px 0 2px;
+  font-size: 13px;
+  color: var(--text-faint);
+}
+
+.supplement-dose-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+@media (max-width: 430px) {
+  .supplement-row {
+    grid-template-columns: 1fr;
+    align-items: stretch;
+  }
+  .supplement-actions { justify-content: flex-end; }
+}
+
+/* ==== Quick Add Meal (bottom sheet) ==== */
+
+.qa-overlay {
+  position: fixed; inset: 0; z-index: 70;
+  background: color-mix(in srgb, var(--bg) 55%, transparent);
+  display: flex; align-items: flex-end; justify-content: center;
+}
+
+.qa-sheet {
+  width: 100%; max-width: 440px;
+  margin: 0 8px calc(12px + env(safe-area-inset-bottom));
+  background: var(--dock-bg);
+  backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+  border: 1px solid var(--border); border-radius: var(--radius-lg);
+  padding: 14px 14px 6px;
+  animation: sheetUp 220ms cubic-bezier(.2, .9, .3, 1);
+  display: flex; flex-direction: column;
+  max-height: min(74vh, 640px);
+  box-shadow: var(--shadow-md);
+}
+
+.qa-title { font-weight: 650; font-size: 16px; }
+
+.qa-sub { margin-top: 2px; }
+
+.qa-search { margin: 10px 0 6px; min-height: 48px; }
+
+.qa-body { overflow-y: auto; flex: 1; min-height: 130px; padding-bottom: 4px; }
+
+.qa-section-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; opacity: 0.55; margin: 8px 2px 4px; }
+
+.qa-item { border-radius: var(--radius); }
+
+.qa-item.open { background: color-mix(in srgb, var(--text) 4%, transparent); padding-bottom: 10px; margin-bottom: 4px; }
+
+.qa-row {
+  display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 10px 8px; min-height: 48px;
+  background: none; border: 0; border-radius: var(--radius);
+  color: var(--text); cursor: pointer; text-align: left; font: inherit;
+}
+
+.qa-row:hover { background: color-mix(in srgb, var(--text) 5%, transparent); }
+
+.qa-row-main { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+
+.qa-row-name { font-weight: 550; font-size: 14px; }
+
+.qa-row-sub { font-size: 11.5px; opacity: 0.55; }
+
+.qa-row-kcal { font-size: 12.5px; font-weight: 600; white-space: nowrap; opacity: 0.85; font-family: var(--font-mono); }
+
+.qa-portions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 2px 8px 6px; }
+
+.qa-portion {
+  min-height: 56px; border-radius: var(--radius);
+  border: 1px solid var(--border);
+  background: color-mix(in srgb, var(--bg) 40%, transparent);
+  color: var(--text); cursor: pointer;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 1px; padding: 6px 4px; font: inherit;
+}
+
+.qa-portion:hover { border-color: var(--accent); }
+
+.qa-portion-mid { border-color: color-mix(in srgb, var(--accent) 55%, var(--border)); }
+
+.qa-portion-name { font-size: 12px; font-weight: 600; }
+
+.qa-portion-g { font-size: 10.5px; opacity: 0.55; }
+
+.qa-portion-kcal { font-size: 12px; font-family: var(--font-mono); color: var(--accent); }
+
+.qa-adjust {
+  display: block; margin: 0 8px; padding: 8px 4px; width: calc(100% - 16px);
+  background: none; border: 0; color: var(--accent);
+  font-size: 12.5px; cursor: pointer; text-align: center; font-family: inherit;
+}
+
+/* The scale row: type what the scale says, watch the macros follow. */
+
+.qa-grams-row {
+  display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+  margin: 4px 8px 2px; padding: 8px 10px;
+  border: 1px dashed color-mix(in srgb, var(--accent) 45%, var(--border));
+  border-radius: var(--radius-sm);
+}
+
+.qa-grams-label { font-size: 12px; font-weight: 600; color: var(--text-muted); }
+
+.qa-grams-input { width: 72px; min-height: 40px; padding: 4px 8px; text-align: right; font-family: var(--font-mono); }
+
+.qa-grams-unit { font-size: 12px; color: var(--text-faint); }
+
+.qa-grams-preview {
+  flex: 1; min-width: 130px; font-size: 11.5px;
+  font-family: var(--font-mono); color: var(--accent); text-align: right;
+}
+
+.qa-grams-log { min-height: 40px; padding: 6px 16px; flex: none; }
+
+.qa-manual {
+  border: 0; border-top: 1px solid var(--border);
+  background: none; color: var(--accent);
+  font-size: 13px; padding: 12px 4px; margin-top: 4px;
+  cursor: pointer; text-align: center; width: 100%; font-family: inherit;
+  min-height: 48px;
+}
+
+.qa-hint { padding: 14px 6px; }
+
+@media (min-width: 760px) {
+  .qa-overlay { align-items: center; }
+  .qa-sheet { margin: 0; }
+}
+
+/* ============ Nutrition — vertical card pager (redesign) ============ */
+
+.npager-screen {
+  position: relative;
+  height: calc(100dvh - 110px - env(safe-area-inset-bottom, 0px));
+  min-height: 460px;
+}
+
+.npager {
+  position: relative;
+  height: 100%;
+  overflow-y: auto;
+  scroll-snap-type: y mandatory;
+  /* Instant programmatic restores (smooth would slide); explicit smooth
+     scrolls still pass behavior:"smooth" in scrollTo(). */
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.npager::-webkit-scrollbar { display: none; }
+
+.npanel {
+  min-height: 100%;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+  display: flex;
+  flex-direction: column;
+  padding: 6px 18px 2px 4px; /* right gutter reserved for the page dots */
+}
+
+.npanel-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 4px 4px 14px;
+}
+
+.npanel-icon {
+  width: 44px; height: 44px; flex: none; border-radius: 12px;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  color: var(--accent);
+}
+
+.npanel-icon svg { width: 24px; height: 24px; }
+
+.npanel-head-text { min-width: 0; flex: 1; }
+
+.npanel-eyebrow {
+  font-size: 12px; font-weight: 700; letter-spacing: 0.12em;
+  text-transform: uppercase; color: var(--accent); margin-bottom: 4px;
+}
+
+.npanel-title { font-size: 30px; font-weight: 800; line-height: 1.05; margin: 0; }
+
+.npanel-head-right { text-align: right; flex: none; }
+
+.npanel-head-kcal { font-size: 26px; font-weight: 800; line-height: 1; }
+
+.npanel-head-kcal.accent { color: var(--accent); }
+
+.npanel-head-sub { font-size: 12px; color: var(--text-muted); margin-top: 3px; }
+
+.npanel-foot { margin-top: auto; padding-top: 14px; display: flex; flex-direction: column; gap: 8px; }
+
+.npanel-foot .btn-block { padding: 15px 16px; font-size: 15px; font-weight: 700; }
+
+.nnext-btn { align-self: center; color: var(--text-muted); }
+
+.nnext-btn svg { width: 15px; height: 15px; }
+
+/* Right-side page dots. The visible dot stays small, but the button itself is
+   padded out to a real tap target — 7px was unhittable on a phone. */
+
+.npager-dots {
+  position: absolute; right: 0; top: 50%; transform: translateY(-50%);
+  display: flex; flex-direction: column; align-items: center; gap: 0; z-index: 3;
+}
+
+.npager-dot {
+  width: 34px; height: 30px; padding: 0; border: none; background: none;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+
+.npager-dot::before {
+  content: ""; width: 7px; height: 7px; border-radius: 50%;
+  background: var(--border-strong); transition: all 180ms var(--ease-spring);
+}
+
+.npager-dot.active::before { background: var(--accent); height: 22px; border-radius: 100px; }
+
+.npager-dot:active::before { transform: scale(1.5); }
+
+.npager-dot:focus-visible { outline: 2px solid var(--accent); outline-offset: -6px; border-radius: 8px; }
+
+/* Overview: ring */
+
+.nring-block { display: flex; justify-content: center; padding: 8px 0 18px; }
+
+.nring-detail { font-size: 13px; color: var(--text-muted); margin-top: 4px; }
+
+.energy-ring-center .energy-ring-sub { letter-spacing: 0.12em; }
+
+/* Overview: macro cards */
+
+/* Today against your own typical hour — the calibrator's voice, one line. */
+
+.nusual-line {
+  margin: 10px 2px 0;
+  font-size: 12px; line-height: 1.5; text-align: center;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.nmacro-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+
+.nmacro-card {
+  background: var(--bg-elev); border: 1px solid var(--border);
+  border-radius: var(--radius-md, 14px); padding: 12px;
+}
+
+.nmacro-label { font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-faint); }
+
+.nmacro-val { font-size: 20px; font-weight: 800; margin-top: 4px; }
+
+.nmacro-goal { font-size: 12px; font-weight: 600; color: var(--text-faint); }
+
+.nmacro-bar { height: 5px; border-radius: 100px; background: var(--bg-sunken); margin-top: 8px; overflow: hidden; }
+
+.nmacro-fill { height: 100%; border-radius: 100px; }
+
+.nmacro-fill.is-protein { background: var(--macro-protein); }
+
+.nmacro-fill.is-carbs { background: var(--macro-carbs); }
+
+.nmacro-fill.is-fat { background: var(--macro-fat); }
+
+/* Overview: setup banner + meals-today list */
+
+.nsetup { margin-top: 16px; }
+
+.nmeals-today { margin-top: 20px; display: flex; flex-direction: column; gap: 8px; }
+
+.nsection-label { font-size: 12px; font-weight: 700; letter-spacing: 0.08em; color: var(--text-faint); padding: 0 2px 2px; }
+
+.nmeal-row {
+  display: flex; align-items: center; gap: 12px; width: 100%; text-align: left;
+  padding: 12px 14px; background: var(--bg-elev); border: 1px solid var(--border);
+  border-radius: var(--radius-md, 14px); cursor: pointer; transition: border-color 130ms ease;
+}
+
+.nmeal-row:hover { border-color: var(--border-strong); }
+
+.nmeal-badge {
+  width: 40px; height: 40px; flex: none; border-radius: var(--radius-sm);
+  display: flex; align-items: center; justify-content: center;
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  color: var(--accent); font-weight: 800; font-size: 14px;
+}
+
+.nmeal-row-main { flex: 1; min-width: 0; }
+
+.nmeal-row-name { font-size: 16px; font-weight: 700; }
+
+.nmeal-row-sub { font-size: 13px; color: var(--text-muted); margin-top: 1px; }
+
+.nmeal-row-kcal { font-size: 18px; font-weight: 800; }
+
+.nmeal-row-chev { display: inline-flex; color: var(--text-faint); }
+
+.nmeal-row-chev svg { width: 18px; height: 18px; }
+
+/* Meal card */
+
+.ncard {
+  background: var(--bg-elev); border: 1px solid var(--border);
+  border-radius: var(--radius-lg); box-shadow: var(--shadow-md); overflow: hidden;
+}
+
+.ncard-head { display: flex; align-items: center; gap: 14px; padding: 16px; border-bottom: 1px solid var(--border); }
+
+.ncard-badge {
+  width: 48px; height: 48px; flex: none; border-radius: var(--radius-sm);
+  display: flex; align-items: center; justify-content: center;
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  color: var(--accent); font-weight: 800; font-size: 18px;
+}
+
+.ncard-head-main { flex: 1; min-width: 0; }
+
+.ncard-head-name { font-size: 22px; font-weight: 800; }
+
+.ncard-head-macros { font-size: 13px; color: var(--text-muted); margin-top: 2px; }
+
+.ncard-head-kcal { text-align: right; flex: none; font-size: 30px; font-weight: 800; line-height: 1; }
+
+.ncard-head-kcal-unit { display: block; font-size: 11px; font-weight: 700; letter-spacing: 0.08em; color: var(--text-faint); margin-top: 2px; }
+
+.ncard-list { padding: 6px 10px 10px; }
+
+.nfood { display: flex; align-items: center; gap: 12px; padding: 12px 6px; border-bottom: 1px solid var(--border); }
+
+.nfood:last-child { border-bottom: none; }
+
+.nfood-main { flex: 1; min-width: 0; background: transparent; border: none; text-align: left; cursor: pointer; padding: 0; }
+
+.nfood-name { font-size: 16px; font-weight: 700; color: var(--text); }
+
+.nfood-meta { font-size: 13px; color: var(--text-muted); margin-top: 2px; }
+
+.nfood-kcal { font-size: 18px; font-weight: 800; flex: none; }
+
+.nfood-del {
+  width: 34px; height: 34px; flex: none; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--bg-sunken); border: 1px solid var(--border); color: var(--text-faint);
+  cursor: pointer; transition: all 130ms ease;
+}
+
+.nfood-del:hover { color: var(--danger); border-color: var(--danger); }
+
+.nfood-del svg { width: 16px; height: 16px; }
+
+.ncard-empty { padding: 26px 12px; text-align: center; }
+
+.ncard-empty-title { font-size: 15px; font-weight: 700; color: var(--text-muted); }
+
+.ncard-empty-sub { font-size: 13px; color: var(--text-faint); margin-top: 4px; }
+
+@media (max-width: 480px) {
+  .npanel-title { font-size: 26px; }
+  .ncard-head-name { font-size: 19px; }
+  .ncard-head-kcal { font-size: 26px; }
+}
+
+/* Nutrition: Saved shortcut, supplement toggle, foot layout */
+
+.npanel-foot-row { display: flex; gap: 8px; align-items: stretch; }
+
+.npanel-foot-row .nadd-btn { flex: 1; }
+
+.nsaved-btn {
+  flex: none; display: inline-flex; align-items: center; gap: 6px;
+  padding: 15px 16px; font-weight: 700;
+}
+
+.nsaved-btn svg { width: 16px; height: 16px; }
+
+.nmeals-head { display: flex; align-items: center; justify-content: space-between; padding: 0 2px 2px; }
+
+.nsaved-chip {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 5px 12px; border-radius: 100px; font-size: 12px; font-weight: 700;
+  color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent); cursor: pointer;
+}
+
+.nsaved-chip svg { width: 14px; height: 14px; }
+
+/* Take = the call to action, so it's the loud button; Taken = a quiet "done" state. */
+
+.supp-take {
+  flex: none; display: inline-flex; align-items: center; gap: 6px;
+  padding: 9px 18px; border-radius: 100px; font-size: 14px; font-weight: 800;
+  color: var(--on-accent); background: var(--accent); border: 1px solid var(--accent);
+  cursor: pointer; transition: all 130ms ease;
+  box-shadow: 0 4px 14px -4px color-mix(in srgb, var(--accent) 70%, transparent);
+}
+
+.supp-take:active { transform: scale(0.96); }
+
+.supp-take.is-on {
+  color: var(--text-muted); background: transparent; border-color: var(--border);
+  font-weight: 700; box-shadow: none;
+}
+
+.supp-take-ic { display: inline-flex; width: 15px; height: 15px; }
+
+.supp-take-ic svg { width: 100%; height: 100%; }
+
+.supp-row.is-taken .nfood-name { color: var(--text-muted); }
+
+/* Reminder chip on a supplement row */
+
+.supp-remind-chip {
+  display: inline-flex; align-items: center; gap: 4px; flex: none;
+  padding: 3px 9px; border-radius: 100px; font-size: 11px; font-weight: 700;
+  color: var(--text-faint); background: var(--bg-sunken); border: 1px solid var(--border);
+  white-space: nowrap;
+}
+
+.supp-remind-chip .supp-remind-ic { display: inline-flex; width: 11px; height: 11px; }
+
+.supp-remind-chip .supp-remind-ic svg { width: 100%; height: 100%; }
+
+.supp-remind-chip.is-due { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 45%, var(--border)); }
+
+.supp-remind-chip.is-overdue { color: #ffb27a; border-color: color-mix(in srgb, #ff8a3d 45%, var(--border)); background: color-mix(in srgb, #ff8a3d 12%, var(--bg-sunken)); }
+
+/* Reminder toggle used in supplement form + meal reminders sheet */
+
+.remind-toggle {
+  display: inline-flex; align-items: center; gap: 7px; cursor: pointer;
+  padding: 9px 14px; border-radius: 12px; font-size: 14px; font-weight: 700;
+  color: var(--text-muted); background: var(--bg-sunken); border: 1px solid var(--border);
+  transition: all 130ms ease;
+}
+
+.remind-toggle svg { width: 15px; height: 15px; }
+
+.remind-toggle.is-on { color: var(--on-accent); background: var(--accent); border-color: var(--accent); }
+
+.remind-field { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
+
+.remind-field .input { max-width: 150px; }
+
+.remind-row-edit {
+  display: flex; align-items: center; gap: 10px; padding: 10px 0;
+  border-top: 1px solid var(--border);
+}
+
+.remind-row-edit .remind-row-name { flex: 1; font-weight: 700; font-size: 15px; }
+
+.remind-row-edit .input { max-width: 128px; }
+
+.remind-row-edit .input:disabled { opacity: 0.4; }
+
+/* Quick log action row at the top of the Nutrition overview */
+
+.nquick-row { display: flex; gap: 8px; margin: 4px 0 14px; }
+
+.nquick-log { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 14px 16px; font-size: 15px; font-weight: 700; }
+
+.nquick-log svg { width: 18px; height: 18px; }
+
+.nquick-saved { display: inline-flex; align-items: center; gap: 7px; padding: 14px 16px; font-weight: 700; }
+
+.nquick-saved svg { width: 16px; height: 16px; }
+
+/* Reminders nudge card */
+
+.nremind-card {
+  margin: 0 0 14px; padding: 12px 14px 8px; border-radius: 16px;
+  background: color-mix(in srgb, var(--accent) 8%, var(--bg-elev));
+  border: 1px solid color-mix(in srgb, var(--accent) 30%, var(--border));
+}
+
+.nremind-head { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+
+.nremind-head .nremind-ic { display: inline-flex; width: 16px; height: 16px; color: var(--accent); }
+
+.nremind-head .nremind-ic svg { width: 100%; height: 100%; }
+
+.nremind-title { flex: 1; font-weight: 800; font-size: 15px; letter-spacing: 0.01em; }
+
+.nremind-count {
+  min-width: 22px; text-align: center; padding: 1px 8px; border-radius: 100px;
+  font-size: 12px; font-weight: 800; color: var(--on-accent); background: var(--accent);
+}
+
+.nremind-count.is-overdue { background: #ff8a3d; color: #2a1400; }
+
+.nremind-edit { border: none; background: none; color: var(--text-muted); font-size: 13px; font-weight: 700; cursor: pointer; padding: 2px 4px; }
+
+.nremind-item { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-top: 1px solid color-mix(in srgb, var(--accent) 14%, var(--border)); }
+
+.nremind-item-main { flex: 1; min-width: 0; }
+
+.nremind-item-name { font-weight: 700; font-size: 15px; }
+
+.nremind-item-when { font-size: 12px; color: var(--text-faint); margin-top: 1px; }
+
+.nremind-item.is-overdue .nremind-item-when { color: #ffb27a; }
+
+.nremind-act {
+  flex: none; padding: 8px 16px; border-radius: 100px; font-size: 13px; font-weight: 800;
+  color: var(--on-accent); background: var(--accent); border: 1px solid var(--accent); cursor: pointer;
+  transition: transform 120ms ease;
+}
+
+.nremind-act:active { transform: scale(0.96); }
+
+/* Saved meals sheet */
+
+.saved-sheet-list { display: flex; flex-direction: column; gap: 8px; }
+
+.saved-sheet-item {
+  display: flex; align-items: center; gap: 8px;
+  border: 1px solid var(--border); border-radius: var(--radius-md, 12px); padding: 6px 6px 6px 0;
+}
+
+.saved-sheet-main { flex: 1; min-width: 0; text-align: left; background: transparent; border: none; cursor: pointer; padding: 8px 12px; }
+
+.saved-sheet-name { font-size: 15px; font-weight: 700; }
+
+.saved-sheet-meta { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+
+/* Two icons now sit beside the row, so keep them from crowding the name and
+   make the destructive one read as destructive only on approach. */
+
+.saved-sheet-item .icon-btn { flex: none; width: 36px; height: 36px; color: var(--text-faint); }
+
+.saved-sheet-item .icon-btn svg { width: 16px; height: 16px; }
+
+.saved-sheet-item .icon-btn:hover { color: var(--text); }
+
+.saved-sheet-del:hover, .saved-sheet-del:focus-visible { color: var(--danger); }
+
+/* ============ Ring polish (F1) ============ */
+
+.energy-ring-fg { filter: drop-shadow(0 0 5px color-mix(in srgb, var(--accent) 55%, transparent)); }
+
+.energy-ring-dot { opacity: 0; transform-origin: center; transition: opacity 400ms ease 500ms;
+  filter: drop-shadow(0 0 4px rgba(255,255,255,0.85)); }
+
+.energy-ring-dot.is-in { opacity: 1; }
+
+/* ============ Stacked macro balance bar (F3) ============ */
+
+.macro-stack-card { padding: 14px 16px; }
+
+.macro-stack-title { font-size: 13px; font-weight: 700; letter-spacing: 0.02em; }
+
+.macro-stack-bar {
+  display: flex; height: 16px; border-radius: 999px; overflow: hidden;
+  background: var(--bg-sunken); margin: 12px 0 12px; gap: 2px;
+}
+
+.macro-stack-seg { height: 100%; min-width: 3px; transition: width 500ms cubic-bezier(.2,.8,.2,1); }
+
+.macro-stack-seg:first-child { border-top-left-radius: 999px; border-bottom-left-radius: 999px; }
+
+.macro-stack-seg:last-child { border-top-right-radius: 999px; border-bottom-right-radius: 999px; }
+
+.macro-stack-empty { width: 100%; }
+
+.macro-stack-seg.is-protein, .macro-stack-dot.is-protein { background: var(--macro-protein); }
+
+.macro-stack-seg.is-carbs,   .macro-stack-dot.is-carbs   { background: var(--macro-carbs); }
+
+.macro-stack-seg.is-fat,     .macro-stack-dot.is-fat     { background: var(--macro-fat); }
+
+.macro-stack-legend { display: flex; gap: 14px; flex-wrap: wrap; }
+
+.macro-stack-item { display: flex; align-items: center; gap: 6px; font-size: 13px; }
+
+.macro-stack-dot { width: 9px; height: 9px; border-radius: 50%; flex: none; }
+
+.macro-stack-name { color: var(--text-muted); }
+
+.macro-stack-val { font-weight: 700; font-variant-numeric: tabular-nums; }
+
+.macro-stack-goal { color: var(--text-faint); font-size: 12px; }
+
+/* ============ Meals-today donut (C1) ============ */
+
+.nmeals-donut-wrap {
+  position: relative; width: 168px; height: 168px; margin: 6px auto 14px;
+  animation: fadeScale 420ms cubic-bezier(.2,.9,.3,1) both;
+}
+
+/* Donut flanked by remove (−, left) and log (+, right) — prominent but subordinate. */
+
+.ndonut-row { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 6px 0 14px; }
+
+.ndonut-row.nmeals-hub { margin: 2px 0 18px; }
+
+.ndonut-row .nmeals-donut-wrap { margin: 0; flex: none; }
+
+.ndonut-fab-wrap { flex: none; display: flex; flex-direction: column; align-items: center; gap: 7px; }
+
+.ndonut-fab {
+  flex: none; width: 52px; height: 52px; border-radius: 50%;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: var(--bg-elev); border: 1px solid var(--border); cursor: pointer;
+  transition: transform 120ms ease, border-color 120ms ease, background 120ms ease;
+}
+
+.ndonut-fab:active { transform: scale(0.9); }
+
+.ndonut-fab-ic { width: 22px; height: 22px; display: inline-flex; }
+
+.ndonut-fab-ic svg { width: 100%; height: 100%; }
+
+.ndonut-fab-cap {
+  font-size: 11px; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase;
+  color: var(--text-faint);
+}
+
+.ndonut-plus {
+  color: var(--accent);
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
+  background: color-mix(in srgb, var(--accent) 14%, var(--bg-elev));
+}
+
+.ndonut-plus:hover { background: color-mix(in srgb, var(--accent) 22%, var(--bg-elev)); }
+
+.ndonut-fab-wrap:has(.ndonut-plus) .ndonut-fab-cap { color: var(--accent); }
+
+.ndonut-minus { color: var(--text-muted); }
+
+.ndonut-minus:hover { color: var(--text); border-color: var(--text-faint); }
+
+.ndonut-fab:disabled, .ndonut-fab[disabled] { opacity: 0.35; cursor: default; pointer-events: none; }
+
+.ndonut-fab-wrap:has(.ndonut-fab:disabled) .ndonut-fab-cap { opacity: 0.4; }
+
+/* Gentle pulse invites the first tap when nothing's logged yet. */
+
+.ndonut-plus.is-pulsing { animation: ndonutPulse 1.9s ease-out infinite; }
+
+.remove-meal-list { display: flex; flex-direction: column; gap: 8px; }
+
+/* Saved-meals hero — top slot vacated by the old log button, with a soft shine. */
+
+/* Saved-meals hero shares its row with a compact reminder-times button. */
+
+.nsaved-row { display: flex; gap: 8px; align-items: stretch; margin: 2px 0 14px; }
+
+.nsaved-row .nsaved-hero { margin: 0; }
+
+.nsaved-remind {
+  flex: none; width: 56px; border-radius: 16px;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: var(--bg-elev); border: 1px solid var(--border); color: var(--accent);
+  cursor: pointer;
+  transition: transform .12s var(--ease-spring), border-color .18s ease, background .18s ease;
+}
+
+.nsaved-remind:active { transform: scale(.95); }
+
+.nsaved-remind:hover { border-color: color-mix(in srgb, var(--accent) 40%, var(--border)); background: color-mix(in srgb, var(--accent) 8%, var(--bg-elev)); }
+
+.nsaved-remind-ic { width: 22px; height: 22px; display: inline-flex; }
+
+.nsaved-remind-ic svg { width: 100%; height: 100%; }
+
+.nsaved-hero {
+  /* A shortcut, not a hero: it kept full-card billing above the ring while
+     saying only "bookmark a meal". Compact row now; same bones, less felt. */
+  position: relative; overflow: hidden; flex: 1; min-width: 0;
+  display: flex; align-items: center; gap: 10px;
+  padding: 8px 12px; border-radius: 12px;
+  background: var(--bg-elev); border: 1px solid var(--border);
+  cursor: pointer; text-align: left;
+  transition: transform 120ms ease, border-color 120ms ease;
+}
+
+.nsaved-hero:active { transform: scale(0.99); }
+
+.nsaved-hero:hover { border-color: color-mix(in srgb, var(--accent) 40%, var(--border)); }
+
+.nsaved-hero-ic {
+  flex: none; width: 28px; height: 28px; border-radius: 9px;
+  display: inline-flex; align-items: center; justify-content: center;
+  color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, transparent);
+}
+
+.nsaved-hero-ic svg { width: 15px; height: 15px; }
+
+.nsaved-hero-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+
+.nsaved-hero-title { font-weight: 700; font-size: 13.5px; color: var(--text); }
+
+.nsaved-hero-sub { font-size: 11px; color: var(--text-faint); }
+
+.nsaved-hero-count {
+  flex: none; min-width: 26px; height: 26px; padding: 0 8px; border-radius: 100px;
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: 13px; font-weight: 800; color: var(--on-accent); background: var(--accent);
+}
+
+.nsaved-hero-chev { flex: none; width: 20px; height: 20px; color: var(--text-faint); display: inline-flex; }
+
+.nsaved-hero-chev svg { width: 100%; height: 100%; }
+
+.nsaved-hero-shine {
+  position: absolute; top: 0; left: -60%; width: 45%; height: 100%;
+  background: linear-gradient(100deg, transparent, color-mix(in srgb, var(--accent) 16%, transparent), transparent);
+  transform: skewX(-18deg); pointer-events: none;
+  animation: nsavedShine 6s ease-in-out infinite;
+}
+
+/* Travels on transform, not `left`. `left` is a layout property, so the old
+   version reflowed the hero every frame of a 6s loop that never ends while the
+   tab is open. translateX is percentage-of-itself, and the box is 45% of the
+   container, so the original -60% -> 130% sweep (190% of the container) is
+   190/45 = 422% of the box. */
+
+.nmeals-donut { display: block; }
+
+.nmeals-donut circle { transition: stroke-dasharray 500ms ease; }
+
+.nmeals-donut-center {
+  position: absolute; inset: 0; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; pointer-events: none;
+}
+
+.nmeals-donut-num { font-family: var(--font-numeric, inherit); font-size: 30px; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
+
+.nmeals-donut-sub { font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-faint); margin-top: 3px; }
+
+.nmeal-dot { width: 9px; height: 9px; border-radius: 50%; flex: none; }
+
+/* ============ Meals-today timeline rail (replaces stacked rows) ============ */
+
+.nmeal-timeline { display: flex; flex-direction: column; }
+
+.ntl-item {
+  display: flex; align-items: stretch; gap: 12px; width: 100%;
+  background: none; border: none; padding: 0; text-align: left; cursor: pointer;
+  color: var(--text); -webkit-tap-highlight-color: transparent;
+}
+
+.ntl-rail { position: relative; width: 34px; flex: none; display: flex; align-items: center; justify-content: center; }
+
+.ntl-rail::before {
+  content: ""; position: absolute; left: 50%; top: 0; bottom: 0;
+  width: 2px; transform: translateX(-50%); background: var(--border); z-index: 0;
+}
+
+.ntl-item:first-child .ntl-rail::before { top: 50%; }
+
+.ntl-item:last-child .ntl-rail::before { bottom: 50%; }
+
+.ntl-node {
+  position: relative; z-index: 1; width: 30px; height: 30px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 800; flex: none;
+  border: 2px solid var(--meal-color); color: var(--meal-color); background: var(--bg-elev);
+  transition: box-shadow 200ms ease;
+}
+
+.ntl-node.is-logged {
+  background: var(--meal-color); color: #08121a;
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--meal-color) 20%, transparent);
+}
+
+.ntl-content {
+  flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px;
+  padding: 12px 8px; margin-left: -2px; border-radius: 12px;
+  transition: background 140ms ease;
+}
+
+.ntl-item:active .ntl-content { background: var(--bg-elev); }
+
+@media (hover: hover) { .ntl-item:hover .ntl-content { background: var(--bg-elev); } }
+
+.ntl-main { flex: 1; min-width: 0; }
+
+.ntl-name { font-size: 15px; font-weight: 700; }
+
+.ntl-sub { font-size: 12.5px; color: var(--text-faint); margin-top: 1px; }
+
+.ntl-kcal { font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+.ntl-kcal.is-zero { color: var(--text-faint); font-weight: 600; }
+
+.ntl-chev { display: flex; color: var(--text-faint); flex: none; }
+
+.ntl-chev svg { width: 16px; height: 16px; }
+
+/* ---- Meal time chip + "When" sheet (edit a past entry's date/time) ---- */
+
+.meal-item-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 0; }
+
+.meal-time-chip {
+  display: inline-flex; align-items: center; gap: 4px;
+  font: inherit; font-variant-numeric: tabular-nums;
+  color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--accent) 28%, transparent);
+  border-radius: 999px; padding: 1px 8px; margin: -1px 0;
+  cursor: pointer; transition: background .16s var(--ease-spring), transform .16s var(--ease-spring);
+}
+
+.meal-time-chip::before {
+  content: ""; width: 9px; height: 9px; border-radius: 50%; flex: none;
+  border: 1.5px solid currentColor;
+  /* tiny clock hand */
+  background:
+    linear-gradient(to bottom, currentColor 0 0) center/1px 3.5px no-repeat;
+  background-position: center 1px;
+}
+
+.meal-time-chip:hover { background: color-mix(in srgb, var(--accent) 20%, transparent); }
+
+.meal-time-chip:active { transform: scale(0.94); }
+
+.meal-item-meta-rest { color: var(--text-faint); }
+
+.when-wheels { display: flex; align-items: center; justify-content: center; gap: 4px; width: 100%; }
+
+.when-col { flex: 1; min-width: 0; }
+
+.when-col-day { flex: 2.1; }
+
+.when-sep { font-size: 22px; font-weight: 700; color: var(--text-faint); padding-bottom: 2px; }
+
+.wheel-when-day .wheel-item-label { font-size: 15px; }
+
+.wheel-when-day .wheel-item.is-active .wheel-item-label { font-size: 17px; font-weight: 700; }
+
+.saved-sheet-daynote {
+  font-size: 12px; font-weight: 600; color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+  border: 1px solid color-mix(in srgb, var(--accent) 24%, transparent);
+  border-radius: 10px; padding: 7px 10px; margin: 2px 0 10px;
+}
+
+.nfood-time { flex: none; font-size: 12px; margin-right: 2px; }
+
+/* ---- Past days strip on the Nutrition overview ---- */
+
+.npast { margin-top: 14px; }
+
+.npast .nmeals-head { display: flex; align-items: baseline; justify-content: space-between; }
+
+.npast-all {
+  background: none; border: none; padding: 0; cursor: pointer;
+  font-size: 12px; font-weight: 600; color: var(--accent);
+}
+
+.npast-all:active { opacity: .6; }
+
+.npast-row { display: flex; gap: 8px; margin-top: 6px; }
+
+.npast-card {
+  flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 1px;
+  padding: 9px 10px; border-radius: 12px; cursor: pointer; text-align: left;
+  background: var(--surface-2, rgba(255,255,255,.03));
+  border: 1px solid var(--border);
+  transition: transform .16s var(--ease-spring), border-color .18s ease, background .18s ease;
+}
+
+.npast-card:hover { border-color: var(--border-strong); }
+
+.npast-card:active { transform: scale(0.96); }
+
+.npast-day { font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--text-muted); }
+
+.npast-date { font-size: 11px; color: var(--text-faint); margin-bottom: 3px; }
+
+.npast-kcal { font-family: var(--font-mono); font-size: 18px; font-weight: 600; line-height: 1.1; }
+
+.npast-pct { font-size: 11px; color: var(--text-faint); }
+
+.npast-pct.is-over { color: var(--warn, #e0863d); }
+
+.npast-hint { margin-top: 6px; }
+
+/* ---- Merged nutrition hub (energy arc + meal split in one widget) ---- */
+
+.nhub-wrap { position: relative; width: 190px; height: 190px; flex: none; }
+
+.nhub-svg { display: block; width: 100%; height: 100%; }
+
+.nhub-center {
+  position: absolute; inset: 0; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 1px; pointer-events: none;
+}
+
+.nhub-main {
+  font-family: var(--font-mono); font-size: 38px; font-weight: 700;
+  line-height: 1; letter-spacing: -0.02em;
+}
+
+.nhub-main.over { color: var(--danger, #e5484d); }
+
+.nhub-sub {
+  font-size: 10px; font-weight: 700; letter-spacing: 0.14em;
+  color: var(--text-faint); text-transform: uppercase;
+}
+
+.nhub-detail { font-size: 11px; color: var(--text-faint); margin-top: 4px; }
+
+.nhub-legend {
+  display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 12px;
+  margin: 10px 0 2px;
+}
+
+.nhub-legend-item { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; color: var(--text-faint); }
+
+.nhub-legend-dot { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+
+/* "Another day" card at the end of the past-days strip */
+
+.npast-more {
+  align-items: center; justify-content: center; gap: 5px;
+  border-style: dashed;
+  border-color: color-mix(in srgb, var(--accent) 42%, transparent);
+  color: var(--accent);
+}
+
+.npast-more-ic { display: inline-flex; }
+
+.npast-more-ic svg { width: 18px; height: 18px; stroke-width: 2.4; }
+
+.npast-more-label { font-size: 11px; font-weight: 600; text-align: center; line-height: 1.2; }
+
+/* Saved-meals route in the add-meal fork — the middle panel, so it gets the
+   same divider as the right one and fades rather than sliding. */
+
+.qa-fork-panel.qa2-saved { border-left: 1px solid var(--border); }
+
+.qa2-saved { animation: qaForkFade .32s cubic-bezier(.22, 1, .36, 1) both; }
+
+.qa2-saved .qa2-art { color: var(--accent); }
+
+/* Muscle fact line — the legend turns into anatomy when a zone is picked */
+
+.body-map-legend.is-fact { color: var(--text-muted); font-style: normal; }
+
+/* ============ Eating patterns ============
+   Deliberately colourless. Everything here reports a rule the user set against
+   food they logged, and the moment "outside your window" is drawn in red it
+   has become a mark out of ten. Neutral ink, one accent for the name of the
+   pattern itself, and no success/danger tokens anywhere in this block. */
+
+.learn-card-flag {
+  display: inline-block; margin-left: 8px; vertical-align: 1px;
+  font-size: 10px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase;
+  padding: 2px 7px; border-radius: 100px;
+  background: var(--accent-soft); color: var(--accent);
+}
+
+.learn-card.is-guideline { border-color: color-mix(in srgb, var(--accent) 45%, var(--border)); }
+
+/* ---- the control at the foot of a guide ---- */
+
+.plan-foot {
+  margin-top: 26px; padding: 16px; border-radius: var(--radius);
+  border: 1px solid var(--border); background: var(--bg-sunken);
+}
+
+.plan-foot-title { font-size: 15px; font-weight: 800; }
+
+.plan-foot-sub { font-size: 13px; line-height: 1.5; color: var(--text-muted); margin-top: 4px; }
+
+.plan-foot-rule {
+  margin-top: 10px; padding: 9px 12px; border-radius: var(--radius-sm);
+  background: var(--bg-elev); border: 1px solid var(--border);
+  font-size: 13px; font-weight: 700; color: var(--text);
+}
+
+.plan-foot-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+
+.plan-foot-row .btn { flex: 1; min-width: 130px; }
+
+/* ---- the rule editor ---- */
+
+.plan-presets { display: flex; gap: 8px; margin-bottom: 14px; }
+
+.plan-preset {
+  flex: 1; min-width: 0; padding: 10px 6px; cursor: pointer; text-align: center;
+  border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--bg-elev);
+}
+
+.plan-preset:hover { border-color: var(--border-strong); }
+
+.plan-preset-label { display: block; font-size: 14px; font-weight: 800; }
+
+.plan-preset-hint { display: block; font-size: 11px; color: var(--text-faint); margin-top: 2px; }
+
+.plan-times { display: flex; gap: 10px; }
+
+.plan-time { flex: 1; display: flex; flex-direction: column; gap: 5px; }
+
+.plan-time span { font-size: 12px; font-weight: 700; color: var(--text-muted); }
+
+.plan-days { display: flex; gap: 5px; }
+
+.plan-day {
+  flex: 1; min-width: 0; padding: 10px 2px; cursor: pointer;
+  font-size: 12px; font-weight: 700; color: var(--text-muted);
+  border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--bg-elev);
+}
+
+.plan-day.is-on { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+
+.plan-cap-row { display: flex; align-items: center; gap: 10px; margin-top: 14px; }
+
+.plan-cap-row > span:first-child { flex: 1; font-size: 13px; font-weight: 700; color: var(--text-muted); }
+
+.plan-cap-row .input { width: 92px; text-align: right; }
+
+.plan-cap-unit { font-size: 13px; color: var(--text-faint); }
+
+.plan-editor-summary {
+  margin-top: 16px; padding: 11px 13px; border-radius: var(--radius-sm);
+  background: var(--bg-sunken); border: 1px solid var(--border);
+  font-size: 13px; font-weight: 700; text-align: center;
+}
+
+/* ---- the picker ---- */
+
+.plan-picker { display: flex; flex-direction: column; gap: 8px; }
+
+.plan-pick {
+  display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; cursor: pointer;
+  padding: 13px 14px; border: 1px solid var(--border); border-radius: var(--radius);
+  background: var(--bg-elev);
+}
+
+.plan-pick:hover { border-color: var(--border-strong); }
+
+.plan-pick.is-on { border-color: color-mix(in srgb, var(--accent) 45%, var(--border)); }
+
+.plan-pick-main { flex: 1; min-width: 0; }
+
+.plan-pick-name { font-size: 15px; font-weight: 700; }
+
+.plan-pick-sub { font-size: 13px; line-height: 1.45; color: var(--text-muted); margin-top: 3px; }
+
+.plan-pick-checks { font-size: 11.5px; color: var(--text-faint); margin-top: 5px; }
+
+.plan-pick-chev { flex: none; width: 18px; height: 18px; color: var(--text-faint); }
+
+.plan-pick-chev svg { width: 100%; height: 100%; }
+
+/* ---- the one-line prompt, before a pattern is chosen ---- */
+
+.plan-prompt {
+  display: flex; align-items: stretch; gap: 6px; margin: 14px 0 4px;
+  border: 1px dashed var(--border-strong); border-radius: var(--radius);
+  background: var(--bg-sunken);
+}
+
+.plan-prompt-main {
+  flex: 1; display: flex; align-items: center; gap: 10px; cursor: pointer;
+  padding: 11px 4px 11px 13px; background: none; border: 0; text-align: left;
+}
+
+.plan-prompt-text { flex: 1; font-size: 12.5px; line-height: 1.45; color: var(--text-muted); }
+
+.plan-prompt-go { flex: none; font-size: 12.5px; font-weight: 800; color: var(--accent); }
+
+.plan-prompt-x {
+  flex: none; width: 38px; cursor: pointer; background: none; border: 0;
+  color: var(--text-faint); display: grid; place-items: center;
+}
+
+.plan-prompt-x svg { width: 15px; height: 15px; }
+
+/* ---- today against the guideline ---- */
+
+.plan-card {
+  margin: 16px 0 4px; padding: 15px 16px; border-radius: var(--radius);
+  border: 1px solid var(--border); background: var(--bg-elev);
+}
+
+.plan-card-head { display: flex; align-items: flex-start; gap: 10px; }
+
+.plan-card-head-text { flex: 1; min-width: 0; }
+
+.plan-card-name { font-size: 16px; font-weight: 800; margin-top: 3px; }
+
+.plan-card-rule { font-size: 12.5px; font-weight: 700; color: var(--accent); margin-top: 2px; }
+
+.plan-card-edit {
+  flex: none; padding: 6px 12px; cursor: pointer; font-size: 12px; font-weight: 700;
+  color: var(--text-muted); background: var(--bg-sunken);
+  border: 1px solid var(--border); border-radius: 100px;
+}
+
+.plan-card-headline {
+  font-size: 14px; font-weight: 700; line-height: 1.45; margin-top: 12px;
+  padding-top: 12px; border-top: 1px solid var(--border);
+}
+
+.plan-card-headline.is-quiet { font-weight: 600; color: var(--text-muted); }
+
+.plan-card-fact { font-size: 12.5px; line-height: 1.5; color: var(--text-muted); margin-top: 6px; }
+
+.plan-card-items {
+  margin-top: 11px; border-top: 1px solid var(--border); padding-top: 4px;
+}
+
+.plan-item {
+  display: flex; align-items: baseline; gap: 8px; padding: 6px 0;
+  font-size: 12.5px; border-bottom: 1px solid var(--border);
+}
+
+.plan-item:last-child { border-bottom: 0; }
+
+.plan-item-when {
+  flex: none; min-width: 42px; font-weight: 800; font-variant-numeric: tabular-nums;
+}
+
+.plan-item-name {
+  flex: 1; min-width: 0; color: var(--text-muted);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+
+.plan-item-text { flex: none; color: var(--text-faint); font-size: 11.5px; }
+
+.plan-card-read {
+  margin-top: 12px; padding: 0; border: 0; background: none; cursor: pointer;
+  color: var(--accent); font-size: 13px; font-weight: 700;
+}
+
+/* The per-item mark on a meal row. Outline only, no fill and no state colour —
+   this says "outside the hours you set", not "wrong". */
+
+.nfood-plan {
+  display: inline-block; margin-top: 5px; padding: 2px 8px;
+  font-size: 11px; font-weight: 700; color: var(--text-muted);
+  border: 1px solid var(--border-strong); border-radius: 100px;
+}
+
+/* ============ Swipe a saved meal right to log it ============ */
+
+/* The row slides; the action panel sits still underneath it. The old flex row
+   moved down a level into .smeal-slide so the translate has its own element —
+   the outer item already owns a press-scale transform and the two would fight
+   over the same property. */
+
+/* display:block, not the inherited flex — the slide has to fill the row. As a
+   flex item it took only its content width and left the Log panel showing
+   past its right edge on every row, permanently. */
+
+.saved-sheet-item.smeal { display: block; position: relative; overflow: hidden; padding: 0; }
+
+.saved-sheet-item.smeal:active { transform: none; }
+
+/* the swipe is the feedback */
+
+.smeal-slide {
+  position: relative;
+  display: flex; align-items: center; gap: 8px;
+  padding: 6px 6px 6px 0;
+  background: var(--bg-elev);          /* opaque, or the panel shows through */
+  will-change: transform;
+}
+
+.smeal-action {
+  position: absolute; inset: 0;
+  display: flex; align-items: center; gap: 8px;
+  padding-left: 14px;
+  background: var(--accent-soft, var(--bg-sunken));
+  color: var(--accent);
+  font-size: 14px; font-weight: 800; letter-spacing: .01em;
+}
+
+.smeal-action-icon { display: inline-flex; width: 17px; height: 17px; }
+
+.smeal-action-icon svg { width: 100%; height: 100%; }
+
+/* Armed: past the commit point, so it reads as "let go and this happens". */
+
+.smeal.is-armed .smeal-action { background: var(--accent); color: var(--bg); }
+
+.smeal.is-firing .smeal-action { background: var(--accent); color: var(--bg); }
+
+/* The permanent half of the affordance: a sliver of the panel showing at the
+   leading edge of every row, so the gesture has somewhere to come from. A row
+   with nothing at its edge gives no reason to try pulling it. */
+
+.smeal-slide::before {
+  content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px;
+  background: var(--accent); opacity: .55;
+}
+
+/* One demonstration on first open. Long enough to read as deliberate rather
+   than as a glitch, and it only ever plays once. */
+
+.smeal-slide.is-nudging { animation: smealNudge 1.15s var(--ease-spring) 1; }
+
+.smeal-hint {
+  display: flex; align-items: center; gap: 7px;
+  margin: 0 0 2px; font-size: 12.5px; color: var(--text-faint);
+}
+
+.smeal-hint-arrow { color: var(--accent); font-weight: 800; }
+
+/* The mobility map with no mobility logged is the training map, and the
+   caption says so. Tinted because it is an explanation of an absence, not a
+   reading of the figure. */
+
+.map-mode-caption.is-flat { color: var(--text-faint); }
+
+}

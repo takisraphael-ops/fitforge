@@ -1,0 +1,417 @@
+@layer tokens, base, components, views, utilities;
+
+/* FitForge design tokens, self-hosted fonts, theme/accent palettes, and keyframes. */
+@layer tokens {
+
+/* ============ Inter, self-hosted ============
+   Two files, not eight: Google serves Inter as a variable font, so every
+   weight from 100 to 900 comes out of one face per subset. 133 KB for the
+   pair, precached with the rest of the app.
+
+   These used to come from fonts.googleapis.com, which cost the app its
+   offline promise twice over. As a render-blocking <link> it held up every
+   script behind it — 12.7s to DOMContentLoaded here against 122ms with the
+   request blocked — and offline it never arrived at all, so an app that
+   otherwise ran perfectly without signal quietly changed typeface the moment
+   it lost one. There is now no third-party request on any launch.
+
+   latin-ext is worth its 85 KB because names are user-entered: a profile
+   called Zoë or a custom exercise written in Polish should not fall out of
+   the typeface. Anything past those two ranges still lands on the system
+   stack in the --font-* vars below. */
+
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 100 900;          /* variable axis, not four static cuts */
+  font-display: swap;
+  src: url("../fonts/inter-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
+    U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+2074, U+20AC, U+2122, U+2191,
+    U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("../fonts/inter-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF,
+    U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020,
+    U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+/* ============ Design tokens ============ */
+
+:root {
+  /* Graphite & Ice (light) — cool paper white, deeper cyan accent for contrast */
+  --bg: #f1f4f8;
+  --bg-elev: #ffffff;
+  --bg-sunken: #e5eaf0;
+  --border: #dbe1ea;
+  --border-strong: #c2ccd8;
+  --text: #0e1319;
+  --text-muted: #566070;
+  --text-faint: #626b79;   /* was #8a94a4 = 2.78:1 on light bg, below even the 3:1 large-text floor */
+  /* Accent — overridden per theme colour below. Light-mode accents run deep
+     because the accent is used as text (links, stat figures, PR numbers), and
+     a pastel on near-white fails contrast at any size. */
+  /* These base values must match the DEFAULT_ACCENT block below, because the
+     splash paints before app.js has set data-accent — leave them on the old
+     colour and every launch flashes the wrong one for a second. */
+  --accent: #9c5f10;
+  --accent-hover: #874f0a;
+  --accent-soft: #fbf1e0;
+  /* Text/icons drawn ON an accent fill. Flips with the mode: white on the deep
+     light-mode accents, near-black on the bright dark-mode ones. */
+  --on-accent: #ffffff;
+  --on-ok: #05231a;        /* text that sits ON --success */
+  --on-gold: #2b1d00;      /* text that sits ON --pr-gold */
+  --success: #1f9d61;
+  --success-soft: #d5f0e0;
+  --warn: #c78a12;
+  --danger: #c02a2a;   /* was #d64545 = 3.97:1 on light bg */
+  /* ---- State scale ----------------------------------------------------
+     One cool-to-warm run for anything reporting how you are doing, kept off
+     --accent on purpose. The accent is user-selectable and means "you can
+     touch this"; it was also doing duty as "plenty left", so on the landing
+     screen the same teal meant both a button and a reading, while two
+     unrelated warm hues carried the other states. Three stops, one idea. */
+  --state-ok: #25795a;    /* 4.99:1 on --bg — the chip text uses these */
+  --state-warn: #8c5a0c;  /* 5.52:1 */
+  --state-over: #b03a26;  /* 5.68:1 */
+  /* The hero band. In light theme the old accent-soft-to-bg-elev ramp was
+     pale on pale and the band effectively disappeared. */
+  --hero-wash-a: #dcf1f3;
+  --hero-wash-b: #eef3f7;
+  --pr-gold: #c48a1a;
+  --pr-gold-soft: #f6e8c8;
+  /* Macro colours are fixed, never accent-derived — protein/carbs/fat have to
+     stay the same three colours whichever theme colour is picked. */
+  --macro-protein: #5b8def;
+  --macro-carbs: #d4a017;
+  --macro-fat: #0d97a8;
+  --shadow-sm: 0 1px 3px rgba(16,24,40,0.06);
+  --shadow-md: 0 8px 28px rgba(16,24,40,0.10);
+  --glow: 0 2px 14px color-mix(in srgb, var(--accent) 16%, transparent);
+  --glow-strong: 0 4px 20px color-mix(in srgb, var(--accent) 24%, transparent);
+  --card-sheen: linear-gradient(165deg, rgba(255,255,255,0.85), rgba(255,255,255,0) 55%);
+  --hero-border: color-mix(in srgb, var(--accent) 35%, transparent);
+  --hero-tint: radial-gradient(120% 90% at 50% 0%,
+    color-mix(in srgb, var(--accent) 8%, transparent),
+    color-mix(in srgb, var(--accent) 2%, transparent) 70%);
+  --hero-glow: radial-gradient(circle, color-mix(in srgb, var(--accent) 18%, transparent), transparent 70%);
+  --dock-bg: rgba(255,255,255,0.82);
+  --radius-sm: 10px;
+  --radius-md: 12px;   /* referenced in nine places and defined in none */
+  --radius: 16px;
+  --radius-lg: 22px;
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-display: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-numeric: "Inter", ui-sans-serif, system-ui, sans-serif;
+}
+
+.dark {
+  /* Graphite & Ice — cooler near-black, lighter hairlines, cyan accent, minimal glow */
+  --bg: #0c0e12;
+  --bg-elev: #111419;
+  --bg-sunken: #06080c;
+  --border: #1e2530;
+  --border-strong: #2c3644;
+  --text: #eef1f5;
+  --text-muted: #7d8798;
+  --text-faint: #798497;   /* was #5a6473 = 3.22:1 on dark bg */
+  --accent: #f0a23a;
+  --accent-hover: #f7b45c;
+  --accent-soft: #2a1f0c;
+  --on-accent: #2b1705;
+  --on-ok: #04231a;
+  --on-gold: #241800;
+  --success: #3ecf8e;
+  --success-soft: #0f2e22;
+  --warn: #e0a83f;
+  --danger: #ef5f5f;
+  --state-ok: #4ec99a;
+  --state-warn: #e0a445;
+  --state-over: #ef6a4f;
+  --hero-wash-a: #12292e;
+  --hero-wash-b: #0d1319;
+  --pr-gold: #e6b447;
+  --pr-gold-soft: #33290f;
+  --macro-protein: #5b8def;
+  --macro-carbs: #e0a83d;
+  --macro-fat: #57c9d6;
+  --shadow-sm: 0 1px 2px rgba(0,0,0,0.5);
+  --shadow-md: 0 12px 34px rgba(0,0,0,0.5);
+  --glow: 0 0 18px color-mix(in srgb, var(--accent) 12%, transparent);
+  --glow-strong: 0 0 24px color-mix(in srgb, var(--accent) 20%, transparent);
+  --card-sheen: linear-gradient(165deg, rgba(255,255,255,0.05), rgba(255,255,255,0.01) 55%);
+  --hero-border: color-mix(in srgb, var(--accent) 42%, transparent);
+  --hero-tint: radial-gradient(120% 90% at 50% 0%,
+    color-mix(in srgb, var(--accent) 12%, transparent),
+    color-mix(in srgb, var(--accent) 2%, transparent) 70%);
+  --hero-glow: radial-gradient(circle, color-mix(in srgb, var(--accent) 16%, transparent), transparent 70%);
+  --dock-bg: rgba(14,17,22,0.86);
+}
+
+/* ============ Theme colours ============
+   A second axis, orthogonal to light/dark: `data-accent` on <html> alongside
+   the `dark` class. Each colour ships two tones because a single one cannot
+   serve both modes — the bright tones read beautifully on near-black and are
+   illegible on near-white.
+
+   Hues are deliberately offset from the semantic colours they sit next to, so
+   Mint stays distinguishable from the success green (ΔE 15) and Amber from the
+   PR gold (ΔE 14). Success, warning, danger, PR gold, the macro colours and the
+   body-map heat ramp never move — they carry meaning, not decoration. */
+
+:root[data-accent="ice"] { --accent: #0a7683; --accent-hover: #08616c; --accent-soft: #e0f4f6; --on-accent: #ffffff; }
+
+:root[data-accent="mint"] { --accent: #217a45; --accent-hover: #196b3c; --accent-soft: #d8f2e2; --on-accent: #ffffff; }
+
+:root[data-accent="cobalt"] { --accent: #4059c9; --accent-hover: #3549b0; --accent-soft: #dfe4fb; --on-accent: #ffffff; }
+
+:root[data-accent="amber"] { --accent: #9c5f10; --accent-hover: #874f0a; --accent-soft: #fbf1e0; --on-accent: #ffffff; }
+
+.dark[data-accent="ice"] { --accent: #57c9d6; --accent-hover: #74d6e1; --accent-soft: #10262a; --on-accent: #05242a; }
+
+.dark[data-accent="mint"] { --accent: #4ade80; --accent-hover: #6ee79b; --accent-soft: #10261a; --on-accent: #062a15; }
+
+.dark[data-accent="cobalt"] { --accent: #8ba4ff; --accent-hover: #a3b7ff; --accent-soft: #141a33; --on-accent: #0b1030; }
+
+.dark[data-accent="amber"] { --accent: #f0a23a; --accent-hover: #f7b45c; --accent-soft: #2a1f0c; --on-accent: #2b1705; }
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+
+@keyframes pop-in { from { opacity: 0; transform: scale(0.96) translateY(8px); } to { opacity: 1; transform: none; } }
+
+@keyframes exCardIn { from { opacity: 0; transform: translateY(9px); } to { opacity: 1; transform: none; } }
+
+@keyframes rest-in { from { opacity: 0; } to { opacity: 1; } }
+
+@keyframes rest-pop { from { opacity: 0; transform: scale(0.9); } to { opacity: 1; transform: none; } }
+
+@keyframes srun-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+
+@keyframes radialHintFill { to { stroke-dashoffset: 0; } }
+
+@keyframes radialGhostIn {
+  to { opacity: 1; transform: translate(-50%, -50%) scale(.86); }
+}
+
+@keyframes radialIn {
+  from { opacity: 0; transform: translate(-50%, -50%) scale(0.68); }
+  to   { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+}
+
+@keyframes radialOut {
+  from { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  to   { opacity: 0; transform: translate(-50%, -50%) scale(0.72); }
+}
+
+@keyframes radialHalo {
+  0%   { transform: scale(1); opacity: .85; }
+  70%  { transform: scale(1.28); opacity: 0; }
+  100% { transform: scale(1.28); opacity: 0; }
+}
+
+@keyframes qaLine {
+  0%, 100% { opacity: .45; transform: translateX(0); }
+  40%      { opacity: 1; transform: translateX(2px); }
+}
+
+@keyframes qaForkFade { from { opacity: 0; } to { opacity: 1; } }
+
+@keyframes qaForkLeft { from { opacity: 0; transform: translateX(-26px); } to { opacity: 1; transform: translateX(0); } }
+
+@keyframes qaForkRight { from { opacity: 0; transform: translateX(26px); } to { opacity: 1; transform: translateX(0); } }
+
+@keyframes qaRep { 0%, 100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-5px) rotate(-8deg); } }
+
+@keyframes qaSteam { 0% { opacity: 0; transform: translateY(4px); } 45% { opacity: .85; } 100% { opacity: 0; transform: translateY(-7px); } }
+
+@keyframes qaBoltPulse { 0%, 100% { opacity: 1; transform: scale(1); } 40% { opacity: .45; } 62% { opacity: 1; transform: scale(1.1); } }
+
+@keyframes qaPlusPop { 0% { opacity: 0; transform: scale(.4); } 70% { opacity: 1; transform: scale(1.15); } 100% { opacity: 1; transform: scale(1); } }
+
+@keyframes sheetUp { from { transform: translateY(24px); opacity: 0; } to { transform: none; opacity: 1; } }
+
+@keyframes ringDraw { from { opacity: 0; transform: scale(.35) rotate(-140deg); } to { opacity: 1; transform: scale(1) rotate(0); } }
+
+@keyframes fadeScale { from { opacity: 0; transform: scale(.5); } to { opacity: 1; transform: scale(1); } }
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+@keyframes spinRev { to { transform: rotate(-360deg); } }
+
+@keyframes dotPulse { 0%,100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.3); opacity: .65; } }
+
+@keyframes fadeUp { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+
+@keyframes wordIn { from { opacity: 0; letter-spacing: .42em; } to { opacity: 1; letter-spacing: .14em; } }
+
+@keyframes load { 0% { transform: translateX(-44px); } 100% { transform: translateX(150px); } }
+
+@keyframes xcatIn { from { opacity: 0; } to { opacity: 1; } }
+
+@keyframes cel-in { from { opacity: 0; } to { opacity: 1; } }
+
+@keyframes cel-out { to { opacity: 0; } }
+
+@keyframes cel-pop { from { transform: scale(0.2); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+@keyframes pquiz-fade { from { opacity: 0; } to { opacity: 1; } }
+
+@keyframes pquiz-in-next { from { opacity: 0; transform: translateX(28px); } to { opacity: 1; transform: none; } }
+
+@keyframes pquiz-in-back { from { opacity: 0; transform: translateX(-28px); } to { opacity: 1; transform: none; } }
+
+@keyframes pquiz-pop { from { transform: scale(0.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+@keyframes hmRise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+
+@keyframes ignHoldSweep {
+  from { opacity: .95; stroke-dashoffset: 100; }
+  to   { opacity: .95; stroke-dashoffset: 0; }
+}
+
+@keyframes hmPop { 0% { transform: scale(.4); } 55% { transform: scale(1.15); } 100% { transform: scale(1); } }
+
+@keyframes wday-breathe {
+  0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 34%, transparent); }
+  50%      { box-shadow: 0 0 0 5px color-mix(in srgb, var(--accent) 0%, transparent); }
+}
+
+@keyframes wday-draw {
+  from { stroke-dasharray: 100; stroke-dashoffset: 100; }
+  to   { stroke-dasharray: 100; stroke-dashoffset: 0; }
+}
+
+@keyframes wday-pop {
+  0% { transform: scale(0.82); }
+  60% { transform: scale(1.08); }
+  100% { transform: scale(1); }
+}
+
+@keyframes wsheet-fade { from { opacity: 0; } to { opacity: 1; } }
+
+@keyframes wsheet-up { from { transform: translateY(100%); } to { transform: none; } }
+
+@keyframes ndonutPulse {
+  0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 55%, transparent); }
+  70% { box-shadow: 0 0 0 13px color-mix(in srgb, var(--accent) 0%, transparent); }
+  100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 0%, transparent); }
+}
+
+@keyframes nsavedShine {
+  0%, 20%   { transform: translateX(0)    skewX(-18deg); }
+  45%, 100% { transform: translateX(422%) skewX(-18deg); }
+}
+
+/* ============================================================= */
+
+/* Motion system — shared "alive" micro-interactions (Tiers A/B/C) */
+
+/* ============================================================= */
+
+:root { --ease-spring: cubic-bezier(.22,1,.36,1); }
+
+/* Vertical space the fixed dock occupies, for any full-screen footer that
+   must sit clear of it. Dock is bottom:14px + ~68px tall, plus a gap. */
+
+:root { --dock-clear: calc(92px + env(safe-area-inset-bottom, 0px)); }
+
+@keyframes growFill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+@keyframes setCheckPop { 0% { transform: scale(1); } 42% { transform: scale(1.28); } 100% { transform: scale(1); } }
+
+@keyframes setRowFlash {
+  0% { background-color: transparent; }
+  28% { background-color: color-mix(in srgb, var(--accent) 24%, transparent); }
+  100% { background-color: transparent; }
+}
+
+@keyframes flameFlicker {
+  0%, 100% { transform: scale(1) rotate(0); opacity: 1; }
+  25% { transform: scale(1.09) rotate(-4deg); }
+  50% { transform: scale(.95) rotate(3deg); opacity: .9; }
+  75% { transform: scale(1.05) rotate(-2deg); }
+}
+
+@keyframes savePulse { 0% { transform: scale(1); } 45% { transform: scale(1.4); } 100% { transform: scale(1); } }
+
+@keyframes finishPop { 0% { opacity: 0; transform: scale(.7); } 60% { opacity: 1; transform: scale(1.12); } 100% { opacity: 1; transform: scale(1); } }
+
+@keyframes dockBounce { 0% { transform: translateY(0) scale(1); } 34% { transform: translateY(-4px) scale(1.14); } 100% { transform: translateY(0) scale(1); } }
+
+@keyframes badgePulse {
+  0% { box-shadow: 0 0 0 0 color-mix(in srgb, #ff8a3d 55%, transparent); }
+  70% { box-shadow: 0 0 0 9px color-mix(in srgb, #ff8a3d 0%, transparent); }
+  100% { box-shadow: 0 0 0 0 color-mix(in srgb, #ff8a3d 0%, transparent); }
+}
+
+@keyframes restUrgent { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.035); } }
+
+@keyframes tlFadeOut { to { opacity: 0; visibility: hidden; } }
+
+@keyframes tlRingDraw { from { opacity: 0; transform: scale(.35) rotate(-140deg); } to { opacity: 1; transform: scale(1) rotate(0); } }
+
+@keyframes tlFadeScale { from { opacity: 0; transform: scale(.5); } to { opacity: 1; transform: scale(1); } }
+
+@keyframes tlSpin { to { transform: rotate(360deg); } }
+
+@keyframes tlSpinRev { to { transform: rotate(-360deg); } }
+
+@keyframes tlDotPulse { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.3); opacity: .65; } }
+
+@keyframes tlFadeUp { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+
+@keyframes tlTrack { from { opacity: 0; letter-spacing: .72em; } to { opacity: 1; letter-spacing: .28em; } }
+
+@keyframes tlDash { to { stroke-dashoffset: 0; } }
+
+@keyframes tlFill { from { width: 0; } to { width: 100%; } }
+
+@keyframes tlBarUp { from { opacity: 0; transform: scaleY(0); } to { opacity: 1; transform: scaleY(1); } }
+
+@keyframes tlBreathe { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }
+
+@keyframes tlBarGrow { from { opacity: 0; transform: scaleX(0); } to { opacity: 1; transform: scaleX(1); } }
+
+@keyframes tlPlateInL { from { opacity: 0; transform: translateX(16px); } to { opacity: 1; transform: translateX(0); } }
+
+@keyframes tlPlateInR { from { opacity: 0; transform: translateX(-16px); } to { opacity: 1; transform: translateX(0); } }
+
+@keyframes tlRep { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
+
+@keyframes qaHintIn { from { opacity: 0; transform: translate(-50%, 8px); } to { opacity: 1; transform: translate(-50%, 0); } }
+
+@keyframes qaChevL { 0%, 100% { transform: translateX(0); opacity: .45; } 50% { transform: translateX(-4px); opacity: 1; } }
+
+@keyframes qaChevR { 0%, 100% { transform: translateX(0); opacity: .45; } 50% { transform: translateX(4px); opacity: 1; } }
+
+@keyframes wkEdgeL { 0%, 100% { transform: translateY(-50%) translateX(0); } 50% { transform: translateY(-50%) translateX(3px); } }
+
+@keyframes wkEdgeR { 0%, 100% { transform: translateY(-50%) translateX(0); } 50% { transform: translateY(-50%) translateX(-3px); } }
+
+@keyframes learn-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+@keyframes term-pop { from { opacity: 0; transform: scale(0.96); } to { opacity: 1; transform: none; } }
+
+@keyframes smealNudge {
+  0%   { transform: translateX(0); }
+  38%  { transform: translateX(56px); }
+  62%  { transform: translateX(56px); }
+  100% { transform: translateX(0); }
+}
+
+@keyframes radialHubIn {
+  from { opacity: 0; transform: translate(-50%, -50%) scale(.86); }
+  to   { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+}
+
+}

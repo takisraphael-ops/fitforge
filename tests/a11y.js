@@ -30,7 +30,7 @@ const ROOT = path.resolve(__dirname, '..');
 console.log('=== 1. the pieces exist ===');
 {
   const app = require('./_app-source').readAllAppSources();
-  const css = fs.readFileSync(path.join(ROOT, 'css/styles.css'), 'utf8');
+  const css = require('./_css-source').readAllCssSources();
   check('there is an sr-only utility', /\.sr-only\s*\{/.test(css));
   check('it is hidden visually but not from AT',
     /\.sr-only[^}]*clip-path:\s*inset\(50%\)/.test(css.replace(/\n/g, ' ')));

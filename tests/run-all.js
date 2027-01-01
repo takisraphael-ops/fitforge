@@ -77,7 +77,8 @@ const PARALLEL_SUITES = [
   { name: 'sw-cache', file: 'sw-cache.js' },
   { name: 'tab-cache', file: 'tab-cache.js' },
   { name: 'modules-contract', file: 'modules-contract.js' },
-  { name: 'hardening', file: 'hardening.js' }
+  { name: 'hardening', file: 'hardening.js' },
+  { name: 'css-contract', file: 'css-contract.js' }
 ];
 
 // CPU- and wall-clock-sensitive suites run serially after the parallel pool
@@ -93,6 +94,7 @@ const IGNORED_FILES = new Set([
   'run-all.js',      // this test runner
   '_pw.js',          // shared Playwright loader & browser launcher helper
   '_app-source.js',  // shared app source concatenation helper for static checks
+  '_css-source.js',  // shared CSS source discovery & concatenation helper
   'ink.js',          // shared coverage helper imported by nav-motion.js and pager.js
   'tap.js'           // documented reusable safeTap helper (see tests/README.md)
 ]);

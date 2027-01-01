@@ -1,0 +1,1070 @@
+/* FitForge Home view styles: ledger, ignition cluster, atmosphere, weekly plan, and hero cards. */
+@layer views {
+
+/* Nutrition mini-trend on Home */
+
+.nutrition-trend-stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin: 12px 0 8px;
+}
+
+.nutrition-trend-stat .stat-label {
+  font-size: 11px;
+  color: var(--text-faint);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.nutrition-trend-stat .stat-value {
+  font-weight: 600;
+  color: var(--text);
+  margin-top: 2px;
+}
+
+.nutrition-trend-stat .stat-sub {
+  font-size: 12px;
+  color: var(--text-faint);
+  margin-top: 2px;
+}
+
+/* ===== Home hierarchy: Now → Today → This week → Trends ===== */
+
+/* An eyebrow, not a headline. It was an h1 at 26px sitting directly above the
+   session title at 34px; two display lines in a row, and the one that says
+   nothing had the higher position. */
+
+.home-greeting {
+  margin: 0;
+  font-size: 12.5px; font-weight: 600; line-height: 1.3;
+  letter-spacing: 0.01em;
+  display: flex; align-items: baseline; gap: 5px;
+  min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+
+.home-greeting .greet-part { color: var(--text-muted); font-weight: 500; }
+
+.home-greeting .greet-name { color: var(--text); font-weight: 700; }
+
+@media (max-width: 360px) {
+  /* On a narrow screen the date is the part you cannot infer. */
+  .home-greeting .greet-sep, .home-greeting .greet-part { display: none; }
+}
+
+/* ===================== Home hierarchy: three tiers ======================
+   Home had eleven blocks and ten of them were pixel-identical — same surface,
+   same 16px radius, same border — so nothing could be more important than
+   anything else regardless of what the copy said. Three tiers now:
+
+     1  hero   full-bleed, no frame, largest type. One per screen.
+     2  card   the existing treatment. The default.
+     3  quiet  no frame at all, separated by hairlines. Reference material.
+
+   Nothing here changes what Home says, only how loudly.                    */
+
+.home-section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 34px;
+}
+
+.home-section:first-of-type {
+  margin-top: 20px;
+}
+
+/* Chapter rail. Was 11px faint uppercase — the same weight as the card titles
+   underneath it, so it grouped nothing. Uppercase now means "chapter" and
+   nothing else on the screen, which is the only reason to keep it. */
+
+.home-section-label {
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: var(--text);
+  padding: 0 0 10px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 4px;
+}
+
+/* Tier 1 — breaks the page inset. Everything else on Home is inset, so a
+   single edge-to-edge block reads as the top of the hierarchy without needing
+   a louder colour. */
+
+.home-bleed {
+  margin-inline: calc(var(--page-pad, 24px) * -1);
+  border-radius: 0;
+  border-left: 0;
+  border-right: 0;
+  padding-inline: var(--page-pad, 24px);
+}
+
+/* Tier 3 — reference material. Same content, no furniture. */
+
+.home-chapter-quiet .card {
+  background: none;
+  border: 0;
+  border-top: 1px solid var(--border);
+  border-radius: 0;
+  box-shadow: none;
+  padding: 22px 2px;
+  margin: 0;
+}
+
+/* Not :first-of-type — the chapter rail is a div too, so it wins that match
+   and the first card keeps a rule it should not have, doubling the rail's. */
+
+.home-chapter-quiet .home-section-label + .card {
+  border-top: 0;
+  padding-top: 6px;
+}
+
+.home-now-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.home-now-actions .btn {
+  min-height: 48px;
+  font-weight: 600;
+}
+
+.home-now-primary {
+  box-shadow: 0 6px 18px color-mix(in srgb, var(--accent) 28%, transparent);
+}
+
+.home-active-workout {
+  margin-top: 10px;
+}
+
+.home-week-stat-row {
+  /* three columns on week card */
+}
+
+.home-estimate-foot {
+  margin: 16px 2px 4px;
+  line-height: 1.4;
+}
+
+@media (max-width: 420px) {
+  .home-now-actions {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ============ Home v40: macro tiles + week duo ============ */
+
+.macro-tiles {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.macro-tile {
+  background: var(--card-sheen), var(--bg-elev);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 13px 14px 12px;
+  box-shadow: var(--shadow-sm);
+}
+
+.macro-tile-label {
+  font-size: 12.5px;
+  font-weight: 550;
+  color: var(--text-muted);
+}
+
+.macro-tile-value {
+  font-family: var(--font-numeric);
+  font-variant-numeric: tabular-nums lining-nums;
+  font-size: 21px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  margin: 1px 0 9px;
+}
+
+.macro-tile-bar {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--bg-sunken);
+  overflow: hidden;
+}
+
+.macro-tile-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 400ms ease;
+}
+
+.macro-tile.is-protein .macro-tile-fill { background: linear-gradient(90deg, var(--macro-protein), #8fa9f2); }
+
+.macro-tile.is-carbs .macro-tile-fill { background: linear-gradient(90deg, #14b8a6, #4ade80); }
+
+.macro-tile.is-fat .macro-tile-fill { background: linear-gradient(90deg, #f0a52a, #d9c07a); }
+
+.macro-tile-goal {
+  font-size: 11px;
+  color: var(--text-faint);
+  margin-top: 6px;
+}
+
+.week-duo {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.week-duo .card { margin-bottom: 0; }
+
+.week-mini-card { padding: 14px 14px 12px; }
+
+.week-mini-title {
+  font-size: 12.5px;
+  font-weight: 550;
+  color: var(--text-muted);
+  margin-bottom: 10px;
+}
+
+.mini-bars rect { transition: height 300ms ease; }
+
+.card-head {
+  display: flex; align-items: baseline; gap: 10px;
+  min-width: 0; margin-bottom: 12px;
+}
+
+.card-head .card-title { flex: 0 1 auto; min-width: 0; }
+
+.card-head-meta {
+  flex: none; font-size: 11.5px; color: var(--text-faint);
+  letter-spacing: 0.01em; white-space: nowrap;
+}
+
+/* A chart with no axis, no dates and no numbers is a shape, not a reading. */
+
+.week-mini-foot {
+  display: flex; justify-content: space-between; gap: 8px;
+  margin-top: 8px; font-size: 11px; color: var(--text-faint);
+}
+
+.week-mini-peak { font-variant-numeric: tabular-nums; text-align: right; }
+
+/* The sentence under the ring. Bigger than the eaten/goal line beneath it,
+   because it is the reading and that line is the arithmetic. */
+
+.energy-narrative {
+  margin-top: 10px; text-align: center;
+  font-size: 15px; font-weight: 600; color: var(--text);
+}
+
+@media (max-width: 560px) {
+  .macro-tiles { gap: 8px; }
+  .macro-tile { padding: 11px 12px 10px; }
+  .macro-tile-value { font-size: 18px; }
+}
+
+/* ============ Home: topbar, streak, today hero, week strip ============ */
+
+.home-topbar {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 12px; margin-bottom: 12px;
+}
+
+.home-topbar-main { min-width: 0; }
+
+.home-idrow { display: flex; align-items: center; gap: 9px; min-width: 0; }
+
+.home-mark { flex: none; width: 22px; height: 22px; display: inline-flex; color: var(--text-faint); }
+
+.home-mark svg { width: 100%; height: 100%; }
+
+.home-date {
+  font-weight: 700; letter-spacing: 0.14em;
+  text-transform: uppercase; color: var(--accent);
+}
+
+.greet-sep { color: var(--text-faint); margin: 0 1px; }
+
+.streak-pill {
+  flex: none; display: flex; align-items: center; gap: 7px;
+  padding: 8px 13px 8px 11px; border-radius: 999px;
+  background: var(--bg-elev); border: 1px solid var(--border);
+}
+
+.streak-flame { display: flex; }
+
+.streak-num { font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+/* Today hero */
+
+.today-hero { position: relative; overflow: hidden; animation: hmRise .45s cubic-bezier(.2,.8,.2,1) both; }
+
+/* ============ Day ledger ============
+   The three numbers that change decisions mid-day, riding at the base of
+   the tier-1 block. Each cell is a button that jumps to its section. */
+
+.day-ledger {
+  display: grid; grid-template-columns: 1fr 1fr 1fr;
+  border-top: 1px solid color-mix(in srgb, var(--border) 70%, transparent);
+  margin-top: 14px;
+  position: relative; z-index: 2; /* above the hero wash/grain */
+}
+
+.ledger-cell {
+  display: flex; flex-direction: column; gap: 1px;
+  padding: 11px 8px 4px; min-width: 0;
+  background: none; border: 0; cursor: pointer;
+  font-family: inherit; color: var(--text); text-align: left;
+}
+
+.ledger-cell + .ledger-cell { border-left: 1px solid color-mix(in srgb, var(--border) 70%, transparent); }
+
+.ledger-cell:active { opacity: 0.75; }
+
+.ledger-label {
+  font-size: 10px; font-weight: 800; letter-spacing: 0.12em;
+  text-transform: uppercase; color: var(--text-faint);
+}
+
+.ledger-value {
+  font-size: 19px; font-weight: 750; letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums; line-height: 1.25;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+
+.ledger-sub {
+  font-size: 10.5px; color: var(--text-faint); line-height: 1.35;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+
+/* Standalone host when there is no hero (active session / demoted planner). */
+
+.day-ledger-card { padding-top: 2px; padding-bottom: 8px; }
+
+.day-ledger-card .day-ledger { border-top: 0; margin-top: 0; }
+
+/* The demoted planner: one quiet row, not a screen-high pitch. */
+
+.plan-compact-row .btn-sm { flex: none; white-space: nowrap; }
+
+/* Collapsible Trends chapter. Content stays in the DOM (the map, the bars
+   and the heatmap are still probed and jumped to) — it just stops painting. */
+
+.home-trends-toggle {
+  display: flex; align-items: center; gap: 8px; width: 100%;
+  background: none; border: 0; border-bottom: 1px solid var(--border);
+  cursor: pointer; text-align: left; font-family: inherit;
+}
+
+.trends-toggle-hint {
+  flex: 1; text-align: right;
+  font-size: 10.5px; font-weight: 600; letter-spacing: 0.04em;
+  text-transform: none; color: var(--text-faint);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+
+.trends-toggle-chevron { color: var(--text-faint); display: inline-flex; transition: transform 0.18s; }
+
+.trends-toggle-chevron.open { transform: rotate(180deg); }
+
+.home-section.is-collapsed .home-section-body { display: none; }
+
+.today-hero-train {
+  background: linear-gradient(158deg, var(--accent-soft) 0%, var(--bg-elev) 62%);
+  border-color: var(--accent);
+}
+
+.today-hero-glow {
+  position: absolute; top: -40px; right: -30px; width: 150px; height: 150px;
+  border-radius: 50%; pointer-events: none;
+  background: var(--hero-glow);
+}
+
+.today-hero-body { position: relative; z-index: 1; }
+
+.today-hero-eyebrow {
+  font-size: 11px; font-weight: 700; letter-spacing: 0.12em;
+  text-transform: uppercase; color: var(--accent);
+}
+
+.today-hero-title { font-size: 24px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.08; margin-top: 3px; }
+
+/* Tier 1 type. The page's largest text was 24px against a body that is mostly
+   11–13px — a ratio of about 2. There was no top of the hierarchy, only a
+   slightly bigger middle. */
+
+.today-hero.home-bleed { padding-block: 26px 28px; }
+
+/* The biggest thing on the landing screen was a number in the food card at
+   40px, with today's session at 34 — so the climax of the screen belonged to
+   the block underneath the one the screen is about. */
+
+.today-hero.home-bleed .today-hero-title {
+  font-size: 46px; line-height: 1.0; margin-top: 8px; letter-spacing: -0.035em;
+}
+
+.today-hero.home-bleed .today-hero-sub { font-size: 15px; margin-top: 10px; }
+
+@media (max-width: 380px) {
+  .today-hero.home-bleed .today-hero-title { font-size: 38px; }
+}
+
+/* ================= The ignition cluster =================================
+   A cap sunk in a bezel, a printed label, the week ring, and a satellite
+   control — the one button on the landing screen that should not look like a
+   button. No red (that means over-budget here) and no photoreal metal; the
+   language transfers, the materials do not.
+
+   The cap is machined flat, not domed. The dome shaded its rim toward black,
+   which read as lit metal on a dark ground and as a muddy sphere on a light
+   one — a light theme's accent is already the darkest thing on the screen,
+   so shading it further has nowhere to go. A solid cap with a hairline sheen
+   keeps the physicality in the bezel, where it survives every theme and all
+   four accent palettes without per-theme tuning.                          */
+
+.ignition {
+  display: flex; align-items: center; gap: 18px;
+  margin-top: 20px; min-width: 0;
+  /* The ring is the button's visual left edge, so the cap is indented by the
+     ring's reach — that puts the ring, not the cap, in line with the title.
+     Page padding is 12px on a phone and the ring left it 2px off the glass. */
+  padding-left: 8px;
+}
+
+.ignition-btn {
+  position: relative; flex: none;
+  width: 116px; height: 116px; border-radius: 50%;
+  border: 0; padding: 0; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: var(--accent);
+  /* The bezel — a gap ring in the surface colour, then a machined edge. */
+  box-shadow:
+    0 0 0 4px var(--bg),
+    0 0 0 5.5px color-mix(in srgb, var(--accent) 40%, transparent),
+    0 10px 26px -12px color-mix(in srgb, var(--accent) 50%, transparent);
+  transition: transform 120ms cubic-bezier(.2,.8,.2,1), box-shadow 120ms ease;
+}
+
+/* The hairline sheen: two soft glints, the way brushed metal catches light.
+   It rides a pseudo-element so the cap colour itself stays a flat token. */
+
+.ignition-btn::before {
+  content: ""; position: absolute; inset: 0; border-radius: 50%;
+  background: conic-gradient(from 210deg,
+    transparent 0 12%, color-mix(in srgb, #fff 14%, transparent) 17%, transparent 24%,
+    transparent 55%, color-mix(in srgb, #fff 10%, transparent) 62%, transparent 70%);
+  pointer-events: none;
+}
+
+/* It has to feel like it goes in. */
+
+.ignition-btn:active {
+  transform: scale(0.955);
+  box-shadow:
+    0 0 0 4px var(--bg),
+    0 0 0 5.5px color-mix(in srgb, var(--accent) 58%, transparent),
+    0 5px 14px -8px color-mix(in srgb, var(--accent) 45%, transparent),
+    inset 0 2px 10px color-mix(in srgb, #000 22%, transparent);
+}
+
+.ignition-face { display: flex; flex-direction: column; align-items: center; gap: 3px; pointer-events: none; }
+
+/* Printed on the flat cap — the engraving shadow belonged to the dome. */
+
+.ignition-label {
+  font-size: 19px; font-weight: 900; letter-spacing: 0.2em; text-indent: 0.2em;
+  color: var(--on-accent);
+}
+
+.ignition-sub {
+  font-size: 9.5px; font-weight: 800; letter-spacing: 0.22em; text-indent: 0.22em;
+  color: color-mix(in srgb, var(--on-accent) 62%, transparent);
+}
+
+/* The week ring. It pulsed as ambience once; now it is state — one arc
+   segment per session of the weekly goal, lit as they are banked, sharing
+   the ledger's rolling seven-day tally. Static by construction, so there is
+   nothing for reduced-motion to switch off. */
+
+.ignition-ring {
+  position: absolute; inset: -12px; width: calc(100% + 24px); height: calc(100% + 24px);
+  pointer-events: none;
+}
+
+/* The hold cue. Holding the cap sweeps a bright arc around the week ring's
+   own track, replacing the radial's small centred fill ring, which sat on
+   top of the cap like a foreign instrument. The class arrives from the
+   radial's hint timing (never on a crisp tap) and the duration arrives
+   inline from RADIAL_HOLD_MS − RADIAL_HINT_MS, so the sweep completes
+   exactly as the menu opens and cannot drift from the constants. */
+
+.ignition-hold-arc {
+  position: absolute; inset: -12px; width: calc(100% + 24px); height: calc(100% + 24px);
+  pointer-events: none;
+}
+
+.ignition-hold-arc circle {
+  stroke: var(--accent);
+  stroke-linecap: round;
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  opacity: 0;
+  transform: rotate(-90deg);
+  transform-origin: center;
+}
+
+.ignition-btn.is-holding .ignition-hold-arc circle {
+  animation-name: ignHoldSweep;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+  /* animation-duration is inline, from the radial's own constants */
+}
+
+.ignition-side { min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 9px; }
+
+.ignition-status {
+  display: inline-flex; align-items: center; gap: 7px;
+  font-size: 10.5px; font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.ignition-dot {
+  width: 7px; height: 7px; border-radius: 50%; background: var(--state-ok);
+  box-shadow: 0 0 8px color-mix(in srgb, var(--state-ok) 70%, transparent);
+}
+
+/* The swap was an unlabelled 52px glyph. It has a name now. */
+
+.ignition-swap {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 10px 15px; border-radius: 999px; cursor: pointer;
+  background: color-mix(in srgb, var(--text) 6%, transparent);
+  border: 1px solid color-mix(in srgb, var(--text) 12%, transparent);
+  color: var(--text); font-size: 13px; font-weight: 600;
+}
+
+.ignition-swap:active { transform: scale(0.97); }
+
+.ignition-swap-ic { display: inline-flex; color: var(--text-muted); }
+
+.ignition-hint { font-size: 11px; color: var(--text-faint); letter-spacing: 0.01em; }
+
+@media (max-width: 360px) {
+  .ignition { gap: 14px; }
+  .ignition-btn { width: 102px; height: 102px; }
+  .ignition-label { font-size: 17px; }
+  .ignition-hint { display: none; }
+}
+
+/* Banked this week — the rest day's answer to "what is this rest for". */
+
+.rest-banked {
+  margin-top: 22px; padding-top: 16px;
+  border-top: 1px solid color-mix(in srgb, var(--text) 10%, transparent);
+}
+
+.rest-banked-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+
+.rest-banked-row:has(> :nth-child(2):last-child) { grid-template-columns: repeat(2, 1fr); }
+
+.rest-banked-row:has(> :first-child:last-child) { grid-template-columns: 1fr; }
+
+.rest-banked-cell { min-width: 0; }
+
+.rest-banked-value {
+  font-size: 25px; font-weight: 800; letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums; line-height: 1.1;
+}
+
+.rest-banked-unit {
+  margin-top: 4px; font-size: 10.5px; font-weight: 700; letter-spacing: 0.09em;
+  text-transform: uppercase; color: var(--text-faint);
+}
+
+.rest-banked-cap { margin-top: 14px; font-size: 13px; color: var(--text-muted); }
+
+/* ---- Atmosphere -------------------------------------------------------
+   Two states, not four. Dawn and dusk were close enough to each other that a
+   four-way split was three decisions to notice one difference; cool by day and
+   deep blue after dark is the difference you can actually feel. Light theme is
+   already "day", so its night step is a nudge rather than a mood. */
+
+html[data-daypart="night"] { --hero-wash-a: #e5e9f2; --hero-wash-b: #eef1f7; }
+
+html.dark[data-daypart="night"] { --hero-wash-a: #151c35; --hero-wash-b: #0b0d16; }
+
+/* A whisper of grain, only on the hero. Large flat gradients on an OLED band
+   badly, and 6% noise is below the threshold of "texture" while being enough
+   to break the steps up. */
+
+.today-hero.home-bleed::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background-image: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='150'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='150' height='150' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E");
+  background-size: 150px 150px;
+  opacity: 0.06;
+  mix-blend-mode: overlay;
+}
+
+/* Edges, not rules. Three hairlines stacked up in the first 450px and the
+   hero's own top and bottom were 1px lines, so the block that is supposed to
+   own the screen read as a table row. A tonal step with a soft falloff at each
+   end does the separating instead — and it is the light-theme fix too, where
+   the old pale-on-pale gradient left the band all but invisible. */
+
+.today-hero.home-bleed {
+  border-top: 0; border-bottom: 0;
+  background:
+    linear-gradient(to bottom, color-mix(in srgb, var(--bg) 92%, transparent) 0%, transparent 26px),
+    linear-gradient(to top, color-mix(in srgb, var(--bg) 92%, transparent) 0%, transparent 26px),
+    linear-gradient(158deg, var(--hero-wash-a) 0%, var(--hero-wash-b) 64%);
+}
+
+.today-hero.home-bleed.today-hero-rest {
+  background:
+    linear-gradient(to bottom, color-mix(in srgb, var(--bg) 92%, transparent) 0%, transparent 26px),
+    linear-gradient(to top, color-mix(in srgb, var(--bg) 92%, transparent) 0%, transparent 26px),
+    var(--bg-elev);
+}
+
+.today-hero-focus { flex: none; font-size: 13px; color: var(--text); font-weight: 600; }
+
+.today-hero-metasep { color: var(--text-faint); margin: 0 6px; }
+
+.today-hero-sub { font-size: 14px; color: var(--text-muted); margin-top: 6px; line-height: 1.4; }
+
+.today-hero-meta { font-size: 13px; color: var(--text-muted); margin-top: 8px; font-variant-numeric: tabular-nums; }
+
+.today-hero-chips { display: flex; gap: 7px; overflow-x: auto; margin-top: 13px; padding-bottom: 2px; scrollbar-width: none; }
+
+.today-hero-chips::-webkit-scrollbar { display: none; }
+
+/* The last chip was sliced off at a hard edge, which reads as broken rather
+   than as "there is more along here". */
+
+.today-hero.home-bleed .today-hero-chips {
+  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 34px), transparent 100%);
+  mask-image: linear-gradient(to right, #000 calc(100% - 34px), transparent 100%);
+  padding-right: 12px;
+}
+
+.today-hero-chip {
+  flex: none; padding: 7px 12px; border-radius: 999px;
+  background: var(--accent-soft); border: 1px solid var(--border);
+  font-size: 13px; font-weight: 500; color: var(--text); white-space: nowrap;
+}
+
+.today-hero-chip.is-more { color: var(--accent); font-weight: 700; }
+
+.today-hero-browse, .today-hero-rest-cta { flex: none; }
+
+/* A quiet pill, not accent text. It sat on the eyebrow's baseline in the
+   eyebrow's colour at a similar weight, so the eye read "TODAY · TUESDAY" and
+   "Edit week" as one line — half label, half control. */
+
+.today-hero-edit {
+  flex: none; cursor: pointer;
+  padding: 5px 11px; border-radius: 999px;
+  background: color-mix(in srgb, var(--text) 6%, transparent);
+  border: 1px solid color-mix(in srgb, var(--text) 11%, transparent);
+  color: var(--text-muted);
+  font-size: 12px; font-weight: 600; letter-spacing: 0.01em;
+}
+
+.today-hero-edit:hover { color: var(--text); }
+
+.today-hero-plan .today-hero-actions { flex-direction: column; gap: 8px; margin-top: 16px; }
+
+.today-hero-plan .today-hero-browse { width: 100%; }
+
+/* Week strip */
+
+/* A card title, so it is styled as one. Uppercase is the chapter rail's. */
+
+.week-strip-heading { font-size: 15px; font-weight: 700; letter-spacing: -0.01em; color: var(--text); }
+
+.week-strip-count { font-size: 12px; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+
+.week-strip-count-num { color: var(--accent); font-weight: 700; }
+
+.week-strip-row { display: flex; justify-content: space-between; margin-top: 14px; }
+
+.week-strip-day { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+
+.week-strip-letter { font-size: 11px; font-weight: 600; color: var(--text-faint); }
+
+.week-strip-day.is-today .week-strip-letter { color: var(--accent); }
+
+.week-tile {
+  width: 32px; height: 32px; border-radius: 10px;
+  background: var(--bg-sunken); border: 1.5px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+}
+
+.week-tile.is-done { background: var(--accent); border-color: var(--accent); color: var(--bg-elev); }
+
+.week-tile.is-today { background: var(--accent-soft); border-color: var(--accent); }
+
+.week-tile.is-rest { border-color: var(--border); }
+
+.week-tile-check { display: flex; animation: hmPop .3s cubic-bezier(.2,.9,.3,1.3) both; }
+
+.week-tile-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--text-faint); }
+
+/* ============ Weekly plan ============
+   The whole week left to right on one screen. Seven columns must fit a 390px
+   phone without scrolling — seeing the week at a glance is the entire point —
+   which is why the focus labels have short forms. */
+
+.wplan {
+  position: fixed; inset: 0; z-index: 2500;
+  display: flex; flex-direction: column;
+  padding: calc(18px + env(safe-area-inset-top, 0px)) 16px calc(18px + env(safe-area-inset-bottom, 0px));
+  background: var(--bg);
+  animation: pquiz-fade 220ms ease;
+  overflow-y: auto; overscroll-behavior: contain;
+}
+
+.wplan.is-closing { animation: pquiz-fade 200ms ease reverse forwards; }
+
+.wplan-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+
+.wplan-title { font-size: 26px; font-weight: 800; letter-spacing: -.02em; margin: 2px 0 0; }
+
+.wplan-splits { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 16px 0 4px; }
+
+.wplan-splits::-webkit-scrollbar { display: none; }
+
+.wplan-split-chip {
+  flex: none; padding: 9px 14px; border-radius: 100px; cursor: pointer;
+  font-size: 13px; font-weight: 700; white-space: nowrap;
+  color: var(--text-muted); background: var(--bg-elev);
+  border: 1px solid var(--border); transition: all 130ms ease;
+}
+
+.wplan-split-chip:active { transform: scale(0.97); }
+
+.wplan-split-chip.is-clear { color: var(--text-faint); }
+
+/* Seven fixed columns. No horizontal scroll — a week you have to scroll is
+   not a week you can read. */
+
+.wplan-row {
+  display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px;
+  margin-top: 14px;
+}
+
+.wday {
+  display: flex; flex-direction: column; align-items: center; gap: 5px;
+  padding: 10px 2px 9px; min-width: 0; cursor: pointer;
+  border-radius: 13px; background: var(--bg-elev);
+  border: 1px solid var(--border); color: var(--text);
+  -webkit-tap-highlight-color: transparent;
+  transition: border-color 160ms ease, background 160ms ease, transform 120ms ease;
+}
+
+.wday:active { transform: scale(0.96); }
+
+.wday-letter {
+  font-size: 10px; font-weight: 800; letter-spacing: .1em;
+  color: var(--text-faint); text-transform: uppercase;
+}
+
+.wday-icon { display: block; width: 22px; height: 22px; color: var(--text-muted); }
+
+.wday-icon svg { width: 100%; height: 100%; display: block; }
+
+.wday-label {
+  font-size: 9.5px; font-weight: 700; line-height: 1.15; text-align: center;
+  color: var(--text-faint);
+  max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+
+.wday.is-set { border-color: color-mix(in srgb, var(--accent) 40%, var(--border)); }
+
+.wday.is-set .wday-icon { color: var(--accent); }
+
+.wday.is-set .wday-label { color: var(--text); }
+
+.wday.is-rest { background: var(--bg-sunken); }
+
+.wday.is-rest .wday-icon, .wday.is-rest .wday-label { color: var(--text-faint); }
+
+.wday.is-open { border-style: dashed; }
+
+/* Exactly one looping accent on the screen: today. Seven competing loops
+   would be noise; one reads as "you are here". */
+
+.wday.is-today { border-color: var(--accent); }
+
+.wday.is-today::after {
+  content: ""; position: absolute; inset: -1px; border-radius: 13px;
+  box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 45%, transparent);
+  animation: wday-breathe 2.8s ease-in-out infinite; pointer-events: none;
+}
+
+.wday { position: relative; }
+
+/* One-shot on assignment: the icon draws itself in. pathLength is normalised
+   to 100 in JS so a single keyframe serves every icon. */
+
+.wday-icon.just-set { animation: wday-pop 420ms cubic-bezier(.3,1.3,.5,1) both; }
+
+/* Copy mode: one day picked up, the rest are targets. */
+
+.wday.is-source { border-color: var(--accent); background: var(--accent-soft); }
+
+.wday.is-target { border-style: dashed; border-color: color-mix(in srgb, var(--accent) 55%, var(--border)); }
+
+.wplan-days { display: flex; flex-direction: column; gap: 4px; margin-top: 14px; }
+
+.wplan-dayrow {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  width: 100%; padding: 11px 13px; cursor: pointer; text-align: left;
+  background: var(--bg-elev); border: 1px solid var(--border);
+  border-radius: 12px; color: var(--text); -webkit-tap-highlight-color: transparent;
+  transition: border-color 140ms ease;
+}
+
+.wplan-dayrow:active { transform: scale(0.995); }
+
+.wplan-dayrow.is-today { border-color: color-mix(in srgb, var(--accent) 55%, var(--border)); }
+
+.wplan-dayrow-day { font-size: 14px; font-weight: 700; }
+
+.wplan-dayrow-today {
+  font-size: 9px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase;
+  color: var(--on-accent); background: var(--accent);
+  padding: 2px 6px; border-radius: 5px; margin-left: 7px;
+}
+
+.wplan-dayrow-val { font-size: 13px; color: var(--text-faint); text-align: right; min-width: 0;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.wplan-dayrow-val.has { color: var(--accent); font-weight: 600; }
+
+.wplan-hint {
+  font-size: 12.5px; color: var(--text-faint); line-height: 1.45;
+  padding: 12px 2px 0; text-align: center;
+}
+
+.wplan-hint.is-copying { color: var(--accent); font-weight: 600; }
+
+.wplan-foot { margin-top: auto; padding-top: 20px; }
+
+/* Assign sheet. Rendered inside .wplan, not through the shared modal — that
+   sits at z-index 100 and would land behind this overlay. */
+
+.wplan-sheet { position: fixed; inset: 0; z-index: 10; display: flex; flex-direction: column; justify-content: flex-end; }
+
+.wplan-sheet-scrim {
+  position: absolute; inset: 0; background: rgba(0,0,0,.55);
+  animation: wsheet-fade 180ms ease;
+}
+
+.wplan-sheet-panel {
+  position: relative; max-height: 76vh; display: flex; flex-direction: column;
+  background: var(--bg-elev);
+  border-top: 1px solid var(--border);
+  border-radius: 20px 20px 0 0;
+  padding: 14px 16px calc(16px + env(safe-area-inset-bottom, 0px));
+  box-shadow: var(--shadow-md);
+  animation: wsheet-up 220ms cubic-bezier(.2,.9,.3,1);
+}
+
+.wplan-sheet.is-closing .wplan-sheet-panel { animation: wsheet-up 170ms ease reverse forwards; }
+
+.wplan-sheet.is-closing .wplan-sheet-scrim { animation: wsheet-fade 170ms ease reverse forwards; }
+
+.wplan-sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+
+.wplan-sheet-title { font-size: 19px; font-weight: 800; letter-spacing: -.01em; margin: 0; }
+
+/* Assign sheet — one tap per row, no wheel to spin. */
+
+.wassign-list { display: flex; flex-direction: column; gap: 6px; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+
+.wassign-row {
+  display: flex; align-items: center; gap: 12px; width: 100%;
+  padding: 11px 12px; cursor: pointer; text-align: left;
+  background: var(--bg-elev); border: 1px solid var(--border);
+  border-radius: 13px; color: var(--text); -webkit-tap-highlight-color: transparent;
+}
+
+.wassign-row:active { transform: scale(0.99); }
+
+.wassign-row.is-sel { border-color: var(--accent); background: var(--accent-soft); }
+
+.wassign-icon { flex: none; width: 22px; height: 22px; color: var(--accent); }
+
+.wassign-icon svg { width: 100%; height: 100%; display: block; }
+
+.wassign-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+
+.wassign-label { font-size: 14.5px; font-weight: 700; }
+
+.wassign-hint { font-size: 11.5px; color: var(--text-faint); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.wassign-tick { flex: none; width: 16px; height: 16px; color: var(--accent); }
+
+.wassign-tick svg { width: 100%; height: 100%; display: block; }
+
+/* Plan quiz — small divider label between templates and focuses */
+
+.pquiz-list-label {
+  font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase;
+  color: var(--text-faint); padding: 8px 4px 2px;
+}
+
+/* Plan quiz + hero — line icons for day focuses (replaces emoji) */
+
+.pquiz-choice-icon-svg { color: var(--accent); display: flex; align-items: center; justify-content: center; }
+
+.pquiz-choice-icon-svg svg { width: 26px; height: 26px; }
+
+.today-hero-focus-title { display: flex; align-items: center; gap: 10px; }
+
+.today-hero-ficon { display: inline-flex; color: var(--accent); flex: none; }
+
+.today-hero-ficon svg { width: 26px; height: 26px; }
+
+/* ============ Weekly plan — picker wheel ============ */
+
+.pquiz-content-wheel { justify-content: center; gap: 6px; }
+
+.wheel-wrap { position: relative; height: 300px; }
+
+.wheel-selection {
+  position: absolute; left: 0; right: 0; top: 50%; height: 60px;
+  transform: translateY(-50%); pointer-events: none; z-index: 1;
+  border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
+  background: color-mix(in srgb, var(--accent) 7%, transparent);
+  border-radius: 12px;
+}
+
+.wheel {
+  height: 300px; overflow-y: auto; overscroll-behavior: contain;
+  scroll-snap-type: y mandatory; -webkit-overflow-scrolling: touch;
+  padding: 120px 0; scrollbar-width: none;
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 26%, #000 74%, transparent);
+  mask-image: linear-gradient(to bottom, transparent, #000 26%, #000 74%, transparent);
+}
+
+.wheel::-webkit-scrollbar { display: none; }
+
+.wheel-item {
+  height: 60px; width: 100%; scroll-snap-align: center;
+  display: flex; align-items: center; justify-content: center; gap: 11px;
+  background: none; border: none; cursor: pointer; color: var(--text-muted);
+  transform-origin: center; will-change: transform, opacity;
+  -webkit-tap-highlight-color: transparent; position: relative; z-index: 2;
+}
+
+.wheel-item-icon { display: flex; color: var(--text-faint); }
+
+.wheel-item-icon svg { width: 24px; height: 24px; }
+
+.wheel-item-label { font-size: 20px; font-weight: 700; white-space: nowrap; letter-spacing: -0.01em; }
+
+.wheel-item.is-active { color: var(--text); }
+
+.wheel-item.is-active .wheel-item-icon { color: var(--accent); }
+
+.wheel-item.is-active .wheel-item-label { font-size: 23px; }
+
+.wheel-caption { text-align: center; font-size: 13px; min-height: 18px; }
+
+/* ===== Empty-week hero: preview strip + one-tap starter splits ===== */
+
+.plan-preview { display: flex; gap: 6px; margin: 16px 0 8px; }
+
+.plan-preview-day {
+  flex: 1; position: relative; height: 52px; border-radius: 12px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px;
+  background: var(--bg-sunken); border: 1px dashed var(--border);
+  transition: background 260ms ease, border-color 260ms ease, transform 260ms var(--ease-spring, ease);
+}
+
+.plan-preview-letter { font-size: 11px; font-weight: 800; color: var(--text-faint); letter-spacing: .04em; }
+
+.plan-preview-fill {
+  width: 16px; height: 4px; border-radius: 999px;
+  background: color-mix(in srgb, var(--text) 16%, transparent);
+  transition: background 260ms ease, width 260ms var(--ease-spring, ease);
+}
+
+.plan-preview-day.is-on {
+  background: color-mix(in srgb, var(--accent) 14%, var(--bg-sunken));
+  border-style: solid; border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
+  transform: translateY(-2px);
+}
+
+.plan-preview-day.is-on .plan-preview-letter { color: var(--accent); }
+
+.plan-preview-day.is-on .plan-preview-fill { width: 22px; background: var(--accent); }
+
+.plan-preview-day.is-rest { opacity: .55; }
+
+.plan-preview-label {
+  font-size: 12px; color: var(--text-faint); text-align: center;
+  margin-bottom: 14px; min-height: 16px;
+}
+
+.split-row { display: flex; flex-direction: column; gap: 8px; }
+
+.split-card {
+  display: flex; align-items: center; gap: 12px; width: 100%; text-align: left;
+  padding: 12px 14px; border-radius: 14px; cursor: pointer;
+  background: var(--bg-elev); border: 1px solid var(--border);
+  transition: transform .13s var(--ease-spring, ease), border-color .18s ease, background .18s ease;
+}
+
+.split-card:hover { border-color: color-mix(in srgb, var(--accent) 45%, var(--border)); background: color-mix(in srgb, var(--accent) 7%, var(--bg-elev)); }
+
+.split-card:active { transform: scale(.985); }
+
+.split-card-days {
+  flex: none; width: 38px; height: 38px; border-radius: 11px;
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: 16px; font-weight: 800; color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 13%, transparent);
+  border: 1px solid color-mix(in srgb, var(--accent) 32%, transparent);
+}
+
+.split-card-main { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+
+.split-card-name { font-size: 15px; font-weight: 800; color: var(--text); }
+
+.split-card-hint { font-size: 12px; color: var(--text-faint); }
+
+.today-hero-quiet {
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  flex-wrap: wrap; margin-top: 14px;
+}
+
+.hero-quiet-link {
+  background: none; border: none; padding: 4px 2px; cursor: pointer;
+  font-size: 13px; font-weight: 700; color: var(--text-muted);
+  border-bottom: 1px solid transparent;
+}
+
+.hero-quiet-link:hover { color: var(--accent); border-bottom-color: color-mix(in srgb, var(--accent) 50%, transparent); }
+
+.hero-quiet-sep { color: var(--text-faint); font-size: 12px; }
+
+/* Date-of-birth: three wheels side by side in the guided setup */
+
+.dob-wheels { display: flex; gap: 6px; align-items: stretch; justify-content: center; width: 100%; }
+
+.dob-col { flex: 1; min-width: 0; }
+
+.dob-col-month { flex: 1.15; }
+
+/* Body-map figure toggle (male / female) */
+
+.body-map-sexrow { display: flex; justify-content: flex-end; margin: -2px 0 8px; }
+
+.body-map-sex .body-map-toggle-btn { font-size: 12px; padding: 5px 12px; }
+
+}

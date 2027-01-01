@@ -10,7 +10,14 @@ const ASSET_CACHE = "fitforge-assets";
 // app-only edit never re-downloads untouched datasets or styles.
 // BEGIN_HASHED_ASSETS (managed by tools/bump.js --sync)
 const HASHED_ASSETS = [
-  "./css/styles.css?h=3c2cb1eae3",
+  "./css/base.css?h=a2e5fd6400",
+  "./css/components.css?h=a02a2ed6d4",
+  "./css/tokens.css?h=13bf55dd92",
+  "./css/utilities.css?h=279abaa545",
+  "./css/views/home.css?h=13e0960837",
+  "./css/views/library-stats.css?h=b6694cde42",
+  "./css/views/nutrition.css?h=7de2c811a2",
+  "./css/views/workout.css?h=91afd36dd6",
   "./data/diet-plans.js?h=60d9efbc23",
   "./data/disciplines.js?h=663d1891d8",
   "./data/exercises.js?h=ed55ade30f",
