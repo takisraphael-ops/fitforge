@@ -1237,6 +1237,7 @@
       empty.textContent = "No data yet";
       return empty;
     }
+    const customFill = opts.fill;
     const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
     svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
     // Keep the intrinsic height fixed regardless of container width so the chart
@@ -1262,16 +1263,33 @@
       if (!started) { d += `M ${x.toFixed(1)} ${y.toFixed(1)} `; areaTop += `M ${x.toFixed(1)} ${(h - pad).toFixed(1)} L ${x.toFixed(1)} ${y.toFixed(1)} `; started = true; }
       else { d += `L ${x.toFixed(1)} ${y.toFixed(1)} `; areaTop += `L ${x.toFixed(1)} ${y.toFixed(1)} `; }
     }
+    const lastIdx = values.map((v, i) => v == null ? -1 : i).filter(i => i >= 0).pop();
     // Close area to baseline
-    if (nums.length > 0) {
-      const lastIdx = values.map((v, i) => v == null ? -1 : i).filter(i => i >= 0).pop();
+    if (nums.length > 0 && lastIdx != null && lastIdx >= 0) {
       const lastX = pad + lastIdx * xStep;
       areaTop += `L ${lastX.toFixed(1)} ${(h - pad).toFixed(1)} Z`;
     }
     if (opts.fill !== false) {
+      let areaFill = customFill || fill;
+      if (!customFill) {
+        const gradId = `sg-${U.uid()}`;
+        const defs = document.createElementNS("http://www.w3.org/2000/svg", "defs");
+        const lg = document.createElementNS("http://www.w3.org/2000/svg", "linearGradient");
+        lg.setAttribute("id", gradId);
+        lg.setAttribute("x1", "0"); lg.setAttribute("y1", "0");
+        lg.setAttribute("x2", "0"); lg.setAttribute("y2", "1");
+        const s1 = document.createElementNS("http://www.w3.org/2000/svg", "stop");
+        s1.setAttribute("offset", "0%"); s1.setAttribute("stop-color", stroke); s1.setAttribute("stop-opacity", "0.26");
+        const s2 = document.createElementNS("http://www.w3.org/2000/svg", "stop");
+        s2.setAttribute("offset", "100%"); s2.setAttribute("stop-color", stroke); s2.setAttribute("stop-opacity", "0");
+        lg.append(s1, s2);
+        defs.appendChild(lg);
+        svg.appendChild(defs);
+        areaFill = `url(#${gradId})`;
+      }
       const area = document.createElementNS("http://www.w3.org/2000/svg", "path");
       area.setAttribute("d", areaTop);
-      area.setAttribute("fill", fill);
+      area.setAttribute("fill", areaFill);
       area.setAttribute("stroke", "none");
       svg.appendChild(area);
     }
@@ -1294,17 +1312,22 @@
     path.setAttribute("stroke-linecap", "round");
     path.setAttribute("stroke-linejoin", "round");
     svg.appendChild(path);
-    // Last point dot
-    const lastIdx = values.map((v, i) => v == null ? -1 : i).filter(i => i >= 0).pop();
+
+    // Wrap so the terminal dot renders as a true circle (not stretched by preserveAspectRatio="none").
+    const wrap = document.createElement("span");
+    wrap.className = "sparkline-wrap";
+    wrap.style.height = h + "px";
+    wrap.appendChild(svg);
     if (lastIdx != null && lastIdx >= 0) {
-      const dot = document.createElementNS("http://www.w3.org/2000/svg", "circle");
-      dot.setAttribute("cx", pad + lastIdx * xStep);
-      dot.setAttribute("cy", yFor(values[lastIdx]));
-      dot.setAttribute("r", "2.5");
-      dot.setAttribute("fill", stroke);
-      svg.appendChild(dot);
+      const dot = document.createElement("span");
+      dot.className = "sparkline-dot";
+      dot.setAttribute("aria-hidden", "true");
+      dot.style.left = `${((pad + lastIdx * xStep) / w) * 100}%`;
+      dot.style.top = `${(yFor(values[lastIdx]) / h) * 100}%`;
+      if (opts.stroke) dot.style.setProperty("--spark-color", stroke);
+      wrap.appendChild(dot);
     }
-    return svg;
+    return wrap;
   }
 
   // ============ Plate calculator ============
@@ -3843,7 +3866,7 @@
   // left) in the middle of the thing you tap to log.
   function buildEnergyHub({ entries, eaten, goal, pct, over, remaining }) {
     const size = 190;
-    const oStroke = 11, iStroke = 17, gap = 5;
+    const oStroke = 10, iStroke = 13, gap = 8;
     const cx = size / 2;
     const rO = (size - oStroke) / 2;
     const rI = rO - oStroke / 2 - gap - iStroke / 2;
@@ -3884,7 +3907,7 @@
     svg.appendChild(defs);
 
     // —— outer: progress toward the calorie goal ——
-    svg.appendChild(circle(rO, oStroke, "var(--bg-sunken)"));
+    svg.appendChild(circle(rO, oStroke, "color-mix(in srgb, var(--border) 60%, var(--bg-sunken))"));
     const fg = circle(rO, oStroke, `url(#${gid})`, "energy-ring-fg");
     fg.setAttribute("stroke-linecap", "round");
     fg.setAttribute("stroke-dasharray", String(cO));
@@ -3904,22 +3927,24 @@
       svg.appendChild(dot);
     }
 
-    // —— inner: today's split by meal ——
-    svg.appendChild(circle(rI, iStroke, "var(--bg-sunken)"));
+    // —— inner: today's split by meal (soft rounded pill arcs) ——
+    svg.appendChild(circle(rI, iStroke, "color-mix(in srgb, var(--border) 45%, var(--bg-sunken))"));
     const slices = (entries || []).filter(e => e.kcal > 0);
     const total = slices.reduce((s, e) => s + e.kcal, 0);
     if (total > 0) {
-      const sliceGap = slices.length > 1 ? 3 : 0;
+      const sliceGap = slices.length > 1 ? iStroke + 5 : 0;
       let accum = 0;
       for (const e of slices) {
         const frac = e.kcal / total;
-        const len = Math.max(1, frac * cI - sliceGap);
+        const arcTotal = frac * cI;
+        const len = Math.max(1, arcTotal - sliceGap);
         const seg = circle(rI, iStroke, e.color, "nhub-slice");
+        seg.setAttribute("stroke-linecap", "round");
         seg.setAttribute("stroke-dasharray", `${len} ${cI - len}`);
-        seg.setAttribute("stroke-dashoffset", String(-accum));
+        seg.setAttribute("stroke-dashoffset", String(-(accum + (slices.length > 1 ? sliceGap / 2 : 0))));
         seg.setAttribute("transform", `rotate(-90 ${cx} ${cx})`);
         svg.appendChild(seg);
-        accum += frac * cI;
+        accum += arcTotal;
       }
     }
     wrap.appendChild(svg);
@@ -6833,13 +6858,13 @@
       ? wheelizeSelect(typeMenu, { title: "How it's logged" })
       : typeMenu;
 
-    block.appendChild(el("div", { class: "exercise-block-header" },
+    block.appendChild(el("div", { class: "exercise-block-header is-stacked" },
       el("div", { class: "exercise-block-title" },
         ex.name,
         ex.supersetGroup ? el("span", { class: "chip chip-sm", style: "margin-left:8px" }, "Superset") : null,
         exKcal > 0 ? el("span", { class: "chip chip-sm", style: "margin-left:8px" }, `≈ ${exKcal} kcal`) : null
       ),
-      el("div", { class: "row" },
+      el("div", { class: "exercise-block-actions" },
         typeControl,
         // Rest target chip — only where the rest timer actually runs.
         (!isCardio && !isHold && !isInterval) ? el("button", {
@@ -6921,7 +6946,7 @@
         el("div", { class: "prev-hint" },
           el("div", { class: "prev-hint-label" }, `Last · ${U.formatDate(prev.date)}`),
           chips,
-          el("div", { class: "prev-hint-summary text-xs text-faint" }, summary)
+          chips.childNodes.length === 0 ? el("div", { class: "prev-hint-summary text-xs text-faint" }, summary) : null
         ),
         fillBtn
       ));
@@ -12235,7 +12260,7 @@
   function toast(msg) {
     let t = document.getElementById("toast");
     if (!t) {
-      t = el("div", { id: "toast", "aria-hidden": "true", style: "position:fixed; top: 20px; left: 50%; transform: translateX(-50%); background: var(--text); color: var(--bg); padding: 10px 20px; border-radius: 100px; z-index: 200; font-size: 14px; box-shadow: var(--shadow-md); pointer-events: none; opacity: 0; transition: opacity 200ms ease;" });
+      t = el("div", { id: "toast", class: "toast", "aria-hidden": "true" });
       document.body.appendChild(t);
     }
     t.textContent = msg;

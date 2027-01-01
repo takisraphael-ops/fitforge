@@ -328,7 +328,7 @@
               el("div", { class: "ntl-name" }, name),
               el("div", { class: "ntl-sub" }, sub)
             ),
-            kcal != null ? el("div", { class: "ntl-kcal" + (logged ? "" : " is-zero") }, String(kcal)) : null,
+            kcal != null ? el("div", { class: "ntl-kcal" + (logged ? "" : " is-zero") }, String(kcal), el("span", { class: "unit" }, "kcal")) : null,
             el("span", { class: "ntl-chev", html: NCHEV })
           )
         );

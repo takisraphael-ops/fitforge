@@ -151,7 +151,8 @@
   .set-check-pop, .set-row-flash, .save-pulse, .finish-flourish,
   .rest-overlay.is-ending .rest-ring { animation: none; }
   .card:active, .nfood:active, .xrow:active, .ntl-item:active, .nremind-item:active,
-  .saved-sheet-item:active, .meal-item:active, .template-card:active { transform: none; }
+  .saved-sheet-item:active, .meal-item:active, .template-card:active,
+  .btn:active, .accent-swatch:active { transform: none; }
 }
 
 @media (prefers-reduced-motion: reduce) { .tabload { display: none; } }

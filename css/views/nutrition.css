@@ -971,7 +971,7 @@ input:disabled.input,
   scroll-snap-stop: always;
   display: flex;
   flex-direction: column;
-  padding: 6px 18px 2px 4px; /* right gutter reserved for the page dots */
+  padding: 6px 30px 2px 4px; /* right gutter reserved for the page dots */
 }
 
 .npanel-head {
@@ -1017,7 +1017,7 @@ input:disabled.input,
    padded out to a real tap target — 7px was unhittable on a phone. */
 
 .npager-dots {
-  position: absolute; right: 0; top: 50%; transform: translateY(-50%);
+  position: absolute; right: -6px; top: 50%; transform: translateY(-50%);
   display: flex; flex-direction: column; align-items: center; gap: 0; z-index: 3;
 }
 
