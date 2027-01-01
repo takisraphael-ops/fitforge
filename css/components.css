@@ -1,0 +1,3013 @@
+/* FitForge reusable UI components: cards, buttons, modals, pickers, body map, radial, keypad, and transitions. */
+@layer components {
+
+/* ============ Cards ============ */
+
+.card {
+  background: var(--card-sheen), var(--bg-elev);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  margin-bottom: 16px;
+  box-shadow: var(--shadow-sm);
+}
+
+/* Sentence case, not uppercase. Home alone had sixteen uppercase runs, so the
+   treatment marked nothing; it is now reserved for the chapter rail. The size
+   and colour go up because a card title was competing with its own body text
+   at 13px/500 muted. */
+
+.card-title {
+  font-size: 15px;
+  font-weight: 700;
+  text-transform: none;
+  letter-spacing: -0.01em;
+  color: var(--text);
+  margin-bottom: 12px;
+}
+
+.stat-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 12px;
+}
+
+.stat {
+  background: var(--bg-sunken);
+  border-radius: var(--radius-sm);
+  padding: 14px;
+}
+
+.stat-label {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+  margin-bottom: 4px;
+}
+
+.stat-value {
+  font-family: var(--font-mono);
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.stat-sub {
+  font-size: 12px;
+  color: var(--text-faint);
+  margin-top: 2px;
+}
+
+/* ============ Buttons ============ */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 16px;
+  font-size: 14px;
+  font-weight: 500;
+  border-radius: var(--radius-sm);
+  background: var(--bg-elev);
+  color: var(--text);
+  border: 1px solid var(--border);
+  transition: all 120ms ease;
+}
+
+.btn:hover { border-color: var(--border-strong); }
+
+.btn-primary {
+  background: var(--accent);
+  color: var(--on-accent);
+  border-color: var(--accent);
+  box-shadow: var(--glow);
+}
+
+.btn-primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+
+.btn-ghost { background: transparent; border-color: transparent; color: var(--text-muted); }
+
+.btn-ghost:hover { background: var(--bg-sunken); color: var(--text); }
+
+.btn-danger { color: var(--danger); border-color: var(--border); }
+
+.btn-danger:hover { background: color-mix(in srgb, var(--danger) 10%, transparent); border-color: var(--danger); }
+
+.btn-block { width: 100%; }
+
+.btn svg { width: 16px; height: 16px; }
+
+.btn-sm { padding: 6px 10px; font-size: 13px; }
+
+/* Kill the mobile tap-highlight box and the stray focus outline on pointer/touch,
+   while keeping a visible focus ring for keyboard users (accessibility). */
+
+button, a, [role="button"], input, textarea, select, .xpick-chip, .xrow, .xpick-dot {
+  -webkit-tap-highlight-color: transparent;
+}
+
+:focus:not(:focus-visible) { outline: none; }
+
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* ============ Inputs ============ */
+
+.input, .select, .textarea {
+  width: 100%;
+  padding: 10px 12px;
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-size: 14px;
+  color: var(--text);
+  -webkit-text-fill-color: var(--text);
+  caret-color: var(--text);
+  transition: border 120ms ease, box-shadow 120ms ease;
+}
+
+.input:focus, .select:focus, .textarea:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 15%, transparent);
+}
+
+.input-sm { padding: 6px 8px; font-size: 13px; }
+
+.input-num { font-family: var(--font-mono); text-align: center; }
+
+.form-row { display: flex; gap: 8px; margin-bottom: 12px; align-items: center; }
+
+.label { font-size: 12px; font-weight: 500; color: var(--text-muted); margin-bottom: 4px; display: block; text-transform: uppercase; letter-spacing: 0.05em; }
+
+/* ============ Modal ============ */
+
+.modal-overlay {
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,0.45);
+  backdrop-filter: blur(4px);
+  display: flex; align-items: center; justify-content: center;
+  padding: 16px;
+  z-index: 100;
+  animation: fade-in 150ms ease;
+}
+
+/* Confirm and alert stack on top of whatever raised them — including the
+   weekly planner and the numpad, which sit far above a plain modal. Asking
+   "delete this?" from a layer at z-index 2500 must not render the question
+   behind it. */
+
+.dialog-overlay { z-index: 10000; }
+
+/* Above the article reader (2600), which is where the pattern rule editor is
+   opened from. Without this it renders behind the page you opened it from. */
+
+.modal-overlay.is-raised { z-index: 2720; }
+
+.modal {
+  background: var(--bg-elev);
+  border-radius: var(--radius-lg);
+  width: 100%; max-width: 640px;
+  max-height: 90vh;
+  overflow-y: auto;
+  box-shadow: var(--shadow-md);
+  border: 1px solid var(--border);
+  animation: pop-in 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.modal-header {
+  padding: 20px 24px;
+  border-bottom: 1px solid var(--border);
+  display: flex; justify-content: space-between; align-items: center;
+  position: sticky; top: 0; background: var(--bg-elev); z-index: 1;
+}
+
+.modal-title { font-size: 18px; font-weight: 600; }
+
+.modal-body { padding: 20px 24px; }
+
+.modal-footer {
+  padding: 16px 24px; border-top: 1px solid var(--border); display: flex; gap: 8px; justify-content: flex-end;
+  position: sticky; bottom: 0; background: var(--bg-elev); z-index: 1;
+}
+
+.modal-sm { max-width: 420px; }
+
+/* Short landscape phone viewports: compact modal chrome so content keeps room. */
+
+/* Interactive body map */
+
+.body-map {
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 14px 16px 12px;
+  margin-bottom: 16px;
+}
+
+.body-map-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.body-map-title {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.body-map-toggle {
+  display: inline-flex;
+  background: var(--bg-sunken);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 2px;
+  gap: 2px;
+}
+
+.body-map-toggle-btn {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 6px 12px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 140ms ease, color 140ms ease;
+}
+
+.body-map-toggle-btn:hover { color: var(--text); }
+
+.body-map-toggle-btn.active {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.body-map-tools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 6px;
+}
+
+.body-map-heat-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--text-muted);
+  cursor: pointer;
+  user-select: none;
+}
+
+.body-map-heat-toggle input {
+  accent-color: var(--accent);
+  width: 14px;
+  height: 14px;
+}
+
+.body-map-heat-legend {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  color: var(--text-faint);
+  transition: opacity 140ms ease;
+}
+
+.body-map-heat-swatch {
+  display: inline-block;
+  width: 12px;
+  height: 8px;
+  border-radius: 2px;
+  border: 1px solid var(--border);
+}
+
+.body-map-heat-swatch.cold { background: #5c5348; }
+
+.body-map-heat-swatch.warm { background: #c45f2a; }
+
+.body-map-heat-swatch.hot { background: #e8632d; }
+
+.dark .body-map-heat-swatch.cold { background: #4a433a; }
+
+.body-map-stage {
+  display: flex;
+  justify-content: center;
+  padding: 4px 0 2px;
+}
+
+.body-map-svg {
+  width: min(215px, 58vw);
+  height: auto;
+  max-height: 430px;
+  display: block;
+  overflow: visible;
+}
+
+.body-map-ground {
+  fill: var(--border-strong);
+  opacity: 0.45;
+  pointer-events: none;
+}
+
+.body-map-underlay,
+.body-map-outline,
+.body-map-outline-part,
+.body-map-underlay-part,
+.body-map-detail,
+.body-map-detail-line {
+  pointer-events: none;
+}
+
+/* Solid dark anatomical silhouette (reference style) */
+
+.body-map-underlay-part {
+  fill: #26221d;
+  stroke: #26221d;
+  stroke-width: 1.4;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  opacity: 1;
+}
+
+.dark .body-map-underlay-part {
+  fill: #0f0e0c;
+  stroke: rgba(236, 232, 223, 0.38);
+  stroke-width: 1;
+  opacity: 1;
+}
+
+/* Anatomical line work traced from the reference drawing. The strokes are
+   traced as closed shapes rather than paths, so they are filled, not stroked. */
+
+.body-map-detail-line {
+  fill: none;
+  stroke: rgba(90, 84, 74, 0.5);
+  stroke-width: 0.4;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.dark .body-map-detail-line {
+  stroke: rgba(236, 232, 223, 0.26);
+}
+
+/* Line work sits above the zones but must never eat a tap. */
+
+.body-map-detail { pointer-events: none; }
+
+.body-map-outline-part {
+  fill: #cfc5b4;
+  stroke: #8a7f6c;
+  stroke-width: 1.5;
+}
+
+.dark .body-map-outline-part {
+  fill: #4a433a;
+  stroke: #a89c88;
+}
+
+.body-map-region {
+  cursor: pointer;
+  outline: none;
+  pointer-events: all;
+}
+
+.body-map-badge, .body-map-badges { pointer-events: none; }
+
+/* Muscle zones — same dark fill as the body, defined by light contour strokes */
+
+.body-map-region-part {
+  fill: #26221d;
+  fill-opacity: 1;
+  stroke: rgba(247, 245, 241, 0.78);
+  stroke-width: 1.1;
+  stroke-linejoin: round;
+  transition: fill 160ms ease, stroke 160ms ease, opacity 160ms ease, filter 160ms ease;
+  opacity: 1;
+}
+
+.dark .body-map-region-part {
+  fill: #0f0e0c;
+  stroke: rgba(236, 232, 223, 0.72);
+}
+
+/* Recent-training heat (overrides default fill when heat mode is on) */
+
+:where(.body-map.heat-on .body-map-region.heat-0) .body-map-region-part {
+  fill: #26221d;
+  stroke: rgba(247, 245, 241, 0.65);
+}
+
+:where(.body-map.heat-on .body-map-region.heat-1) .body-map-region-part {
+  fill: #b8784a;
+  stroke: #9a5a30;
+}
+
+:where(.body-map.heat-on .body-map-region.heat-2) .body-map-region-part {
+  fill: #d06a32;
+  stroke: #b05020;
+}
+
+:where(.body-map.heat-on .body-map-region.heat-3) .body-map-region-part {
+  fill: #e8632d;
+  stroke: #c8471a;
+}
+
+:where(.body-map.heat-on .body-map-region.heat-4) .body-map-region-part {
+  fill: #ff6a2e;
+  stroke: #e04a12;
+}
+
+.dark :where(.body-map.heat-on .body-map-region.heat-0) .body-map-region-part {
+  fill: #0f0e0c;
+  stroke: rgba(236, 232, 223, 0.6);
+}
+
+.dark :where(.body-map.heat-on .body-map-region.heat-1) .body-map-region-part {
+  fill: #7a3e22;
+  stroke: #b85a30;
+}
+
+.dark :where(.body-map.heat-on .body-map-region.heat-2) .body-map-region-part {
+  fill: #a84a24;
+  stroke: #d06030;
+}
+
+.dark :where(.body-map.heat-on .body-map-region.heat-3) .body-map-region-part {
+  fill: #d45520;
+  stroke: #f07038;
+}
+
+.dark :where(.body-map.heat-on .body-map-region.heat-4) .body-map-region-part {
+  fill: #f06830;
+  stroke: #ff8a50;
+}
+
+/* ============ Compact read-only map (Home) ============
+   Same geometry and the same heat palette as the library's map, with none of
+   its controls. It is a picture: no taps, no hover affordance, no transitions
+   to run while you scroll past it. */
+
+/* No frame of its own: it sits in tier 3, where nothing has furniture, and a
+   bordered box inside a frameless chapter reads as a mistake. */
+
+.body-map-mini {
+  display: block; background: none; border: 0; border-radius: 0;
+  padding: 0; margin: 0;
+}
+
+.mmap-stage {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+  align-items: end; margin-top: 4px;
+}
+
+.mmap-fig { margin: 0; min-width: 0; display: flex; flex-direction: column; align-items: center; }
+
+/* The figures are 220x480, so at half of a 366px column they would stand 400px
+   tall and this one block would own two thirds of a phone screen. Capped by
+   height and centred, so the pair lands near 300px however wide the page is. */
+
+.mmap-fig .body-map-svg {
+  display: block; width: auto; height: auto;
+  max-width: 100%; max-height: 300px; margin: 0 auto;
+}
+
+.mmap-cap {
+  margin-top: 2px; text-align: center;
+  font-size: 11px; font-weight: 600; letter-spacing: 0.06em;
+  text-transform: uppercase; color: var(--text-faint);
+}
+
+.body-map-mini .body-map-region,
+.body-map-mini .body-map-region-part { pointer-events: none; transition: none; }
+
+.body-map-mini .body-map-region:hover .body-map-region-part { stroke-width: 1.1; filter: none; }
+
+.mmap-readout { display: flex; flex-direction: column; gap: 6px; margin-top: 14px; }
+
+.mmap-read { display: flex; gap: 10px; align-items: baseline; font-size: 12.5px; }
+
+.mmap-read-key {
+  /* Wide enough for "Nothing logged" on one line — it wrapped at 92px. */
+  flex: none; width: 112px; color: var(--text-faint);
+  font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
+}
+
+.mmap-read-val { flex: 1; min-width: 0; color: var(--text); font-variant-numeric: tabular-nums; }
+
+.mmap-read-val.is-quiet { color: var(--text-muted); }
+
+@media (max-width: 340px) {
+  .mmap-read { flex-direction: column; gap: 1px; }
+  .mmap-read-key { width: auto; }
+}
+
+.body-map-region:hover .body-map-region-part,
+.body-map-region:focus-visible .body-map-region-part {
+  stroke: var(--accent);
+  stroke-width: 1.6;
+  filter: brightness(1.6);
+}
+
+.body-map-region.is-active .body-map-region-part {
+  fill: var(--accent);
+  stroke: var(--accent-hover);
+  stroke-width: 2;
+  filter: none;
+}
+
+/* When a region is selected, fade the other contour lines so the active group pops */
+
+.body-map-stage.has-selection .body-map-region:not(.is-active) .body-map-region-part {
+  stroke-opacity: 0.35;
+  filter: none;
+}
+
+.body-map-badge-bg {
+  fill: var(--bg-elev);
+  stroke: var(--border-strong);
+  stroke-width: 1;
+}
+
+.body-map-badge.is-active .body-map-badge-bg {
+  fill: var(--accent);
+  stroke: var(--accent);
+}
+
+.body-map-badge-text {
+  fill: var(--text);
+  font-size: 9px;
+  font-weight: 700;
+  font-family: var(--font-sans);
+  pointer-events: none;
+}
+
+.body-map-badge.is-active .body-map-badge-text { fill: var(--on-accent); }
+
+.body-map-status {
+  text-align: center;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text);
+  margin-top: 6px;
+  min-height: 1.3em;
+}
+
+.body-map-legend {
+  text-align: center;
+  font-size: 11px;
+  color: var(--text-faint);
+  margin-top: 2px;
+  line-height: 1.35;
+}
+
+.exercise-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 12px;
+}
+
+.exercise-card {
+  display: flex; align-items: center; gap: 12px;
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 12px 14px;
+  cursor: pointer;
+  transition: transform 150ms var(--ease-spring, ease), border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.exercise-card:hover {
+  border-color: var(--accent);
+  box-shadow: var(--shadow-md);
+}
+
+.exercise-card:active { transform: scale(.985); }
+
+.exercise-card.is-trained { border-color: color-mix(in srgb, var(--accent) 26%, var(--border)); }
+
+.exercise-card .xrow-fig { flex: none; }
+
+.exercise-card-main { flex: 1; min-width: 0; }
+
+/* Three lines that differ in size and weight, not only in colour. They used to
+   be 12px muted, 12px faint and 12px accent, so the eye had nothing to land on
+   and the name lost the card. */
+
+.exercise-card-top { display: flex; align-items: flex-start; gap: 8px; }
+
+.exercise-card-name {
+  flex: 1; min-width: 0;
+  font-weight: 700; font-size: 15.5px; line-height: 1.25; letter-spacing: -.01em;
+  display: flex; align-items: center; gap: 7px; flex-wrap: wrap;
+}
+
+/* One line, ellipsed. Left to wrap it broke numbers across lines — "≈ 6.9 /
+   kcal/min" — and made a two-line card three or four. The full list is in the
+   detail sheet, and the title attribute carries it here. */
+
+.exercise-card-meta {
+  font-size: 12px; color: var(--text-faint); margin-top: 3px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+
+.exercise-card-meta .ex-side-chip { margin-right: 7px; vertical-align: 1px; }
+
+.exercise-card-stat {
+  display: flex; align-items: center;
+  font-size: 11px; color: var(--text-muted); margin-top: 6px; font-weight: 600;
+}
+
+/* The tier keeps its colour; the recency and the count do not. The whole row
+   used to be accent, which made "3 sessions" shout as loudly as the name. */
+
+.ex-stat-when { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.ex-pr-chip {
+  display: inline-flex; align-items: center; gap: 3px;
+  padding: 2px 7px 2px 5px; border-radius: 100px; font-size: 11px; font-weight: 800;
+  color: var(--pr-gold, #e8b64a); background: color-mix(in srgb, var(--pr-gold, #e8b64a) 15%, transparent);
+  border: 1px solid color-mix(in srgb, var(--pr-gold, #e8b64a) 34%, transparent);
+}
+
+.exercise-card-top > .ex-pr-chip { flex: none; margin-top: 1px; }
+
+.ex-pr-ic { display: inline-flex; width: 11px; height: 11px; }
+
+.ex-pr-ic svg { width: 100%; height: 100%; }
+
+/* Sits at the end of the line it describes. As a third column of the card it
+   was vertically centred against all three rows and belonged to none of them. */
+
+.exercise-card-spark { flex: none; margin-left: auto; padding-left: 8px; line-height: 0; opacity: .85; }
+
+/* Sort control */
+
+.library-sort { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 2px 0 10px; }
+
+.library-sort::-webkit-scrollbar { display: none; }
+
+.sort-chip {
+  flex: none; padding: 6px 12px; border-radius: 100px; font-size: 12.5px; font-weight: 700;
+  color: var(--text-muted); background: var(--bg-elev); border: 1px solid var(--border);
+  cursor: pointer; white-space: nowrap; transition: all 130ms ease;
+}
+
+.sort-chip:active { transform: scale(.95); }
+
+.sort-chip.active { color: var(--on-accent); background: var(--accent); border-color: var(--accent); }
+
+/* Entrance stagger (browse/filter only, not while typing a search) */
+
+.exgrid-stagger > .exercise-card { animation: exCardIn .32s cubic-bezier(.22,1,.36,1) both; }
+
+.exgrid-stagger > .exercise-card:nth-child(1) { animation-delay: .01s; }
+
+.exgrid-stagger > .exercise-card:nth-child(2) { animation-delay: .04s; }
+
+.exgrid-stagger > .exercise-card:nth-child(3) { animation-delay: .07s; }
+
+.exgrid-stagger > .exercise-card:nth-child(4) { animation-delay: .10s; }
+
+.exgrid-stagger > .exercise-card:nth-child(5) { animation-delay: .13s; }
+
+.exgrid-stagger > .exercise-card:nth-child(6) { animation-delay: .16s; }
+
+.exgrid-stagger > .exercise-card:nth-child(7) { animation-delay: .19s; }
+
+.exgrid-stagger > .exercise-card:nth-child(n+8) { animation-delay: .22s; }
+
+.chip {
+  display: inline-block;
+  padding: 2px 8px;
+  background: var(--bg-sunken);
+  border-radius: 100px;
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-right: 4px;
+  margin-top: 4px;
+}
+
+.chip-accent { background: var(--accent-soft); color: var(--accent); }
+
+/* Exercise detail */
+
+.detail-section { margin-bottom: 20px; }
+
+.detail-section h3 { font-size: 13px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); margin-bottom: 10px; }
+
+.detail-list { list-style: none; padding: 0; }
+
+.detail-list li {
+  padding: 8px 0 8px 32px;
+  position: relative;
+  font-size: 14px;
+  line-height: 1.6;
+  border-bottom: 1px solid var(--border);
+}
+
+.detail-list li:last-child { border-bottom: none; }
+
+.detail-list.numbered { counter-reset: step; }
+
+.detail-list.numbered li::before {
+  counter-increment: step;
+  content: counter(step);
+  position: absolute; left: 0; top: 8px;
+  width: 22px; height: 22px;
+  background: var(--accent);
+  color: var(--on-accent);
+  border-radius: 100px;
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: 11px; font-weight: 600;
+  font-family: var(--font-mono);
+}
+
+.detail-list.warn li::before {
+  content: "!";
+  position: absolute; left: 4px; top: 8px;
+  width: 20px; height: 20px;
+  background: color-mix(in srgb, var(--danger) 15%, transparent);
+  color: var(--danger);
+  border-radius: 100px;
+  display: inline-flex; align-items: center; justify-content: center;
+  font-weight: 700;
+  font-size: 12px;
+}
+
+.detail-list.bullet li::before {
+  content: "";
+  position: absolute; left: 8px; top: 18px;
+  width: 5px; height: 5px;
+  background: var(--text-faint);
+  border-radius: 100px;
+}
+
+/* ============ Body-part dial ============
+   The front door to choosing an exercise. It is a button rather than a hidden
+   gesture because it is the primary path: press opens the wheel of body parts,
+   and the chip row underneath is still there for going sideways. */
+
+.xdial {
+  display: flex; align-items: center; gap: 12px; width: 100%;
+  min-height: 64px; padding: 12px 16px; margin-bottom: 10px;
+  border-radius: 16px; cursor: pointer; text-align: left;
+  background: var(--bg-elev); border: 1px solid var(--border); color: var(--text);
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 120ms ease, border-color 160ms ease;
+}
+
+.xdial:active { transform: scale(0.99); border-color: var(--accent); }
+
+.xdial-fig { display: flex; width: 34px; height: 34px; flex: 0 0 auto; }
+
+.xdial-fig .xfig-svg { width: 100%; height: 100%; }
+
+.xdial-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
+
+.xdial-label {
+  font-size: 17px; font-weight: 800; letter-spacing: -0.01em;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+
+.xdial-sub { font-size: 12px; font-weight: 600; color: var(--text-faint); }
+
+.xdial-caret { font-size: 14px; color: var(--text-faint); flex: 0 0 auto; }
+
+.xdial-row { display: flex; gap: 8px; align-items: stretch; }
+
+.xdial-row .xdial { margin-bottom: 0; }
+
+/* Creating your own exercise used to live in the category chip row, which is
+   gone on phones — so it moves next to the dial, where it costs no height. */
+
+.xdial-custom {
+  flex: 0 0 auto; width: 56px; border-radius: 16px; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: var(--bg-elev); border: 1px dashed var(--border-strong); color: var(--text-muted);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.xdial-custom:active { transform: scale(0.97); }
+
+.xdial-custom svg { width: 20px; height: 20px; }
+
+/* Search, the dial and the kit row are navigation: wanted while you are
+   deciding where to look, in the way while you are reading a list. They tuck
+   away on a downward scroll and come back the instant you scroll up, which is
+   worth ~170px — three more exercises — for the whole time you are browsing. */
+
+.xpick-tuck {
+  display: flex; flex-direction: column; overflow: hidden;
+  max-height: 260px;
+  transition: max-height 220ms cubic-bezier(0.2, 0.9, 0.3, 1), opacity 150ms ease;
+}
+
+.xpick-tuck.is-tucked { max-height: 0; opacity: 0; pointer-events: none; }
+
+/* On a phone the chip row and the dial do the same job, and the chips cost
+   57px of a screen that has none to spare. The dial reaches every category in
+   one press, the pager still swipes, and the dots still say where you are.
+   Wider screens keep both. */
+
+@media (max-width: 560px) {
+  .xpick.has-dial .xpick-chips { display: none; }
+}
+
+/* Kit filter. Derived from the whole library so the row does not reshuffle
+   under your thumb each time you swipe to the next category. */
+
+.xpick-gear {
+  display: flex; gap: 6px; overflow-x: auto; margin-bottom: 10px;
+  padding-bottom: 2px; scrollbar-width: none;
+}
+
+.xpick-gear::-webkit-scrollbar { display: none; }
+
+.xgear-chip {
+  flex: 0 0 auto; padding: 7px 12px; border-radius: 999px; cursor: pointer;
+  font-size: 12px; font-weight: 700; white-space: nowrap;
+  background: transparent; border: 1px solid var(--border); color: var(--text-muted);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.xgear-chip.active { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+
+/* Delta slices show the number they will produce, so the icon carries the
+   nudge and the label carries the result. */
+
+.radial-num {
+  font-family: var(--font-mono, var(--font-numeric));
+  font-size: 19px; font-weight: 800; font-variant-numeric: tabular-nums;
+}
+
+/* A finished session and its "log this on another day" action. The row is
+   the tap target; the repeat button sits beside it, not inside it. */
+
+.history-row { display: flex; align-items: stretch; gap: 6px; }
+
+.history-row .history-item { flex: 1; min-width: 0; }
+
+.history-repeat {
+  flex: none; align-self: center; width: 40px; height: 40px;
+  color: var(--text-faint);
+}
+
+.history-repeat:hover { color: var(--accent); }
+
+.history-repeat svg { width: 17px; height: 17px; }
+
+/* Row zero of the log: back-fill a session that was never recorded. Dashed,
+   so it reads as an opening in the list rather than another entry in it. */
+
+.history-add {
+  display: flex; align-items: center; gap: 12px; width: 100%;
+  padding: 12px 14px; margin-bottom: 8px;
+  background: transparent; cursor: pointer; text-align: left;
+  border: 1px dashed var(--border); border-radius: var(--radius-md);
+  color: var(--text-muted);
+  transition: border-color .16s ease, color .16s ease, background .16s ease;
+}
+
+.history-add:hover, .history-add:focus-visible {
+  border-color: var(--accent); color: var(--accent);
+  background: var(--accent-soft, transparent);
+}
+
+.history-add-icon {
+  flex: none; display: grid; place-items: center;
+  width: 28px; height: 28px; border-radius: 50%;
+  border: 1px solid currentColor;
+}
+
+.history-add-icon svg { width: 14px; height: 14px; }
+
+.history-add-title { display: block; font-size: 13px; font-weight: 700; color: inherit; }
+
+.history-add-sub { display: block; font-size: 11px; color: var(--text-faint); margin-top: 1px; }
+
+.history-add:hover .history-add-sub, .history-add:focus-visible .history-add-sub { color: inherit; opacity: .8; }
+
+/* The day a live session will be logged against. Stands out only when it is
+   not today, since that is the case worth noticing. */
+
+.wtopbar-meta { display: flex; align-items: center; gap: 8px; }
+
+.wtopbar-day {
+  padding: 3px 9px; border-radius: 100px; cursor: pointer;
+  font-size: 11px; font-weight: 800; letter-spacing: .01em;
+  color: var(--text-muted); background: var(--bg-elev);
+  border: 1px solid var(--border);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.wtopbar-day.is-past {
+  color: var(--on-accent); background: var(--accent); border-color: var(--accent);
+}
+
+/* ============ Empty states ============ */
+
+.empty {
+  text-align: center;
+  padding: 48px 24px;
+  color: var(--text-faint);
+}
+
+.empty h3 { color: var(--text-muted); font-weight: 500; margin-bottom: 6px; }
+
+.empty p { font-size: 13px; }
+
+/* Empty states with primary next-step CTAs */
+
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 8px;
+  padding: 20px 12px;
+}
+
+.empty-state-compact {
+  align-items: flex-start;
+  text-align: left;
+  padding: 8px 0 4px;
+  gap: 8px;
+}
+
+.empty-state p {
+  margin: 0;
+  max-width: 36ch;
+  color: var(--text-muted);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.empty-state-compact p {
+  max-width: none;
+}
+
+.empty-state-cta {
+  margin-top: 4px;
+}
+
+.empty-state-cta-secondary {
+  margin-top: 0;
+}
+
+.empty.empty-state h3 {
+  margin-bottom: 0;
+}
+
+/* ============ Muscle group filter ============ */
+
+.filter-row {
+  display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px;
+  margin-bottom: 12px;
+}
+
+.filter-chip {
+  padding: 6px 12px;
+  background: var(--bg-sunken);
+  border-radius: 100px;
+  font-size: 13px;
+  color: var(--text-muted);
+  white-space: nowrap;
+  border: 1px solid transparent;
+  transition: all 120ms ease;
+}
+
+.filter-chip:hover { color: var(--text); }
+
+.filter-chip.active { background: var(--accent); color: var(--on-accent); }
+
+/* ============ Chart ============ */
+
+.chart-container {
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+  margin-bottom: 12px;
+}
+
+.chart-container canvas { max-width: 100%; height: 240px; }
+
+/* ============ Backup safety ============ */
+
+.backup-cta-card {
+  border: 1px solid color-mix(in srgb, var(--warning, #d4a017) 40%, var(--border));
+  background: color-mix(in srgb, var(--warn) 10%, var(--bg-elev));
+}
+
+/* The not-being-saved banner. Fixed to the top, above everything, and it
+   stays until storage recovers — this is the one message the user must not
+   miss, so it does not fade like a toast. */
+
+#storage-banner {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 4000;
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  padding: 10px 14px;
+  background: var(--danger); color: #fff;
+  font-size: 13.5px; line-height: 1.4;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.25);
+}
+
+#storage-banner strong { font-weight: 800; }
+
+#storage-banner span { flex: 1; min-width: 140px; }
+
+.storage-banner-btn {
+  flex: none; padding: 6px 12px; border-radius: 8px;
+  border: 1px solid rgba(255,255,255,0.6); background: rgba(255,255,255,0.15);
+  color: #fff; font-weight: 700; font-size: 13px; cursor: pointer;
+}
+
+.storage-banner-btn:hover { background: rgba(255,255,255,0.28); }
+
+body.has-storage-banner { padding-top: 52px; }
+
+/* The storage-durability readout in Settings — a status line the user can
+   act on, coloured by how safe their data actually is. */
+
+.storage-health {
+  border-radius: var(--radius-sm); padding: 11px 13px; margin-bottom: 12px;
+  border: 1px solid var(--border);
+}
+
+.storage-health-title { font-weight: 700; font-size: 13.5px; margin-bottom: 3px; }
+
+.storage-health-detail { font-size: 12.5px; color: var(--text-muted); line-height: 1.45; }
+
+.storage-health.tone-good {
+  border-color: color-mix(in srgb, var(--success) 45%, var(--border));
+  background: color-mix(in srgb, var(--success) 9%, var(--bg-elev));
+}
+
+.storage-health.tone-good .storage-health-title { color: var(--success); }
+
+.storage-health.tone-warn {
+  border-color: color-mix(in srgb, var(--warn) 45%, var(--border));
+  background: color-mix(in srgb, var(--warn) 10%, var(--bg-elev));
+}
+
+.storage-health.tone-warn .storage-health-title { color: var(--warn); }
+
+.storage-health.tone-bad {
+  border-color: color-mix(in srgb, var(--danger) 50%, var(--border));
+  background: color-mix(in srgb, var(--danger) 10%, var(--bg-elev));
+}
+
+.storage-health.tone-bad .storage-health-title { color: var(--danger); }
+
+.autoback-row { margin-bottom: 12px; }
+
+.autoback-line { line-height: 1.45; }
+
+.autoback-line.autoback-ok { color: var(--success); }
+
+.autoback-line.autoback-warn { color: var(--warn); }
+
+.import-preview-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.import-preview-list li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 12px;
+  font-size: 13px;
+  border-bottom: 1px solid var(--border);
+}
+
+.import-preview-list li:last-child { border-bottom: none; }
+
+.import-preview-label { color: var(--text-muted); }
+
+.import-preview-value { font-weight: 600; }
+
+.backup-safety-tip { line-height: 1.45; }
+
+/* ===== Settings guided setup ===== */
+
+.settings-hero {
+  margin: 0 0 4px 0;
+  padding: 14px 14px 12px;
+  border-left: 3px solid var(--accent);
+  background: color-mix(in srgb, var(--accent) 8%, var(--bg-elev) 92%);
+}
+
+.settings-hero-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+}
+
+.settings-hero-kcal {
+  font-family: var(--font-mono), var(--font-numeric), ui-monospace, monospace;
+  font-size: 40px;
+  font-weight: 700;
+  line-height: 1.1;
+  margin-top: 4px;
+  color: var(--text);
+}
+
+.settings-hero-kcal.is-estimate {
+  color: var(--text-muted);
+}
+
+.settings-hero-sub {
+  margin-top: 4px;
+}
+
+.settings-hero-macros {
+  margin-top: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.settings-hero-badge {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 3px 8px;
+  border-radius: 999px;
+  border: 1px dashed var(--border-strong);
+  color: var(--text-faint);
+  white-space: nowrap;
+}
+
+.settings-hero-badge.is-personal {
+  border-style: solid;
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+}
+
+.settings-checklist {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+
+.settings-checklist-progress {
+  margin-bottom: 8px;
+}
+
+.settings-checklist-row {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.settings-check-step {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 6px 6px 7px;
+  background: var(--bg);
+  min-width: 0;
+}
+
+.settings-check-step.is-done {
+  border-color: color-mix(in srgb, var(--accent) 50%, var(--border));
+  background: color-mix(in srgb, var(--accent) 10%, var(--bg));
+}
+
+.settings-check-step-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.settings-check-step.is-done .settings-check-step-label {
+  color: var(--accent);
+}
+
+.settings-check-step-hint {
+  margin-top: 2px;
+  font-size: 10px;
+  line-height: 1.3;
+  color: var(--text-faint);
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+.settings-bw-readout {
+  min-height: 42px;
+  display: flex;
+  align-items: center;
+  padding: 0 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.settings-bw-readout.is-missing {
+  border-style: dashed;
+  color: var(--text-faint);
+}
+
+/* The build, printed where someone debugging from a phone can find it. */
+
+.settings-version {
+  margin-top: 18px; padding-top: 14px;
+  border-top: 1px solid var(--border);
+  text-align: center; font-size: 11.5px; letter-spacing: 0.06em;
+  color: var(--text-faint);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 420px) {
+  .settings-checklist-row {
+    grid-template-columns: 1fr 1fr;
+  }
+  .settings-hero-kcal {
+    font-size: 34px;
+  }
+}
+
+/* ============ Radial hold menu ============
+   A held control, slices thrown up around it, released toward one. Sits above
+   the dock but below the numpad and dialogs, which it can never coexist with. */
+
+.has-radial {
+  -webkit-touch-callout: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* Nothing scrolls from the dock, and waiting to find out whether it might is
+   what makes a held control feel dead for the first 300ms. A trigger inside a
+   scrolling list is the opposite case and opts out. */
+
+.has-radial:not(.radial-scrolls) { touch-action: none; }
+
+/* The press hint — a ring filling around the held control, and past halfway
+   the slices ghosting outward from it. Purely a teaching surface: it never
+   takes a tap, and it is gone by the time the menu exists. */
+
+.radial-hint { position: fixed; inset: 0; z-index: 1900; pointer-events: none; }
+
+.radial-hint-ring {
+  position: fixed; transform: translate(-50%, -50%);
+  overflow: visible; pointer-events: none;
+}
+
+.radial-hint-track { fill: none; stroke: var(--border-strong); stroke-width: 3; opacity: .7; }
+
+.radial-hint-fill {
+  fill: none; stroke: var(--accent); stroke-width: 3; stroke-linecap: round;
+  transform: rotate(-90deg); transform-origin: 50% 50%;   /* start at 12 o'clock */
+}
+
+.radial-hint-ghost {
+  position: fixed; transform: translate(-50%, -50%) scale(.6);
+  opacity: 0; pointer-events: none;
+  animation: radialGhostIn 160ms ease-out forwards;
+}
+
+/* Opaque, and lifted off the page. At half opacity they read as smudges over
+   whatever text happens to be behind them rather than as a preview of three
+   things you could pick — and there is no scrim yet to sit them against. */
+
+.radial-hint-ghost .radial-slice-ic {
+  width: 56px; height: 56px;
+  box-shadow: var(--shadow-md);
+}
+
+.radial-hint-ghost .radial-slice-ic svg { width: 28px; height: 28px; }
+
+/* With motion off the ring simply appears, whole, and the ghosts are skipped:
+   the point is "you are holding something", which a static ring makes. */
+
+.radial-overlay { position: fixed; inset: 0; z-index: 2000; }
+
+.radial-scrim {
+  position: absolute; inset: 0;
+  background: color-mix(in srgb, var(--bg) 62%, transparent);
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+}
+
+/* A ring covers the middle of the screen rather than hanging off a control, so
+   what is behind it is directly behind the thing you are reading. At 62% the
+   exercise names showed through the menu and competed with the labels. This is
+   up for a second, by a deliberate press — it can afford to own the screen. */
+
+.radial-ring .radial-scrim {
+  background: color-mix(in srgb, var(--bg) 86%, transparent);
+  -webkit-backdrop-filter: blur(10px) saturate(.85);
+  backdrop-filter: blur(10px) saturate(.85);
+}
+
+.radial-slice {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  display: flex; flex-direction: column; align-items: center; gap: 6px;
+  background: none; border: 0; padding: 0; cursor: pointer;
+  color: var(--text);
+}
+
+.radial-slice-ic {
+  position: relative;
+  width: 64px; height: 64px; border-radius: 50%;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: var(--bg-elev);
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--shadow-md);
+  color: var(--text);
+  /* Overshoots slightly on the way in — the aim wants to feel like the slice
+     jumped to meet the thumb, not like a hover state faded up. */
+  transition: transform 180ms cubic-bezier(.34, 1.56, .64, 1),
+              background 130ms ease, border-color 130ms ease, color 130ms ease;
+}
+
+/* 24px inside a 60px circle left it mostly empty ring. The dumbbell is a wide
+   flat shape — 31x12 of a 48 viewBox — so it needs the extra size more than
+   the bowl does before it stops reading as a bar. */
+
+.radial-slice-ic svg { width: 34px; height: 34px; overflow: visible; }
+
+/* A wheel with more spokes than fit at full size. Six 64px circles are the
+   most a 390px screen holds in one arc; past that the slices shrink rather
+   than the menu silently degrading into a row of overlapping circles. 48px is
+   still comfortably over the 44px touch minimum. */
+
+.radial-compact .radial-slice-ic { width: 48px; height: 48px; }
+
+.radial-compact .radial-slice-ic svg { width: 26px; height: 26px; }
+
+.radial-compact .radial-slice-label { font-size: 11px; }
+
+.radial-slice-label {
+  font-size: 11.5px; font-weight: 700; letter-spacing: 0.02em;
+  color: var(--text-muted); white-space: nowrap;
+  text-shadow: 0 1px 6px var(--bg);
+  transition: color 130ms ease;
+}
+
+/* Slices arrive as the menu opens, outward from the control, staggered so the
+   eye reads them as a set rather than a flash. This is a transient surface
+   summoned by a deliberate gesture, not a screen you glance at five times a
+   day — the motion confirms the hold registered, which is worth its cost. */
+
+/* Staggered by position among the slices, not among the overlay's children.
+   Counting children broke the moment a hub was inserted before them: the
+   scrim was child 1, so slices started at 2, and adding the hub pushed every
+   delay one slice along. `of .radial-slice` counts only the things being
+   animated, so it survives anything else the overlay gains. `:not(.is-leaving)`
+   is the same lesson once more: a level change leaves the outgoing spokes in
+   the overlay for 170ms while they animate away, and counting them would push
+   every incoming delay past the last rule here — so the new level would arrive
+   all at once, unstaggered, exactly when the stagger is doing the most work. */
+
+.radial-slice { animation: radialIn 170ms cubic-bezier(.2, .9, .3, 1) both; }
+
+.radial-slice:nth-child(2 of .radial-slice:not(.is-leaving)) { animation-delay: 24ms; }
+
+.radial-slice:nth-child(3 of .radial-slice:not(.is-leaving)) { animation-delay: 48ms; }
+
+.radial-slice:nth-child(4 of .radial-slice:not(.is-leaving)) { animation-delay: 68ms; }
+
+.radial-slice:nth-child(5 of .radial-slice:not(.is-leaving)) { animation-delay: 86ms; }
+
+.radial-slice:nth-child(6 of .radial-slice:not(.is-leaving)) { animation-delay: 102ms; }
+
+.radial-slice:nth-child(7 of .radial-slice:not(.is-leaving)) { animation-delay: 116ms; }
+
+/* Changing level repaints inside the overlay instead of replacing it, so the
+   spokes being replaced need an exit of their own — without one they were just
+   deleted, and a deletion in the same frame as an entrance is the jolt. They
+   shrink towards where they stood as the next set grows in, which reads as the
+   dial changing gear rather than as two menus swapping places. */
+
+.radial-slice.is-leaving {
+  animation: radialOut 150ms cubic-bezier(.4, 0, .85, .4) both;
+  pointer-events: none;
+}
+
+/* Aimed at — not hovered. The thumb is nowhere near it; the angle is. */
+
+.radial-slice.is-aimed .radial-slice-ic {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+  transform: scale(1.16);
+}
+
+.radial-slice.is-aimed .radial-slice-label { color: var(--text); }
+
+/* A halo, so the selection still reads at the edge of vision while the thumb
+   is covering most of the slice. */
+
+.radial-slice.is-aimed .radial-slice-ic::after {
+  content: ""; position: absolute; inset: -5px; border-radius: 50%;
+  border: 2px solid color-mix(in srgb, var(--accent) 55%, transparent);
+  animation: radialHalo 1.1s ease-out infinite;
+}
+
+/* The artwork comes alive only on the slice you are aiming at. Animating the
+   others would put three things in motion competing to be noticed, when the
+   entire job of motion here is to say "this one". */
+
+.radial-slice .qa2-dumbbell,
+.radial-slice .qa2-steam path,
+.radial-slice .qa2-lines line { animation: none; }
+
+/* Same drawing as the sheet, one weight heavier. The bowl and the card are
+   large closed shapes; the dumbbell is five thin strokes, so at 34px it read
+   as a bar next to them until the ink matched. */
+
+.radial-slice .qa2-dumbbell { stroke-width: 4.4; }
+
+.radial-slice.is-aimed .qa2-dumbbell { animation: qaRep .9s ease-in-out infinite; }
+
+.radial-slice.is-aimed .qa2-steam path { animation: qaSteam 1.3s ease-in-out infinite; }
+
+.radial-slice.is-aimed .qa2-steam path:nth-child(2) { animation-delay: .16s; }
+
+.radial-slice.is-aimed .qa2-steam path:nth-child(3) { animation-delay: .32s; }
+
+.radial-slice.is-aimed .qa2-lines line { animation: qaLine .8s ease-out infinite; }
+
+.radial-slice.is-aimed .qa2-lines line:nth-child(2) { animation-delay: .1s; }
+
+.radial-slice.is-aimed .qa2-lines line:nth-child(3) { animation-delay: .2s; }
+
+/* Every one of the above is decoration. The selection itself is carried by
+   colour and by the label, so switching motion off loses nothing you need. */
+
+/* Quick action sheet */
+
+/* ===== Quick Actions — full-screen "fork in the road" ===== */
+
+.qa-fork-overlay {
+  position: fixed; inset: 0; z-index: 2000;
+  display: flex; align-items: stretch;
+  background: var(--bg);
+  animation: qaForkFade .2s ease;
+}
+
+.qa-fork-panel {
+  flex: 1 1 0; min-width: 0;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 16px;
+  padding: calc(24px + env(safe-area-inset-top, 0px)) 20px calc(24px + env(safe-area-inset-bottom, 0px));
+  border: none; background: var(--bg-elev); color: var(--text);
+  cursor: pointer; position: relative;
+  transition: flex-grow .35s cubic-bezier(.22, 1, .36, 1), background .25s ease;
+}
+
+.qa-fork-panel.qa2-meal,
+.qa-fork-panel.qa2-bodymap { border-left: 1px solid var(--border); }
+
+.qa-fork-panel:active { background: var(--accent-soft); }
+
+/* The outermost panels slide in from their own side. Learn's two use the same
+   pair of animations as the +'s outermost two, so both forks open alike. */
+
+.qa2-workout, .qa2-learn { animation: qaForkLeft .32s cubic-bezier(.22, 1, .36, 1) both; }
+
+.qa2-meal, .qa2-bodymap { animation: qaForkRight .32s cubic-bezier(.22, 1, .36, 1) both; }
+
+@media (hover: hover) {
+  .qa-fork-panel:hover { background: var(--accent-soft); flex-grow: 2.4; }
+}
+
+.qa-fork-panel .qa2-art { width: 92px; height: 92px; color: var(--accent); }
+
+.qa2-art svg { width: 100%; height: 100%; display: block; overflow: visible; }
+
+.qa-fork-panel .qa2-label { font-weight: 700; font-size: 22px; letter-spacing: -.01em; }
+
+.qa-fork-panel .qa2-sub { font-size: 13.5px; color: var(--text-muted); line-height: 1.4; max-width: 16ch; text-align: center; }
+
+.qa-fork-close {
+  position: absolute; top: calc(14px + env(safe-area-inset-top, 0px)); right: 16px; z-index: 3;
+  width: 40px; height: 40px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--bg-sunken); border: 1px solid var(--border); color: var(--text-muted);
+  cursor: pointer; transition: color .15s ease, border-color .15s ease;
+}
+
+.qa-fork-close svg { width: 20px; height: 20px; }
+
+.qa-fork-close:hover { color: var(--text); border-color: var(--border-strong); }
+
+/* Icon motion — once on open, loop on hover (pointer devices) */
+
+.qa2-dumbbell { transform-origin: 24px 24px; animation: qaRep .9s ease-in-out 1; }
+
+.qa2-steam path { opacity: 0; animation: qaSteam 1.3s ease-in-out 1; }
+
+.qa2-steam path:nth-child(2) { animation-delay: .16s; }
+
+.qa2-steam path:nth-child(3) { animation-delay: .32s; }
+
+@media (hover: hover) {
+  .qa2-workout:hover .qa2-dumbbell { animation: qaRep .9s ease-in-out infinite; }
+  .qa2-meal:hover .qa2-steam path { animation: qaSteam 1.3s ease-in-out infinite; }
+  .qa2-meal:hover .qa2-steam path:nth-child(2) { animation-delay: .16s; }
+  .qa2-meal:hover .qa2-steam path:nth-child(3) { animation-delay: .32s; }
+}
+
+/* Meal fork art — bolt flickers, plus pops in */
+
+.qa2-bolt { transform-origin: 24px 24px; animation: qaBoltPulse 1.1s ease-in-out 1; }
+
+.qa2-plusmark { transform-origin: 24px 13px; animation: qaPlusPop .7s cubic-bezier(.22,1,.36,1) 1; }
+
+@media (hover: hover) {
+  .qa2-workout:hover .qa2-bolt { animation: qaBoltPulse 1.1s ease-in-out infinite; }
+  .qa2-meal:hover .qa2-plusmark { animation: qaPlusPop .7s cubic-bezier(.22,1,.36,1) infinite alternate; }
+}
+
+/* Segmented control (Stats / History) */
+
+.seg-control {
+  display: inline-flex;
+  gap: 2px;
+  background: var(--bg-sunken);
+  border: 1px solid var(--border);
+  padding: 4px;
+  border-radius: 999px;
+  margin-bottom: 18px;
+}
+
+.seg-btn {
+  padding: 8px 20px;
+  border-radius: 999px;
+  font-size: 13.5px;
+  font-weight: 550;
+  color: var(--text-muted);
+  transition: all 150ms ease;
+}
+
+.seg-btn.active {
+  background: var(--bg-elev);
+  color: var(--text);
+  box-shadow: var(--shadow-sm);
+}
+
+/* ============ Round builder ============ */
+
+/* Sits above the minutes row on a boxing card: an offer, not a gate. Dashed,
+   like the other "there is another way to do this" entry points. */
+
+/* .btn.rb-cta, not .rb-cta: this is always rendered as `btn btn-block rb-cta`,
+   and `.btn-block { display: block }` sits ~950 lines further down the file.
+   Same specificity, later wins — so the column never applied and the label ran
+   straight into its own sub-label: "Set up intervals8 x 0:30 with a timer".
+   Two classes beats one, and it stays fixed wherever btn-block moves to. */
+
+.btn.rb-cta {
+  display: flex; flex-direction: column; gap: 2px; align-items: center;
+  margin: 0 0 10px; padding: 10px 12px;
+  border: 1px dashed var(--border); background: transparent; cursor: pointer;
+  transition: border-color .16s ease, color .16s ease, background .16s ease;
+}
+
+.rb-cta:hover, .rb-cta:focus-visible {
+  border-color: var(--accent); color: var(--accent);
+  background: var(--accent-soft, transparent);
+}
+
+.rb-cta-main { font-size: 14px; font-weight: 800; }
+
+.rb-cta-sub { font-size: 11px; color: var(--text-faint); }
+
+.rb-cta:hover .rb-cta-sub, .rb-cta:focus-visible .rb-cta-sub { color: inherit; opacity: .8; }
+
+.rb-edit { margin-top: 2px; }
+
+.rb { display: flex; flex-direction: column; gap: 14px; }
+
+.rb-summary {
+  text-align: center; padding: 14px 12px;
+  border: 1px solid var(--border); border-radius: var(--radius-md, 12px);
+  background: var(--bg-elev-2, transparent);
+}
+
+.rb-summary-main { font-size: 26px; font-weight: 800; letter-spacing: -.01em; }
+
+.rb-summary-sub { font-size: 12px; color: var(--text-muted); margin-top: 3px; }
+
+.rb-row { display: flex; flex-direction: column; gap: 6px; }
+
+.rb-label {
+  font-size: 11px; font-weight: 800; letter-spacing: .04em;
+  text-transform: uppercase; color: var(--text-faint);
+}
+
+/* Wraps rather than scrolls — there are only a handful of options per row and
+   a hidden one is a option nobody finds. */
+
+.rb-chips { display: flex; flex-wrap: wrap; gap: 6px; overflow: visible; }
+
+.rb-chip { flex: none; }
+
+/* ============ Numeric keypad (steppers + big keys) ============ */
+
+.numpad-overlay {
+  /* Must clear the modal scrim (100) and the weekly planner (2500): the pad is
+     opened from inside those, and at 95 it rendered behind the very sheet that
+     raised it — visible through the scrim, untappable. Stays under the
+     confirm/alert dialogs (10000), which have to sit on top of everything. */
+  position: fixed; inset: 0; z-index: 3000;
+  display: flex; align-items: flex-end; justify-content: center;
+  background: rgba(4, 6, 12, 0.45);
+  animation: fadeIn 0.15s ease;
+}
+
+.numpad-sheet {
+  width: 100%; max-width: 400px;
+  margin: 0 10px calc(10px + env(safe-area-inset-bottom, 0px));
+  background: var(--dock-bg, var(--bg-elev));
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.45);
+  padding: 14px 14px calc(14px + env(safe-area-inset-bottom, 0px) * 0);
+  animation: sheetUp 0.18s ease;
+}
+
+.numpad-label {
+  font-size: 12.5px; font-weight: 600; letter-spacing: 0.04em;
+  text-transform: uppercase; color: var(--text-muted);
+  text-align: center; margin-bottom: 10px;
+}
+
+.numpad-display-row {
+  display: grid; grid-template-columns: 72px 1fr 72px;
+  gap: 8px; align-items: stretch; margin-bottom: 10px;
+}
+
+.numpad-step {
+  min-height: 52px; border-radius: var(--radius);
+  border: 1px solid var(--border);
+  background: var(--bg-sunken, var(--bg));
+  color: var(--accent); font-weight: 700; font-size: 15px;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
+.numpad-step:active { transform: scale(0.96); }
+
+.numpad-value {
+  display: flex; align-items: baseline; justify-content: center; gap: 6px;
+  min-height: 52px; padding: 6px 10px;
+  border-radius: var(--radius);
+  background: var(--bg-sunken, var(--bg));
+  border: 1px solid var(--border);
+  font-size: 28px; font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  align-items: center;
+  overflow: hidden; white-space: nowrap;
+}
+
+.numpad-ph { color: var(--text-faint); }
+
+.numpad-unit { font-size: 13px; font-weight: 600; color: var(--text-muted); }
+
+.numpad-grid {
+  display: grid; grid-template-columns: repeat(3, 1fr);
+  gap: 8px; margin-bottom: 10px;
+}
+
+.numpad-key {
+  min-height: 52px; border-radius: var(--radius);
+  border: 1px solid var(--border);
+  background: var(--bg-elev);
+  color: var(--text); font-size: 20px; font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
+.numpad-key:active { transform: scale(0.96); background: var(--bg-sunken, var(--bg)); }
+
+.numpad-key-fn { color: var(--text-muted); }
+
+.numpad-key-fn svg { width: 22px; height: 22px; vertical-align: middle; }
+
+.numpad-spacer { min-height: 52px; }
+
+.numpad-actions { display: flex; gap: 8px; }
+
+.numpad-actions .btn { flex: 1; min-height: 48px; }
+
+.numpad-next { box-shadow: var(--glow); }
+
+input.num-tap { cursor: pointer; caret-color: transparent; }
+
+/* ============ Category-first exercise picker ============ */
+
+.xpick { display: flex; flex-direction: column; min-height: 0; }
+
+.xpick-content { margin-top: 10px; }
+
+/* Paged (card-swipe) picker fills its container so each card scrolls internally. */
+
+.xpick-multi { flex: 1; min-height: 0; }
+
+.xpick-multi .xpick-content { flex: 1; min-height: 0; display: flex; flex-direction: column; margin-top: 4px; }
+
+/* Height plumbing: the pager needs a bounded height in each context.
+   The build page hides the app header, so the card starts near the top —
+   subtract only the app's top padding + bottom dock clearance. */
+
+.xpick-screen { height: calc(100dvh - 120px - env(safe-area-inset-bottom, 0px)); min-height: 400px; display: flex; }
+
+.xpick-screen > .xpick { flex: 1; min-height: 0; width: 100%; }
+
+.modal .xpick-multi { height: min(72vh, 640px); }
+
+/* Prominent "create your own" affordance so users don't miss it */
+
+.xpick-add-custom {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  margin: 12px 0 2px;
+  padding: 12px 16px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  border: 1.5px dashed color-mix(in srgb, var(--accent) 55%, transparent);
+  border-radius: var(--radius-sm);
+  transition: all 140ms ease;
+}
+
+.xpick-add-custom:hover {
+  background: color-mix(in srgb, var(--accent) 20%, transparent);
+  border-color: var(--accent);
+  border-style: solid;
+}
+
+.xpick-add-custom:active { transform: scale(0.99); }
+
+.xpick-add-custom-ic { display: inline-flex; }
+
+.xpick-add-custom-ic svg { width: 18px; height: 18px; stroke-width: 2.4; }
+
+/* ===== Multi-select exercise picker (redesigned) ===== */
+
+.xpick-multi { gap: 0; }
+
+.xpick-screen { padding: 4px 2px 0; }
+
+.xpick-header { margin: 4px 2px 14px; }
+
+.xpick-eyebrow {
+  font-size: 12px; font-weight: 700; letter-spacing: 0.12em;
+  text-transform: uppercase; color: var(--accent); margin-bottom: 6px;
+}
+
+.xpick-title { font-size: 30px; font-weight: 800; line-height: 1.1; margin: 0 0 6px; }
+
+.xpick-subtitle { font-size: 15px; color: var(--text-muted); }
+
+/* Horizontal chip filter row */
+
+.xpick-chips {
+  display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none;
+  padding: 4px 2px 12px; margin-top: 4px; -webkit-overflow-scrolling: touch;
+}
+
+.xpick-chips::-webkit-scrollbar { display: none; }
+
+.xpick-chip {
+  flex: none; padding: 9px 18px; border-radius: 100px;
+  font-size: 14px; font-weight: 600; cursor: pointer;
+  color: var(--text-muted); background: var(--bg-elev);
+  border: 1px solid var(--border); transition: all 130ms ease; white-space: nowrap;
+}
+
+.xpick-chip:hover { color: var(--text); border-color: var(--border-strong); }
+
+.xpick-chip.active {
+  color: var(--on-accent); background: var(--accent); border-color: var(--accent);
+  box-shadow: var(--glow);
+}
+
+/* Section headers */
+
+.xpick-section { margin-bottom: 8px; }
+
+.xpick-section-head {
+  display: flex; align-items: center; justify-content: space-between;
+  font-size: 12px; font-weight: 700; letter-spacing: 0.08em;
+  color: var(--text-faint); padding: 14px 4px 8px;
+}
+
+.xpick-section-count { color: var(--text-faint); font-weight: 600; }
+
+/* Exercise row card */
+
+.xrow {
+  display: flex; align-items: center; gap: 14px;
+  padding: 12px 14px; margin-bottom: 10px;
+  background: var(--bg-elev); border: 1px solid var(--border);
+  border-radius: var(--radius-md, 14px); cursor: pointer;
+  transition: border-color 130ms ease, background 130ms ease, transform 80ms ease;
+}
+
+.xrow:hover { border-color: var(--border-strong); }
+
+.xrow:active { transform: scale(0.995); }
+
+.xrow.is-selected {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 10%, var(--bg-elev));
+}
+
+.xrow.is-existing { opacity: 0.55; cursor: default; }
+
+.xrow-fig {
+  width: 46px; height: 46px; flex: none; border-radius: var(--radius-sm);
+  background: var(--bg-sunken); display: flex; align-items: center; justify-content: center;
+}
+
+.xfig-svg { width: 38px; height: 38px; }
+
+.xfig-base { fill: var(--text-faint); opacity: 0.45; transition: fill 130ms ease, opacity 130ms ease; }
+
+.xfig-on { fill: var(--accent); opacity: 1; }
+
+/* Big body-map figure at the top of the exercise picker; lights up the active category. */
+
+.xpick-figure {
+  display: flex; align-items: center; justify-content: center;
+  padding: 4px 0 2px;
+}
+
+.xpick-figure .xrow-fig {
+  width: 84px; height: 84px; background: transparent; border-radius: 0;
+}
+
+.xpick-figure .xfig-svg { width: 76px; height: 76px; }
+
+.xrow-main { flex: 1; min-width: 0; }
+
+.xrow-name {
+  font-size: 16px; font-weight: 700; color: var(--text);
+  display: flex; align-items: center; gap: 8px;
+}
+
+.xrow-custom { font-size: 10px; padding: 1px 6px; }
+
+.xrow-meta { font-size: 13px; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.xrow-equip { color: var(--accent); font-weight: 500; }
+
+.xrow-sep { color: var(--text-faint); }
+
+.xrow-muscles { color: var(--text-muted); }
+
+.xrow-add {
+  width: 34px; height: 34px; flex: none; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  border: 1.5px solid var(--border-strong); background: transparent;
+  color: var(--text-muted); transition: all 130ms ease;
+}
+
+.xrow-add svg { width: 18px; height: 18px; stroke-width: 2.4; }
+
+.xrow.is-selected .xrow-add, .xrow-add.added {
+  background: var(--accent); border-color: var(--accent); color: var(--on-accent);
+}
+
+.xrow-added-label { font-size: 12px; font-weight: 600; color: var(--text-faint); flex: none; }
+
+/* ── Horizontal card pager: one category per card, swipe to change ── */
+
+.xpick-pager {
+  position: relative;
+  flex: 1; min-height: 0;
+  display: flex;
+  overflow-x: auto; overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  /* No CSS smooth-scroll: programmatic scroll restores must be instant, or
+     they animate as a jarring slide. Intentional smooth scrolls pass
+     behavior:"smooth" explicitly in scrollTo(). */
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  margin: 0 -6px;
+}
+
+.xpick-pager::-webkit-scrollbar { display: none; }
+
+.xpick-panel {
+  flex: 0 0 100%; width: 100%;
+  scroll-snap-align: center; scroll-snap-stop: always;
+  padding: 2px 6px 4px;
+  display: flex;
+  overflow: hidden;
+}
+
+/* The category card is the hero: an elevated surface holding its list. */
+
+.xpick-card {
+  flex: 1; min-height: 0;
+  display: flex; flex-direction: column;
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+  overflow: hidden;
+}
+
+/* With a dial above it, this row printed "Chest 11" directly under
+   "Chest · 11 exercises · press to change". 58px to say it twice. */
+
+.xpick.has-dial .xpick-panel-head { display: none; }
+
+.xpick-panel-head {
+  position: sticky; top: 0; z-index: 2;
+  display: flex; align-items: center; justify-content: flex-start; gap: 10px;
+  padding: 16px 16px 12px;
+  background: var(--bg-elev);
+  border-bottom: 1px solid var(--border);
+}
+
+.xpick-panel-title { font-size: 21px; font-weight: 800; letter-spacing: -0.01em; }
+
+.xpick-panel-count {
+  font-size: 13px; font-weight: 700; color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  padding: 2px 10px; border-radius: 100px;
+}
+
+.xpick-panel-list {
+  flex: 1; min-height: 0;
+  overflow-y: auto; overscroll-behavior: contain;
+  padding: 4px 14px 12px;
+  scrollbar-width: none;
+}
+
+.xpick-panel-list::-webkit-scrollbar { display: none; }
+
+/* Rows inside a card are flat list items (divider-separated), not mini-cards. */
+
+.xpick-card .xrow {
+  background: transparent; border: none; border-bottom: 1px solid var(--border);
+  border-radius: 0; margin: 0; padding: 12px 2px;
+}
+
+.xpick-card .xrow:last-child { border-bottom: none; }
+
+.xpick-card .xrow.is-selected {
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  border-radius: 12px; border-bottom-color: transparent;
+  padding-left: 8px; padding-right: 8px; margin: 0 -6px;
+}
+
+/* Swipe position indicator dots */
+
+.xpick-dots { display: flex; justify-content: center; align-items: center; gap: 7px; flex: none; padding: 12px 0 2px; }
+
+.xpick-dot {
+  width: 7px; height: 7px; padding: 0; border: none; border-radius: 50%;
+  background: var(--border-strong); cursor: pointer; transition: all 180ms ease;
+}
+
+.xpick-dot.active { background: var(--accent); width: 22px; border-radius: 100px; }
+
+/* Flat results list while searching */
+
+.xpick-results { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+
+/* "+ Custom" chip — compact, distinct, on the chip row */
+
+.xpick-chip-custom {
+  display: inline-flex; align-items: center; gap: 5px;
+  color: var(--accent);
+  border-style: dashed;
+  border-color: color-mix(in srgb, var(--accent) 55%, transparent);
+}
+
+.xpick-chip-custom:hover { color: var(--accent); border-color: var(--accent); }
+
+.xpick-chip-plus { display: inline-flex; }
+
+.xpick-chip-plus svg { width: 15px; height: 15px; stroke-width: 2.6; }
+
+/* Confirm CTA — a normal flex footer at the bottom of the picker column.
+   Full-screen, it has to clear the fixed dock: the button used to run 25px
+   underneath it, so taps on its lower half hit the FAB and reopened the
+   add-fork instead of starting the workout. */
+
+/* The confirm bar. Its bottom padding used to be a whole --dock-clear (92px)
+   on top of the dock allowance .xpick-screen already makes, so selecting your
+   first exercise cost 108px of list — a 53px button inside a 161px block, at
+   exactly the moment you want to see more of the list, not less. The screen is
+   now measured to end at the dock instead of guessed at, so this clears only
+   the home indicator. */
+
+.xpick-cta {
+  flex: none;
+  padding: 10px 2px calc(6px + env(safe-area-inset-bottom, 0px));
+  background: var(--bg);
+}
+
+/* Inside a modal there is no dock to clear. */
+
+.modal .xpick-cta {
+  background: var(--bg-elev);
+  padding-bottom: calc(6px + env(safe-area-inset-bottom, 0px));
+}
+
+.xpick-cta-btn { padding: 14px 16px; font-size: 15px; font-weight: 700; }
+
+/* Collapsible section (Templates) */
+
+.xcollapse { padding: 0; overflow: hidden; }
+
+.xcollapse-head {
+  width: 100%; display: flex; align-items: center; gap: 10px;
+  padding: 16px; background: transparent; border: none; cursor: pointer;
+  font-size: 15px; font-weight: 700; color: var(--text); text-align: left;
+}
+
+.xcollapse-count {
+  font-size: 12px; font-weight: 700; color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  padding: 1px 9px; border-radius: 100px;
+}
+
+.xcollapse-spacer { flex: 1; }
+
+.xcollapse-chev { display: inline-flex; color: var(--text-faint); transition: transform 200ms ease; }
+
+.xcollapse-chev svg { width: 20px; height: 20px; }
+
+.xcollapse.open .xcollapse-chev { transform: rotate(180deg); }
+
+.xcollapse-body { display: none; padding: 0 16px 16px; }
+
+.xcollapse.open .xcollapse-body { display: block; }
+
+/* Compact the header + card on small screens so the card is the focus. */
+
+@media (max-width: 480px) {
+  .xpick-title { font-size: 21px; margin-bottom: 2px; }
+  .xpick-subtitle { display: none; }
+  .xpick-header { margin: 2px 2px 8px; }
+  .xpick-eyebrow { font-size: 11px; margin-bottom: 3px; }
+  .xpick-panel-title { font-size: 19px; }
+}
+
+.xcat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+
+.xcat-tile {
+  aspect-ratio: 1 / 1;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 9px;
+  padding: 10px; border-radius: 16px;
+  border: 1px solid var(--border); background: var(--bg-elev); color: var(--text);
+  cursor: pointer;
+  transition: transform .14s ease, border-color .18s ease, box-shadow .18s ease;
+}
+
+.xcat-tile:active { transform: scale(.95); }
+
+@media (hover: hover) {
+  .xcat-tile:hover { transform: translateY(-3px); border-color: var(--accent); box-shadow: var(--glow); }
+}
+
+.xcat-name { font-family: var(--font-display); font-weight: 600; font-size: 13.5px; line-height: 1; }
+
+.xcat-count { font-size: 11px; color: var(--text-muted); }
+
+.xpick-back {
+  align-self: flex-start;
+  display: inline-flex; align-items: center; gap: 6px;
+  background: none; border: none; color: var(--text-muted);
+  font-size: 13px; font-weight: 600; cursor: pointer; padding: 4px 2px; margin-bottom: 8px;
+}
+
+.xpick-back:hover { color: var(--accent); }
+
+.xpick-back-ic { display: inline-flex; }
+
+.xpick-back-ic svg { width: 16px; height: 16px; }
+
+.xpick-search-head { font-size: 12px; color: var(--text-faint); margin: 2px 2px 8px; }
+
+/* Category icons — custom PNG asset or a clean line-icon fallback; scale on hover */
+
+.xcat-glyph { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; }
+
+.xcat-icon { width: 30px; height: 30px; color: var(--accent); transition: transform .16s ease; }
+
+.xcat-img { width: 50px; height: 50px; object-fit: contain; display: block; transition: transform .16s ease; }
+
+.xcat-tile { animation: xcatIn .28s ease both; }
+
+.xcat-grid .xcat-tile:nth-child(2) { animation-delay: .03s; }
+
+.xcat-grid .xcat-tile:nth-child(3) { animation-delay: .06s; }
+
+.xcat-grid .xcat-tile:nth-child(4) { animation-delay: .09s; }
+
+.xcat-grid .xcat-tile:nth-child(5) { animation-delay: .12s; }
+
+.xcat-grid .xcat-tile:nth-child(6) { animation-delay: .15s; }
+
+.xcat-grid .xcat-tile:nth-child(7) { animation-delay: .18s; }
+
+.xcat-grid .xcat-tile:nth-child(8) { animation-delay: .21s; }
+
+.xcat-grid .xcat-tile:nth-child(9) { animation-delay: .24s; }
+
+@media (hover: hover) {
+  .xcat-tile:hover .xcat-icon,
+  .xcat-tile:hover .xcat-img { transform: scale(1.12); }
+}
+
+/* ============ Guided profile setup (quiz) ============ */
+
+.pquiz {
+  position: fixed; inset: 0; z-index: 300;
+  background: var(--bg);
+  display: flex; flex-direction: column;
+  animation: pquiz-fade 220ms ease;
+  overscroll-behavior: contain;
+}
+
+.pquiz.is-closing { animation: pquiz-fade 200ms ease reverse; }
+
+.pquiz-topbar {
+  display: flex; align-items: center; gap: 12px;
+  padding: calc(env(safe-area-inset-top, 0px) + 14px) 16px 6px;
+}
+
+.pquiz-back, .pquiz-close {
+  flex: 0 0 auto; width: 38px; height: 38px;
+  display: grid; place-items: center;
+  border: none; background: var(--bg-sunken); color: var(--text-muted);
+  border-radius: 50%; cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.pquiz-back svg, .pquiz-close svg { width: 20px; height: 20px; }
+
+.pquiz-back:active, .pquiz-close:active { background: var(--border); }
+
+.pquiz-bar {
+  flex: 1 1 auto; height: 6px; border-radius: 100px;
+  background: var(--bg-sunken); overflow: hidden;
+}
+
+.pquiz-bar-fill {
+  height: 100%; width: 0%;
+  background: var(--accent); border-radius: 100px;
+  transition: width 320ms cubic-bezier(.2,.7,.2,1);
+}
+
+.pquiz-stage {
+  flex: 1 1 auto; position: relative; overflow: hidden;
+  display: flex;
+}
+
+.pquiz-panel {
+  flex: 1 1 auto; min-width: 0;
+  display: flex; flex-direction: column;
+  padding: 18px 20px calc(env(safe-area-inset-bottom, 0px) + 20px);
+  overflow-y: auto;
+}
+
+.pquiz-panel.slide-in-next { animation: pquiz-in-next 300ms cubic-bezier(.2,.7,.2,1); }
+
+.pquiz-panel.slide-in-back { animation: pquiz-in-back 300ms cubic-bezier(.2,.7,.2,1); }
+
+.pquiz-head { margin: 8px 0 22px; }
+
+.pquiz-eyebrow {
+  font-size: 13px; font-weight: 700; letter-spacing: 0.02em;
+  color: var(--accent); margin-bottom: 8px;
+}
+
+.pquiz-title {
+  font-size: 26px; line-height: 1.2; font-weight: 800;
+  color: var(--text); margin: 0;
+}
+
+.pquiz-sub { font-size: 14px; color: var(--text-muted); margin-top: 8px; line-height: 1.4; }
+
+.pquiz-content { flex: 1 1 auto; display: flex; flex-direction: column; justify-content: center; }
+
+.pquiz-foot { margin-top: 22px; }
+
+.pquiz-footcol { margin-top: 22px; display: flex; flex-direction: column; gap: 6px; }
+
+.btn-block { display: block; width: 100%; }
+
+.pquiz-next { padding: 15px 16px; font-size: 16px; font-weight: 700; border-radius: var(--radius); }
+
+.pquiz-skip {
+  background: none; border: none; color: var(--text-faint);
+  font-size: 14px; padding: 10px; cursor: pointer; font-weight: 600;
+}
+
+/* Choice cards */
+
+.pquiz-list { display: flex; flex-direction: column; gap: 10px; }
+
+.pquiz-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+.pquiz-choice {
+  display: flex; align-items: center; gap: 14px; text-align: left;
+  width: 100%; padding: 16px; cursor: pointer;
+  background: var(--bg-elev); border: 2px solid var(--border);
+  border-radius: var(--radius); color: var(--text);
+  transition: border-color 140ms ease, transform 120ms ease, background 140ms ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.pquiz-choice:active { transform: scale(0.98); }
+
+.pquiz-choice.is-sel { border-color: var(--accent); background: var(--accent-soft); }
+
+.pquiz-choice-icon { font-size: 26px; line-height: 1; flex: 0 0 auto; }
+
+.pquiz-choice-main { flex: 1 1 auto; min-width: 0; }
+
+.pquiz-choice-label { font-size: 16px; font-weight: 700; }
+
+.pquiz-choice-hint { font-size: 13px; color: var(--text-muted); margin-top: 3px; line-height: 1.35; }
+
+.pquiz-choice-tick {
+  flex: 0 0 auto; width: 24px; height: 24px; border-radius: 50%;
+  background: var(--accent); color: var(--on-accent); display: grid; place-items: center;
+}
+
+.pquiz-choice-tick svg { width: 15px; height: 15px; }
+
+/* Sex grid: taller, icon-led cards */
+
+.pquiz-grid-2 .pquiz-choice {
+  flex-direction: column; justify-content: center; text-align: center;
+  padding: 30px 16px; gap: 10px; position: relative;
+}
+
+.pquiz-grid-2 .pquiz-choice-icon { font-size: 44px; color: var(--accent); }
+
+.pquiz-grid-2 .pquiz-choice-tick { position: absolute; top: 10px; right: 10px; }
+
+/* Sliders */
+
+.pquiz-slider { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+
+.pquiz-bigwrap { display: flex; align-items: baseline; gap: 6px; }
+
+.pquiz-bignum {
+  font-family: var(--font-numeric, inherit);
+  font-size: 68px; font-weight: 800; line-height: 1; color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.pquiz-bigunit { font-size: 20px; font-weight: 700; color: var(--text-muted); }
+
+.pquiz-bigsub { font-size: 15px; font-weight: 600; margin-bottom: 18px; min-height: 18px; }
+
+.pquiz-range {
+  -webkit-appearance: none; appearance: none;
+  width: 100%; max-width: 340px; height: 10px; border-radius: 100px;
+  background: linear-gradient(to right, var(--accent) 0%, var(--accent) var(--pct, 50%), var(--bg-sunken) var(--pct, 50%), var(--bg-sunken) 100%);
+  outline: none; cursor: pointer;
+}
+
+.pquiz-range::-webkit-slider-thumb {
+  -webkit-appearance: none; appearance: none;
+  width: 30px; height: 30px; border-radius: 50%;
+  background: #fff; border: 3px solid var(--accent);
+  box-shadow: var(--shadow-md); cursor: pointer;
+}
+
+.pquiz-range::-moz-range-thumb {
+  width: 30px; height: 30px; border-radius: 50%;
+  background: #fff; border: 3px solid var(--accent);
+  box-shadow: var(--shadow-md); cursor: pointer;
+}
+
+/* Name input */
+
+.pquiz-textwrap { padding: 10px 0; }
+
+.pquiz-text { font-size: 20px; padding: 16px; text-align: center; }
+
+/* Reveal */
+
+.pquiz-reveal { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+
+.pquiz-reveal-badge {
+  font-size: 13px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase;
+  color: var(--text-muted); margin-bottom: 4px;
+}
+
+.pquiz-reveal-kcal { display: flex; align-items: baseline; gap: 8px; }
+
+.pquiz-reveal-num {
+  font-family: var(--font-numeric, inherit);
+  font-size: 66px; font-weight: 800; line-height: 1; color: var(--accent);
+  font-variant-numeric: tabular-nums;
+  animation: pquiz-pop 420ms cubic-bezier(.2,.9,.3,1.4);
+}
+
+.pquiz-reveal-unit { font-size: 22px; font-weight: 700; color: var(--text-muted); }
+
+.pquiz-macros {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
+  width: 100%; margin: 24px 0 8px;
+}
+
+.pquiz-macro {
+  background: var(--bg-elev); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 14px 6px;
+}
+
+.pquiz-macro-v {
+  font-family: var(--font-numeric, inherit);
+  font-size: 22px; font-weight: 800; color: var(--text);
+}
+
+.pquiz-macro-k { font-size: 12px; color: var(--text-faint); margin-top: 2px; text-transform: uppercase; letter-spacing: 0.04em; }
+
+.pquiz-reveal-note { font-size: 13px; margin-top: 14px; line-height: 1.4; max-width: 300px; }
+
+/* Settings launcher */
+
+.pquiz-launch {
+  display: flex; align-items: center; gap: 12px; width: 100%;
+  padding: 14px 16px; margin-top: 14px; text-align: left;
+  border: 1px solid var(--accent); background: var(--accent-soft);
+  border-radius: var(--radius); color: var(--text); cursor: pointer;
+}
+
+.pquiz-launch-emoji { font-size: 22px; }
+
+.pquiz-launch-title { display: block; font-size: 15px; font-weight: 700; }
+
+.pquiz-launch-sub { display: block; font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+
+/* ============ Reusable wheel: field, sheet, variants ============ */
+
+.wheel-field {
+  width: 100%; text-align: center; padding: 11px 12px; border-radius: 12px;
+  background: var(--bg-elev); border: 1px solid var(--border); color: var(--text);
+  font-size: 16px; font-weight: 700; cursor: pointer; font-variant-numeric: tabular-nums;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.wheel-field:active { transform: scale(0.99); }
+
+.template-editor-field .wheel-field { min-width: 60px; padding: 8px 8px; font-size: 15px; }
+
+.wsheet-overlay {
+  position: fixed; inset: 0; z-index: 260; display: flex;
+  align-items: flex-end; justify-content: center;
+  background: rgba(0,0,0,0.45); animation: rest-in 200ms ease;
+}
+
+.wsheet {
+  width: 100%; max-width: 480px; background: var(--bg-elev);
+  border-top-left-radius: 20px; border-top-right-radius: 20px;
+  padding: 16px 16px calc(16px + env(safe-area-inset-bottom, 0px));
+  box-shadow: var(--shadow-md); animation: sheetUp 260ms cubic-bezier(.2,.9,.3,1);
+}
+
+/* The grab handle on a draggable sheet. The bar is small; the row around it
+   is not, because the target is a thumb arriving at the top of a sheet and
+   the visible pill is only the part that says so. */
+
+.sheet-grip {
+  display: flex; align-items: center; justify-content: center;
+  height: 26px; margin: -10px -16px 4px;
+  cursor: grab; touch-action: none;
+}
+
+.sheet-grip:active { cursor: grabbing; }
+
+.sheet-grip-bar {
+  width: 38px; height: 4px; border-radius: 999px;
+  background: var(--text-faint); opacity: 0.45;
+  transition: opacity 150ms ease, transform 150ms var(--ease-spring);
+}
+
+.sheet-grip:active .sheet-grip-bar { opacity: 0.8; transform: scaleX(1.15); }
+
+/* The sheet is transform-driven while a finger owns it, so the entrance
+   animation must not fight it — and the scrim fades with the drag. */
+
+.wsheet-overlay { transition: opacity 120ms ease; }
+
+.wsheet-title { text-align: center; font-size: 15px; font-weight: 700; margin-bottom: 2px; }
+
+.wsheet-wheel { position: relative; display: flex; flex-direction: column; align-items: center; }
+
+.wsheet-unit { font-size: 13px; color: var(--text-faint); margin-top: 4px; }
+
+.wsheet-actions { display: flex; gap: 10px; margin-top: 12px; }
+
+.wsheet-actions .btn { flex: 1; }
+
+/* Variants (base .wheel styles come from the weekly-plan wheel) */
+
+.wheel-sheet .wheel-item-label { font-size: 18px; }
+
+.wheel-sheet .wheel-item.is-active .wheel-item-label { font-size: 22px; }
+
+.wheel-quiz .wheel-item-label { font-size: 22px; font-weight: 700; }
+
+.wheel-quiz .wheel-item.is-active .wheel-item-label { font-size: 34px; font-weight: 800; }
+
+.quiz-wheel { display: flex; flex-direction: column; align-items: center; }
+
+.quiz-wheel-unit { font-size: 14px; margin-top: 6px; }
+
+/* Numpad — quick-fill chips, hint line, log-set button */
+
+.numpad-hint { text-align: center; margin: -2px 0 8px; }
+
+.numpad-chips { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-bottom: 10px; }
+
+.numpad-chip {
+  padding: 8px 14px; border-radius: 999px; cursor: pointer;
+  background: var(--accent-soft); border: 1px solid var(--accent);
+  color: var(--accent); font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.numpad-chip:active { transform: scale(0.96); }
+
+.numpad-log { flex: 1.4; }
+
+/* Numpad wheel mode (kg / reps) */
+
+.numpad-wheel-caption {
+  text-align: center; font-size: 15px; font-weight: 700; color: var(--accent);
+  font-variant-numeric: tabular-nums; min-height: 20px; margin-bottom: 4px;
+}
+
+.numpad-wheel-single { display: flex; justify-content: center; }
+
+.numpad-wheel-cols { display: flex; align-items: center; justify-content: center; gap: 4px; }
+
+.numpad-wheel-whole { width: 120px; }
+
+.numpad-wheel-fracw { width: 76px; }
+
+.numpad-wheel-unit { font-size: 16px; font-weight: 700; color: var(--text-muted); margin-left: 4px; }
+
+/* Tens + ones + ¼ split for weight — three narrower columns still fit the sheet. */
+
+.numpad-wheel-cols-tens { gap: 2px; }
+
+.numpad-wheel-cols-tens .numpad-wheel-tensw { width: 84px; }
+
+.numpad-wheel-cols-tens .numpad-wheel-onesw { width: 60px; }
+
+.numpad-wheel-cols-tens .numpad-wheel-fracw { width: 74px; }
+
+.numpad-wheel-cols-tens .numpad-wheel-unit { margin-left: 2px; }
+
+.numpad-sheet-wheel .wheel { margin: 0 auto; }
+
+/* Wheel-ified <select> wrapper (dropdowns replaced by wheel fields) */
+
+.wheel-select { display: block; }
+
+.wheel-select .wheel-field { width: 100%; }
+
+/* ---- Tab transition (swipe / dock nav) ---- */
+
+/* No min-height here. It carried one for a while, to stop a zero-height #main
+   clipping the outgoing ghost while the new view was still empty — but the
+   new view is never empty now, because switchTab mounts a finished one. It
+   was 100dvh, which is wrong on a phone anyway: dvh tracks the address bar,
+   so a min-height in dvh moves whenever the bar does. */
+
+#main.tab-anim { position: relative; overflow: hidden; }
+
+#main.tab-anim > .view { backface-visibility: hidden; }
+
+.view.tab-ghost {
+  position: absolute; top: 0; left: 0; right: 0; width: 100%;
+  pointer-events: none; z-index: 2;
+}
+
+/* The swipe pager's incoming pane. Fixed to the viewport and hung off <body>
+   rather than absolute inside #main, for two reasons that both end in a blank
+   frame: inside #main, top:0 is the top of the document, so a swipe made
+   while scrolled put it above the screen entirely; and renderMain() empties
+   #main on commit, at which point its height is 0 and `overflow: hidden`
+   clips every absolutely-positioned child — including the pane covering the
+   handover. Opaque, because on commit the real view renders underneath it. */
+
+.view.tab-pane {
+  position: fixed; top: 0; left: 0; right: 0;
+  max-width: 1280px; margin: 0 auto;    /* matches .app on a wide screen */
+  /* Height comes from JS in pixels. Fixed positioning and dvh is the worst
+     pairing on a phone: dvh tracks the address bar, and a fixed element
+     resizing while the bar animates is visible as the screen changing size
+     under your finger. */
+  min-height: 400px;
+  padding: 20px var(--page-pad, 24px) 132px;
+  background: var(--bg);
+  pointer-events: none; z-index: 55;    /* under the dock at 60 */
+  overflow: hidden;
+}
+
+/* Tier A · universal press feedback (buttons spring via their `all` transition) */
+
+.btn:active, .icon-btn:active, .seg-btn:active, .dock-item:active,
+.nnext-btn:active, .npager-dot:active { transform: scale(.95); }
+
+.card, .nfood, .xrow, .ntl-item, .nremind-item, .saved-sheet-item, .meal-item, .template-card {
+  transition: transform .15s var(--ease-spring), background-color .18s ease, border-color .18s ease;
+}
+
+.card:active, .nfood:active, .xrow:active, .ntl-item:active, .nremind-item:active,
+.saved-sheet-item:active, .meal-item:active, .template-card:active { transform: scale(.985); }
+
+/* Tier A · progress fills grow on render */
+
+.nmacro-fill { transform-origin: left center; animation: growFill .65s var(--ease-spring) both; }
+
+/* Tier B · set complete — the row flashes accent and the check pops */
+
+.set-check-pop { animation: setCheckPop .42s var(--ease-spring); }
+
+.set-row-flash { animation: setRowFlash .62s ease; }
+
+/* Tier B · streak flame flicker */
+
+.streak-flame { display: inline-block; transform-origin: center bottom; animation: flameFlicker 2.6s ease-in-out infinite; }
+
+/* Tier B · save confirmation pulse (bookmark a meal) */
+
+.save-pulse { animation: savePulse .5s var(--ease-spring); }
+
+/* Tier B · workout finish flourish */
+
+.finish-flourish { animation: finishPop .6s var(--ease-spring) both; }
+
+/* Tier C · dock active-icon bounce (plays when a tab becomes active) */
+
+.dock-item.active { animation: dockBounce .44s var(--ease-spring); }
+
+/* Tier C · overdue reminder badge pulse */
+
+.nremind-count.is-overdue { animation: badgePulse 1.9s ease-out infinite; }
+
+/* Tier C · rest timer urgency in the final seconds */
+
+.rest-overlay.is-ending .rest-ring { animation: restUrgent 1s ease-in-out infinite; }
+
+/* ================= Tab loading screens (first visit per tab) ================= */
+
+.tabload {
+  position: fixed; inset: 0; z-index: 9000; overflow: hidden;
+  /* Nothing here scrolls, so don't let the touch stack hold a `pointerdown`
+     back while it decides whether the finger is starting a scroll — that delay
+     is the difference between "tap to skip" working and appearing to be dead. */
+  touch-action: none;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 30px;
+  background: var(--bg);
+}
+
+.tabload::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(circle at 50% 42%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 62%);
+}
+
+/* Once it is on the way out it must not intercept anything — the tap that
+   dismissed it is usually the first of two aimed at the tab underneath. */
+
+.tabload.tabload-out { animation: tlFadeOut .42s ease forwards; pointer-events: none; }
+
+.tabload-mark { position: relative; width: 148px; height: 148px; }
+
+.tl-ring0 { position: absolute; inset: 0; border-radius: 50%; border: 2px solid color-mix(in srgb, var(--accent) 22%, transparent); animation: tlRingDraw .9s cubic-bezier(.22,1,.36,1) both; }
+
+.tl-spin { position: absolute; inset: 0; animation: tlSpin 9s linear infinite .9s both; }
+
+.tl-arc-top { position: absolute; inset: 0; border-radius: 50%; border: 2px solid transparent; border-top-color: var(--accent); border-right-color: var(--accent); animation: tlFadeScale .9s cubic-bezier(.22,1,.36,1) .2s both; }
+
+.tl-spinrev { position: absolute; inset: 28px; animation: tlSpinRev 13s linear infinite 1s both; }
+
+.tl-arc-bot { position: absolute; inset: 0; border-radius: 50%; border: 1.5px solid transparent; border-bottom-color: color-mix(in srgb, var(--accent) 55%, transparent); border-left-color: color-mix(in srgb, var(--accent) 55%, transparent); animation: tlFadeScale .9s cubic-bezier(.22,1,.36,1) .4s both; }
+
+.tl-core { position: absolute; left: 50%; top: 50%; width: 15px; height: 15px; margin: -7.5px 0 0 -7.5px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 22px color-mix(in srgb, var(--accent) 80%, transparent); animation: tlFadeScale .6s ease .7s both, tlDotPulse 2.6s ease-in-out infinite 1.2s; }
+
+/* Nutrition · macro ring */
+
+.tl-macro { position: absolute; inset: 8px; animation: tlSpin 30s linear infinite 1.2s both; }
+
+.tl-macro svg { display: block; }
+
+.tl-arc1 { stroke-dasharray: 136 327; stroke-dashoffset: 136; animation: tlDash 1s cubic-bezier(.4,0,.2,1) .3s both; }
+
+.tl-arc2 { stroke-dasharray: 91 327; stroke-dashoffset: 91; animation: tlDash 1s cubic-bezier(.4,0,.2,1) .55s both; }
+
+.tl-arc3 { stroke-dasharray: 60 327; stroke-dashoffset: 60; animation: tlDash 1s cubic-bezier(.4,0,.2,1) .8s both; }
+
+/* You · progress bars */
+
+.tl-bars { position: absolute; inset: 0; display: flex; align-items: flex-end; justify-content: center; gap: 11px; padding-bottom: 44px; }
+
+.tl-bar { width: 11px; border-radius: 4px; transform-origin: bottom; }
+
+.tl-bar1 { height: 28px; background: color-mix(in srgb, var(--accent) 50%, transparent); animation: tlBarUp .7s cubic-bezier(.22,1,.36,1) .5s both, tlBreathe 3.2s ease-in-out infinite 1.5s; }
+
+.tl-bar2 { height: 42px; background: color-mix(in srgb, var(--accent) 75%, transparent); animation: tlBarUp .7s cubic-bezier(.22,1,.36,1) .65s both, tlBreathe 3.2s ease-in-out infinite 1.7s; }
+
+.tl-bar3 { height: 57px; background: var(--accent); box-shadow: 0 0 18px color-mix(in srgb, var(--accent) 60%, transparent); animation: tlBarUp .7s cubic-bezier(.22,1,.36,1) .8s both, tlBreathe 3.2s ease-in-out infinite 1.9s; }
+
+/* Exercises · dumbbell */
+
+.tl-db { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; animation: tlRep 3.2s ease-in-out infinite 1.7s; }
+
+.tl-db-inner { position: relative; width: 100px; height: 38px; }
+
+.tl-db-bar { position: absolute; left: 16px; right: 16px; top: 16px; height: 6px; border-radius: 999px; background: var(--accent); box-shadow: 0 0 20px color-mix(in srgb, var(--accent) 65%, transparent); animation: tlBarGrow .7s cubic-bezier(.22,1,.36,1) .5s both; }
+
+.tl-plate { position: absolute; border-radius: 4px; }
+
+.tl-plate-l1 { left: 14px; top: 4px; width: 9px; height: 30px; background: var(--accent); animation: tlPlateInL .6s cubic-bezier(.22,1,.36,1) .8s both; }
+
+.tl-plate-r1 { right: 14px; top: 4px; width: 9px; height: 30px; background: var(--accent); animation: tlPlateInR .6s cubic-bezier(.22,1,.36,1) .8s both; }
+
+.tl-plate-l2 { left: 3px; top: 8px; width: 7px; height: 22px; background: color-mix(in srgb, var(--accent) 70%, transparent); animation: tlPlateInL .6s cubic-bezier(.22,1,.36,1) .95s both; }
+
+.tl-plate-r2 { right: 3px; top: 8px; width: 7px; height: 22px; background: color-mix(in srgb, var(--accent) 70%, transparent); animation: tlPlateInR .6s cubic-bezier(.22,1,.36,1) .95s both; }
+
+.tabload-text { display: flex; flex-direction: column; align-items: center; gap: 13px; }
+
+.tabload-word { font-size: 26px; font-weight: 800; letter-spacing: .28em; padding-left: .28em; color: var(--text); animation: tlTrack 1s cubic-bezier(.22,1,.36,1) .45s both; }
+
+.tabload-sub { font-size: 11px; letter-spacing: .4em; font-weight: 700; color: color-mix(in srgb, var(--accent) 82%, var(--text-faint)); font-family: var(--font-mono, inherit); animation: tlFadeUp .7s ease .7s both; }
+
+.tabload-bar {
+  position: absolute; left: 50%; bottom: 94px; transform: translateX(-50%);
+  width: 170px; height: 5px; border-radius: 999px; overflow: hidden;
+  background: color-mix(in srgb, var(--text) 12%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 12%, transparent);
+}
+
+/* Determinate fill — grows left→right over the loader's dwell, leading edge glows. */
+
+.tabload-bar > i {
+  display: block; position: relative; width: 0; height: 100%; border-radius: 999px;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 45%, transparent), var(--accent));
+  box-shadow: 0 0 10px color-mix(in srgb, var(--accent) 75%, transparent);
+  animation: tlFill 1.35s cubic-bezier(.5,.02,.28,1) forwards;
+}
+
+/* Bright cap riding the leading edge for the video-game vibe. */
+
+.tabload-bar > i::after {
+  content: ""; position: absolute; top: -1px; bottom: -1px; right: -2px; width: 8px; border-radius: 999px;
+  background: color-mix(in srgb, #fff 55%, var(--accent));
+  box-shadow: 0 0 12px 2px color-mix(in srgb, var(--accent) 85%, transparent);
+  opacity: .9;
+}
+
+/* macro-ring strokes come from CSS (var() doesn't resolve in SVG attributes) */
+
+.tl-track { stroke: color-mix(in srgb, var(--accent) 14%, transparent); }
+
+.tl-macro .tl-arc1 { stroke: var(--accent); }
+
+.tl-macro .tl-arc2 { stroke: var(--accent); opacity: .6; }
+
+.tl-macro .tl-arc3 { stroke: var(--accent); opacity: .32; }
+
+/* ===== Guided warm-up ===== */
+
+.warmup-overlay {
+  position: fixed; inset: 0; z-index: 2400;
+  display: flex; align-items: flex-end; justify-content: center;
+  background: rgba(0,0,0,.55); backdrop-filter: blur(3px);
+  animation: fade-in .18s ease;
+}
+
+.warmup-overlay.is-closing { animation: fade-in .18s ease reverse forwards; }
+
+.warmup-sheet {
+  width: 100%; max-width: 560px; max-height: 88vh; overflow-y: auto;
+  background: var(--bg-elev); border: 1px solid var(--border);
+  border-radius: 22px 22px 0 0; padding: 20px 18px calc(18px + env(safe-area-inset-bottom, 0px));
+  animation: sheetUp 260ms cubic-bezier(.22,1,.36,1);
+}
+
+.warmup-head { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 14px; }
+
+.warmup-eyebrow { font-size: 11px; font-weight: 800; letter-spacing: .14em; color: var(--accent); }
+
+.warmup-title { margin: 3px 0 4px; font-size: 22px; font-weight: 800; letter-spacing: -.01em; }
+
+.warmup-sub { font-size: 13px; color: var(--text-muted); line-height: 1.45; }
+
+.warmup-skip-x {
+  flex: none; width: 34px; height: 34px; border-radius: 50%; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: var(--bg-sunken); border: 1px solid var(--border); color: var(--text-muted);
+}
+
+.warmup-skip-x svg { width: 16px; height: 16px; }
+
+.warmup-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px; }
+
+.warmup-item {
+  display: flex; align-items: center; gap: 12px;
+  padding: 10px 12px; border-radius: 14px;
+  background: var(--bg-sunken); border: 1px solid var(--border);
+}
+
+.warmup-item-main { flex: 1; min-width: 0; }
+
+.warmup-item-name { font-size: 14.5px; font-weight: 700; }
+
+.warmup-item-sub { font-size: 11.5px; color: var(--text-faint); margin-top: 2px; }
+
+.warmup-item-dose { flex: none; font-size: 12px; font-weight: 800; color: var(--accent); white-space: nowrap; }
+
+.warmup-sep {
+  font-size: 11px; font-weight: 800; letter-spacing: .12em; color: var(--text-faint);
+  margin: 10px 2px 2px;
+}
+
+.warmup-ramp-badge {
+  flex: none; width: 40px; height: 40px; border-radius: 12px;
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: 13px; font-weight: 800; color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
+}
+
+.warmup-actions { display: flex; flex-direction: column; gap: 6px; }
+
+/* One tap turns the ramp it just listed into logged W rows. Dashed like the
+   card's own add-set control, so it reads as "this adds sets". */
+
+.warmup-log-ramp {
+  margin-top: 8px;
+  border: 1.5px dashed color-mix(in srgb, var(--accent) 45%, transparent);
+  background: color-mix(in srgb, var(--accent) 9%, transparent);
+  color: var(--accent); font-weight: 800;
+}
+
+.warmup-log-ramp:disabled { opacity: 0.75; }
+
+.warmup-never { color: var(--text-faint); }
+
+/* ===== Sessions picker (chips + swipe pager) ===== */
+
+.sess-pick { display: flex; flex-direction: column; min-height: 0; height: 62vh; max-height: 620px; }
+
+.sess-pick .xpick-pager { flex: 1; min-height: 0; }
+
+.sess-card {
+  padding: 12px 2px; border-bottom: 1px solid var(--border);
+}
+
+.sess-card:last-child { border-bottom: none; }
+
+.sess-card-top { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+
+.sess-card-name { font-size: 15.5px; font-weight: 800; letter-spacing: -.01em; min-width: 0; }
+
+.sess-card-meta { flex: none; font-size: 11.5px; font-weight: 700; color: var(--accent); white-space: nowrap; }
+
+.sess-card-desc { font-size: 12.5px; color: var(--text-faint); margin: 4px 0 8px; line-height: 1.4; }
+
+.sess-card-actions { display: flex; gap: 6px; align-items: center; }
+
+/* Where you can do it / what it needs — a quieter register than the actions. */
+
+.sess-card-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 9px; }
+
+.sess-tag {
+  font-size: 10.5px; font-weight: 700; letter-spacing: .02em;
+  padding: 2.5px 8px; border-radius: 100px; white-space: nowrap;
+  color: var(--text-faint); background: var(--bg-elev); border: 1px solid var(--border);
+}
+
+.sess-tag-venue { color: var(--text-muted); border-color: var(--border-strong); }
+
+/* Filter row sits above the pillar chips — a second axis, not more panels. */
+
+.sess-filters { padding-bottom: 8px; }
+
+.sess-filter-chip { padding: 7px 14px; font-size: 13px; }
+
+.sess-filter-note {
+  font-size: 12px; color: var(--text-faint); padding: 0 2px 8px; line-height: 1.4;
+}
+
+.sess-filter-note .link-btn {
+  background: none; border: 0; padding: 0; cursor: pointer;
+  font-size: 12px; font-weight: 700; color: var(--accent);
+  text-decoration: underline; text-underline-offset: 2px;
+}
+
+.sess-panel-empty { font-size: 13px; color: var(--text-faint); padding: 18px 2px; }
+
+.xpick-chip.is-dim { opacity: .45; }
+
+.xpick-chip.is-dim.active { opacity: 1; }
+
+/* Settings — equipment you own */
+
+.kit-grid { display: flex; flex-wrap: wrap; gap: 7px; }
+
+.kit-chip {
+  padding: 8px 14px; border-radius: 100px; cursor: pointer;
+  font-size: 13px; font-weight: 700; white-space: nowrap;
+  color: var(--text-muted); background: var(--bg-elev);
+  border: 1px solid var(--border); transition: all 130ms ease;
+}
+
+.kit-chip:hover { color: var(--text); border-color: var(--border-strong); }
+
+.kit-chip.active {
+  color: var(--on-accent); background: var(--accent); border-color: var(--accent);
+  box-shadow: var(--glow);
+}
+
+/* Start-screen mode switch: build your own vs take one off the shelf */
+
+.start-mode { display: flex; gap: 6px; margin: 0 2px 10px; }
+
+.start-mode-btn {
+  flex: 1; padding: 10px 12px; border-radius: 12px; cursor: pointer;
+  font-size: 14px; font-weight: 800; color: var(--text-muted);
+  background: var(--bg-elev); border: 1px solid var(--border);
+  transition: all 140ms ease;
+}
+
+.start-mode-btn:active { transform: scale(.97); }
+
+.start-mode-btn.active { color: var(--on-accent); background: var(--accent); border-color: var(--accent); }
+
+/* ---- Exercise preview on the body map ----
+   Spinning the exercise wheel lights the muscles the centred lift works.
+   Preview outranks the heat overlay while it is showing, so the figure
+   answers one question at a time. */
+
+.body-map-stage.has-preview .body-map-region .body-map-region-part {
+  fill-opacity: 0.35;
+  stroke-opacity: 0.4;
+}
+
+.body-map-stage.has-preview .body-map-region.is-secondary .body-map-region-part {
+  fill: color-mix(in srgb, var(--accent) 34%, transparent);
+  fill-opacity: 1;
+  stroke: color-mix(in srgb, var(--accent) 45%, transparent);
+  stroke-opacity: 1;
+}
+
+.body-map-stage.has-preview .body-map-region.is-primary .body-map-region-part {
+  fill: var(--accent);
+  fill-opacity: 0.92;
+  stroke: var(--accent);
+  stroke-opacity: 1;
+  filter: drop-shadow(0 0 5px color-mix(in srgb, var(--accent) 55%, transparent));
+}
+
+/* Badges shouldn't compete with the preview */
+
+.body-map-stage.has-preview .body-map-badge { opacity: 0.35; }
+
+/* ============ Ring menu ============ */
+
+/* The hub. Purely a label — the dead zone in the middle of a radial has always
+   been there, and this only makes it visible and says what it is for. */
+
+/* Not dashed. Everywhere else in this app a dashed border means "an offer you
+   can act on" — Add set, Add interval, Browse by type — and the hub is a label
+   you cannot tap. Borrowing that signal for something inert was the one thing
+   on this menu actively saying the wrong word. A soft disc with a faint inner
+   glow instead: present, obviously not a button. */
+
+.radial-hub {
+  position: absolute; transform: translate(-50%, -50%);
+  display: grid; place-items: center; pointer-events: none;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 50% 50%,
+      color-mix(in srgb, var(--accent) 9%, transparent) 0%,
+      transparent 72%),
+    color-mix(in srgb, var(--bg-elev) 62%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 14%, transparent);
+  animation: radialHubIn .22s var(--ease-spring) both;
+}
+
+.radial-hub span {
+  font-size: 12px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase;
+  color: var(--text-faint); text-align: center; padding: 0 6px;
+}
+
+/* The line the spokes sit on. Behind everything, and faint enough that it
+   reads as structure rather than as another element competing for attention. */
+
+.radial-ringline {
+  position: absolute; transform: translate(-50%, -50%);
+  border-radius: 50%; pointer-events: none;
+  border: 1px solid color-mix(in srgb, var(--text-faint) 22%, transparent);
+  animation: radialHubIn .26s var(--ease-spring) both;
+}
+
+/* Levels have different spoke counts, so the ring settles on a different radius
+   and can settle off-centre when it grows. Both are kept across a repaint and
+   moved, so the dial widens or tightens into the next level instead of
+   disappearing and reappearing somewhere else. */
+
+.radial-ringline, .radial-hub {
+  transition: width 260ms var(--ease-spring), height 260ms var(--ease-spring),
+              left 260ms var(--ease-spring), top 260ms var(--ease-spring);
+}
+
+/* A pill, not a text-shadow. A shadow is a way of coping with an unknown
+   background; a ring sits over whatever the screen was showing, so give the
+   label a ground of its own and stop guessing. Matches the count badges. */
+
+.radial-ring .radial-slice-label {
+  text-shadow: none;
+  padding: 2px 8px; border-radius: 9px;
+  background: color-mix(in srgb, var(--bg-elev) 88%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text-faint) 12%, transparent);
+}
+
+.radial-ring .radial-slice.is-aimed .radial-slice-label {
+  background: var(--accent); color: var(--bg);
+  box-shadow: none;
+}
+
+/* Where a tab is assembled before it is shown. In the document so every
+   measurement a renderer makes — widths, wrapped text, chart boxes — matches
+   what it will get on screen, but far enough aside to be invisible. Not
+   display:none, which would give it no layout at all. */
+
+.tab-stage {
+  position: fixed; top: 0; left: -20000px;
+  pointer-events: none; z-index: -1;
+  contain: layout paint;
+}
+
+@media (max-width: 640px) {
+  .modal { max-height: 100vh; border-radius: 0; width: 100%; max-width: 100vw; }
+  .modal-sm { max-width: 100vw; }
+  .modal-header { padding: 16px; }
+  .modal-body { padding: 16px; }
+}
+
+@media (max-width: 430px) {
+  .filter-chip { padding: 5px 10px; font-size: 12px; }
+  .card { padding: 16px; }
+}
+
+@media (max-height: 500px) {
+  .modal-overlay { padding: 8px; }
+  .modal { max-height: 94vh; max-height: 94dvh; }
+  .modal-header { padding: 12px 16px; }
+  .modal-body { padding: 12px 16px; }
+  .modal-footer { padding: 10px 16px; }
+}
+
+}

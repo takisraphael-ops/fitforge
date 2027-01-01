@@ -24,7 +24,6 @@ const LAZY_FILES = [
   'data/ingredients.js'
 ];
 const BASE_HASHED_FILES = [
-  'css/styles.css',
   'data/diet-plans.js',
   'data/disciplines.js',
   'data/exercises.js',
@@ -47,19 +46,23 @@ const BASE_HASHED_FILES = [
   'js/utils.js'
 ];
 
-function walkJs(relDir) {
+function walkExt(relDir, ext) {
   const absDir = p(relDir);
   if (!fs.existsSync(absDir)) return [];
   const out = [];
   for (const entry of fs.readdirSync(absDir, { withFileTypes: true })) {
     const childRel = path.posix.join(relDir, entry.name);
     if (entry.isDirectory()) {
-      out.push(...walkJs(childRel));
-    } else if (entry.isFile() && entry.name.endsWith('.js')) {
+      out.push(...walkExt(childRel, ext));
+    } else if (entry.isFile() && entry.name.endsWith(ext)) {
       out.push(childRel);
     }
   }
   return out.sort();
+}
+
+function getCssFiles() {
+  return walkExt('css', '.css');
 }
 
 function getModularFiles() {
@@ -68,14 +71,14 @@ function getModularFiles() {
   const files = new Set();
   for (const entry of fs.readdirSync(jsRoot, { withFileTypes: true })) {
     if (entry.isDirectory()) {
-      for (const f of walkJs(path.posix.join('js', entry.name))) files.add(f);
+      for (const f of walkExt(path.posix.join('js', entry.name), '.js')) files.add(f);
     }
   }
   return [...files].sort();
 }
 
 function getHashedFiles() {
-  return [...new Set([...BASE_HASHED_FILES, ...getModularFiles()])].sort();
+  return [...new Set([...BASE_HASHED_FILES, ...getCssFiles(), ...getModularFiles()])].sort();
 }
 
 function hashFile(relPath) {
@@ -166,8 +169,9 @@ function syncHashes() {
 
 function checkHashes({ quiet = false } = {}) {
   const hashedFiles = getHashedFiles();
+  const cssFiles = getCssFiles();
   const modularFiles = getModularFiles();
-  const requiredInIndexAndSw = ['js/ff.js', ...modularFiles];
+  const requiredInIndexAndSw = [...cssFiles, 'js/ff.js', ...modularFiles];
   const problems = [];
   const expected = {};
   for (const f of hashedFiles) {

@@ -1,0 +1,1431 @@
+/* FitForge Workout view styles: set rows, rest timer, guided runner, intervals, templates, and scored formats. */
+@layer views {
+
+/* ============ Workout session ============ */
+
+.workout-header {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 16px;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.workout-timer {
+  font-family: var(--font-mono);
+  font-size: 22px;
+  font-weight: 600;
+  padding: 8px 14px;
+  background: var(--bg-sunken);
+  border-radius: var(--radius-sm);
+}
+
+.exercise-block {
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  margin-bottom: 12px;
+  overflow: hidden;
+}
+
+.exercise-block-header {
+  padding: 14px 16px;
+  display: flex; justify-content: space-between; align-items: center;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-sunken);
+}
+
+.exercise-block-title { font-weight: 600; font-size: 15px; }
+
+.exercise-block-body {
+  padding: 12px 16px;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.session-speed-card {
+  border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--border));
+  background: color-mix(in srgb, var(--accent) 8%, var(--bg-elev));
+}
+
+.session-speed-preview {
+  line-height: 1.35;
+}
+
+.prev-hint-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--surface-2, var(--bg));
+  border: 1px solid var(--border);
+}
+
+.prev-hint-label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 6px;
+}
+
+.prev-set-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-bottom: 4px;
+}
+
+.prev-set-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  background: color-mix(in srgb, var(--accent) 14%, var(--bg-elev));
+  color: var(--text);
+  border: 1px solid color-mix(in srgb, var(--accent) 25%, var(--border));
+}
+
+.prev-hint-summary {
+  margin-top: 2px;
+}
+
+.prev-fill-btn {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.prev-hint {
+  font-size: 12px;
+  color: var(--text-faint);
+  padding: 6px 12px;
+  background: color-mix(in srgb, var(--accent) 6%, transparent);
+  border-radius: var(--radius-sm);
+  margin-bottom: 8px;
+  font-family: var(--font-mono);
+}
+
+.set-row {
+  display: grid;
+  grid-template-columns: 40px 1fr 1fr 1fr 0.7fr auto;
+  gap: 8px;
+  align-items: center;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.set-row:last-child { border-bottom: none; }
+
+.set-row-header {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+  padding-bottom: 6px;
+  font-weight: 500;
+}
+
+.set-index {
+  font-family: var(--font-mono);
+  font-weight: 600;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.set-done {
+  min-width: 76px;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 10px;
+  background: var(--bg-sunken);
+  color: var(--text);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 1.5px solid var(--border-strong, var(--border));
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  line-height: 1;
+  white-space: nowrap;
+  transition: all 120ms ease;
+  box-shadow: 0 1px 0 color-mix(in srgb, var(--text) 6%, transparent);
+}
+
+.set-done:hover {
+  border-color: var(--success);
+  color: var(--success);
+  background: color-mix(in srgb, var(--success) 10%, var(--bg-sunken));
+}
+
+.set-done:active { transform: scale(0.97); }
+
+.set-done.checked {
+  background: var(--success);
+  /* Was `white`: 2.0:1 on the dark-mode green, 3.47:1 in light — the single
+     most-repeated confirmation in the app, and the least legible thing in it.
+     --on-ok is the same idea as --on-accent: a colour chosen to sit ON the
+     token rather than beside it. */
+  color: var(--on-ok);
+  border-color: var(--success);
+  box-shadow: none;
+}
+
+.set-done.checked:hover {
+  background: var(--success);
+  color: var(--on-ok);
+  filter: brightness(1.05);
+}
+
+.set-done svg { width: 18px; height: 18px; flex-shrink: 0; }
+
+.set-done-label { pointer-events: none; }
+
+.set-done.pr {
+  background: var(--pr-gold);
+  border-color: var(--pr-gold);
+  color: var(--on-gold);   /* was white: 1.9:1 in dark, 3.00:1 in light */
+  position: relative;
+}
+
+.pr-badge {
+  display: inline-block;
+  padding: 1px 5px;
+  background: var(--pr-gold);
+  color: var(--on-gold);
+  border-radius: 4px;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  margin-left: 6px;
+  vertical-align: middle;
+}
+
+/* ============ Rest timer overlay ============ */
+
+/* Full-screen rest timer — covers the session so the rest window can't be ignored */
+
+.rest-overlay {
+  position: fixed; inset: 0; z-index: 250;
+  display: flex; align-items: center; justify-content: center;
+  padding: 24px;
+  background: color-mix(in srgb, var(--bg) 88%, transparent);
+  backdrop-filter: blur(14px) saturate(120%);
+  -webkit-backdrop-filter: blur(14px) saturate(120%);
+  animation: rest-in 260ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.rest-overlay-inner {
+  display: flex; flex-direction: column; align-items: center;
+  gap: 22px; width: 100%; max-width: 340px;
+  animation: rest-pop 320ms cubic-bezier(0.2, 0.9, 0.3, 1.2);
+}
+
+.rest-eyebrow {
+  font-size: 13px; font-weight: 700; letter-spacing: 0.22em; text-transform: uppercase;
+  color: var(--accent);
+}
+
+.rest-ring-wrap { position: relative; width: 240px; height: 240px; max-width: 74vw; max-height: 74vw; }
+
+.rest-ring { width: 100%; height: 100%; transform: rotate(-90deg); overflow: visible; }
+
+.rest-ring-track { fill: none; stroke: var(--bg-sunken); stroke-width: 12; }
+
+.rest-ring-fill {
+  fill: none; stroke: var(--accent); stroke-width: 12; stroke-linecap: round;
+  transition: stroke-dashoffset 250ms linear, stroke 300ms ease;
+}
+
+.rest-overlay.is-ending .rest-ring-fill { stroke: var(--danger, #e5484d); }
+
+.rest-overlay.is-ending .rest-value { color: var(--danger, #e5484d); }
+
+.rest-ring-center {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+}
+
+.rest-value {
+  font-family: var(--font-mono, var(--font-numeric));
+  font-size: 58px; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums;
+  color: var(--text);
+}
+
+.rest-next {
+  font-size: 14px; font-weight: 600; color: var(--text-muted);
+  max-width: 180px; text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+
+.rest-actions { display: flex; gap: 12px; width: 100%; }
+
+.rest-btn {
+  flex: 1; padding: 15px 16px; border-radius: 14px;
+  font-size: 15px; font-weight: 700; cursor: pointer;
+  background: var(--bg-elev); border: 1px solid var(--border); color: var(--text);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.rest-btn:active { transform: scale(0.98); }
+
+.rest-btn-primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+
+/* ============ Guided set runner ============
+   The brief was "size, not ceremony": one screen, readable and hittable at
+   arm's length while out of breath, with the answer already in it. So the two
+   numbers and the log button get essentially the whole viewport, and every
+   other control is deliberately small — they are the exceptions.
+
+   Not a modal: it is opaque and full-bleed, because anything showing through
+   from the set list behind it is noise you have to look past. */
+
+.srun {
+  position: fixed; inset: 0; z-index: 240;
+  background: var(--bg);
+  display: flex; flex-direction: column;
+  overscroll-behavior: contain;
+  animation: srun-in 240ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.srun-body {
+  flex: 1; min-height: 0;
+  display: flex; flex-direction: column; align-items: center;
+  padding: max(14px, env(safe-area-inset-top)) 20px calc(18px + env(safe-area-inset-bottom));
+  gap: 10px;
+}
+
+.srun-hidden-input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+
+.srun-top {
+  width: 100%; display: flex; align-items: center; justify-content: space-between;
+  gap: 10px; margin-bottom: 4px;
+}
+
+.srun-exit, .srun-finish {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  min-height: 44px; padding: 10px 15px; border-radius: 999px; cursor: pointer;
+  font-size: 13px; font-weight: 700;
+  background: var(--bg-elev); border: 1px solid var(--border); color: var(--text-muted);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.srun-exit svg { width: 15px; height: 15px; }
+
+.srun-finish { color: var(--text); }
+
+.srun-count {
+  font-size: 12px; font-weight: 700; letter-spacing: 0.1em;
+  color: var(--text-faint); font-variant-numeric: tabular-nums;
+}
+
+.srun-eyebrow {
+  font-size: 12px; font-weight: 700; letter-spacing: 0.22em; text-transform: uppercase;
+  color: var(--accent);
+}
+
+.srun-name {
+  font-size: clamp(22px, 6.4vw, 30px); font-weight: 800; line-height: 1.12;
+  text-align: center; margin: 0; text-wrap: balance;
+}
+
+.srun-setline {
+  font-size: 13px; font-weight: 700; letter-spacing: 0.16em;
+  color: var(--text-muted);
+}
+
+/* The two numbers. These are the screen. */
+
+.srun-center {
+  flex: 1; min-height: 0; width: 100%;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 10px;
+}
+
+.srun-figures {
+  display: flex; align-items: center; justify-content: center;
+  gap: 4px; width: 100%;
+}
+
+.srun-fig {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 2px; padding: 10px 8px; min-width: 0;
+  background: none; border: 0; border-radius: 18px; cursor: pointer;
+  color: var(--text); -webkit-tap-highlight-color: transparent;
+  transition: transform 120ms ease, background 160ms ease;
+}
+
+.srun-fig:active { transform: scale(0.97); background: var(--bg-elev); }
+
+.srun-fig-val {
+  font-family: var(--font-mono, var(--font-numeric));
+  font-size: clamp(52px, 21vw, 94px); font-weight: 800; line-height: 0.95;
+  font-variant-numeric: tabular-nums; letter-spacing: -0.03em;
+}
+
+.srun-fig.is-empty .srun-fig-val { color: var(--text-faint); }
+
+.srun-fig-unit {
+  font-size: 12px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.srun-x {
+  font-size: 30px; font-weight: 300; color: var(--text-faint);
+  align-self: center; padding-bottom: 18px; flex: 0 0 auto;
+}
+
+/* The hold hint draws a ring around the trigger; without this the numbers sit
+   so close together that the ring of one covers the other's digits. */
+
+.srun-figures .srun-fig { position: relative; }
+
+.srun-last {
+  font-size: 13px; font-weight: 600; color: var(--text-muted);
+  text-align: center; font-variant-numeric: tabular-nums;
+}
+
+.srun-foot { width: 100%; display: flex; flex-direction: column; gap: 10px; margin-top: 8px; }
+
+.srun-log {
+  width: 100%; padding: 22px 20px; border-radius: 18px; cursor: pointer;
+  font-size: 21px; font-weight: 800; letter-spacing: 0.06em;
+  background: var(--accent); border: 1px solid var(--accent); color: var(--on-accent);
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 100ms ease;
+}
+
+.srun-log:active { transform: scale(0.985); }
+
+.srun-log-sm { padding: 15px 16px; font-size: 15px; letter-spacing: 0.02em; }
+
+.srun-minor { display: flex; gap: 8px; justify-content: center; }
+
+.srun-minor-btn {
+  padding: 10px 16px; border-radius: 999px; cursor: pointer;
+  font-size: 13px; font-weight: 700;
+  background: transparent; border: 1px solid var(--border); color: var(--text-muted);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.srun-next {
+  font-size: 12px; font-weight: 600; color: var(--text-faint);
+  text-align: center; max-width: 100%;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+
+/* Rest, in place. Reuses .rest-ring* so the countdown has exactly one look. */
+
+.srun-rest {
+  flex: 1; min-height: 0; width: 100%;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 18px;
+}
+
+.srun-rest.is-ending .rest-ring-fill { stroke: var(--danger, #e5484d); }
+
+.srun-rest.is-ending .rest-value { color: var(--danger, #e5484d); }
+
+.srun-rest-next {
+  font-size: 15px; font-weight: 700; color: var(--text); text-align: center;
+  max-width: 300px;
+}
+
+.srun-rest-actions { display: flex; gap: 10px; align-items: center; width: 100%; max-width: 340px; }
+
+.srun-rest-actions .srun-log-sm { flex: 2; }
+
+.srun-rest-actions .srun-minor-btn { flex: 1; padding: 15px 12px; }
+
+.srun-done {
+  flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 16px; width: 100%; max-width: 340px;
+}
+
+.srun-done-emoji { font-size: 56px; line-height: 1; }
+
+.srun-done-stats { display: flex; gap: 28px; }
+
+.srun-done-stat { text-align: center; }
+
+.srun-done-val {
+  font-family: var(--font-mono, var(--font-numeric));
+  font-size: 30px; font-weight: 800; font-variant-numeric: tabular-nums;
+}
+
+.srun-done-lbl {
+  font-size: 11px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+/* ===== Set row progressive disclosure ===== */
+
+.set-more-btn {
+  display: none; /* mobile only */
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text-muted);
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  line-height: 1;
+  padding: 0;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.set-more-btn.is-open {
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 10%, var(--bg));
+}
+
+.set-more-btn.has-extra:not(.is-open)::after {
+  content: "";
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  margin-top: -12px;
+  margin-left: 10px;
+}
+
+.set-more-btn { position: relative; }
+
+.set-tools {
+  display: none;
+  grid-column: 1 / -1;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 6px 4px 8px 28px;
+  border-top: 1px dashed var(--border);
+  margin-top: 2px;
+}
+
+.set-tools.is-open {
+  display: flex;
+}
+
+.set-tools-meta {
+  display: flex;
+  gap: 10px;
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.set-tool-tray { /* tray copies on mobile */ }
+
+.set-row {
+  /* allow tools full-width child */
+  align-items: center;
+}
+
+/* Desktop: full columns + inline plates/drop/note; no more tray */
+
+/* Plate calculator */
+
+.plate-output { padding: 8px 0; }
+
+.plate-row {
+  display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+  padding: 8px 0; border-bottom: 1px solid var(--border);
+}
+
+.plate-row:last-child { border-bottom: none; }
+
+.plate {
+  display: inline-flex; align-items: center; justify-content: center;
+  height: 32px; padding: 0 10px;
+  background: var(--bg-sunken);
+  border: 1px solid var(--border-strong);
+  border-radius: 4px;
+  font-family: var(--font-mono);
+  font-size: 12px; font-weight: 600;
+  color: var(--text);
+}
+
+.plate.big { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+
+.bar-visual {
+  display: flex; align-items: center; justify-content: center;
+  gap: 4px; padding: 12px 0;
+}
+
+.bar-side { display: flex; gap: 3px; align-items: center; }
+
+.bar-side.mirror { flex-direction: row-reverse; }
+
+.bar-bar {
+  height: 6px; background: var(--border-strong); border-radius: 2px; min-width: 60px;
+}
+
+.bar-plate {
+  width: 8px; background: var(--accent); border-radius: 2px;
+}
+
+.bar-plate.p25 { height: 46px; }
+
+.bar-plate.p20 { height: 42px; }
+
+.bar-plate.p15 { height: 36px; width: 10px; background: var(--warn); }
+
+.bar-plate.p10 { height: 30px; background: var(--text-muted); }
+
+.bar-plate.p5  { height: 24px; background: var(--text-faint); }
+
+.bar-plate.p2  { height: 18px; background: var(--border-strong); }
+
+.bar-plate.p1  { height: 12px; background: var(--border-strong); }
+
+/* Weight cell (input + plate button) */
+
+.weight-cell { display: flex; align-items: center; gap: 4px; min-width: 0; }
+
+.weight-cell .input {
+  flex: 1 1 auto;
+  min-width: 3.25rem;
+  width: 100%;
+  max-width: 100%;
+}
+
+.plate-btn {
+  flex-shrink: 0;
+  width: 28px; height: 28px;
+  border: 1px solid var(--border);
+  background: var(--bg-sunken);
+  color: var(--text-muted);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: 14px;
+  transition: all 0.15s;
+}
+
+.plate-btn:hover { color: var(--accent); border-color: var(--accent); }
+
+.plate-btn svg { width: 14px; height: 14px; }
+
+/* Template cards */
+
+.template-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; margin-top: 10px; }
+
+.template-card {
+  background: var(--bg-sunken);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 12px;
+}
+
+.template-card-name { font-weight: 600; color: var(--text); }
+
+.template-card-meta { font-size: 12px; color: var(--text-faint); margin-top: 2px; }
+
+.template-card-exercises { font-size: 12px; color: var(--text-muted); margin-top: 6px; line-height: 1.4; }
+
+/* Template editor */
+
+.template-editor-list {
+  display: flex; flex-direction: column; gap: 8px;
+  max-height: 400px; overflow-y: auto;
+  padding: 8px 0;
+}
+
+.template-editor-row {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 10px;
+  background: var(--bg-sunken);
+}
+
+.template-editor-name { font-weight: 500; margin-bottom: 8px; color: var(--text); }
+
+.template-editor-controls { display: flex; gap: 6px; align-items: end; flex-wrap: wrap; }
+
+.template-editor-field { display: flex; flex-direction: column; gap: 4px; }
+
+.template-editor-field label { font-size: 11px; color: var(--text-faint); text-transform: uppercase; letter-spacing: 0.04em; }
+
+.template-editor-field .input { width: 64px; }
+
+/* Workout notes */
+
+.workout-notes-wrap { margin-bottom: 16px; }
+
+.workout-notes {
+  width: 100%;
+  min-height: 44px;
+  resize: vertical;
+  font-family: var(--font-sans);
+  font-size: 13px;
+}
+
+.workout-notes-view {
+  background: var(--bg-sunken);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  margin-bottom: 12px;
+}
+
+/* Set row action group + drop/note buttons */
+
+.set-row-actions { display: flex; align-items: center; gap: 6px; justify-content: flex-end; flex-wrap: nowrap; }
+
+.set-row.type-bodyweight { grid-template-columns: 40px 1fr 1fr 0.7fr auto; }
+
+.set-row-header.type-bodyweight { grid-template-columns: 40px 1fr 1fr 0.7fr auto; }
+
+.set-row.type-cardio,
+.set-row-header.type-cardio {
+  grid-template-columns: 40px 1fr 0.9fr 0.8fr auto;
+}
+
+.set-row.type-cardio.no-dist,
+.set-row-header.type-cardio.no-dist {
+  grid-template-columns: 40px 1fr 0.8fr auto;
+}
+
+.set-row.type-custom,
+.set-row-header.type-custom {
+  grid-template-columns: 40px 1fr auto;
+}
+
+.set-row.type-cardio select.input-sm {
+  font-size: 12px;
+  padding: 4px 6px;
+  min-width: 0;
+}
+
+/* RPE selector in the set tools tray — quiet until it carries a value. */
+
+.rpe-select {
+  width: auto; min-height: 26px; padding: 2px 6px;
+  font-size: 11px; font-weight: 700;
+  color: var(--text-faint);
+}
+
+.rpe-select.has-rpe { color: var(--accent); border-color: var(--accent); }
+
+/* The editor's BW / BW +kg switch — accent while added weight is on. */
+
+.wd-bw-toggle { margin-left: 8px; cursor: pointer; }
+
+.wd-bw-toggle.active { color: var(--accent); border-color: var(--accent); }
+
+/* Rest target chip in the exercise header; accent when it overrides default. */
+
+.rest-target-chip { cursor: pointer; font-variant-numeric: tabular-nums; }
+
+.rest-target-chip.is-custom { color: var(--accent); border-color: var(--accent); }
+
+/* Reorder arrows — compact, and dead-looking when they can't move further. */
+
+.move-ex-btn[disabled] { opacity: 0.25; pointer-events: none; }
+
+/* The what-to-load-next line: one sentence, grounded in last session. */
+
+.prog-hint {
+  font-size: 12px; line-height: 1.45;
+  padding: 7px 10px; margin: 0 0 8px;
+  border-left: 3px solid var(--accent);
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--accent) 7%, transparent);
+  color: var(--text-muted);
+}
+
+.prog-hint.prog-hold { border-left-color: var(--warn); background: color-mix(in srgb, var(--warn) 7%, transparent); }
+
+.drop-toggle {
+  width: 26px; height: 26px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--bg-sunken);
+  color: var(--text-faint);
+  font-weight: 700; font-size: 11px;
+  cursor: pointer; transition: all 0.15s;
+}
+
+.drop-toggle:hover { color: var(--warn); border-color: var(--warn); }
+
+.drop-toggle.active {
+  background: var(--warn);
+  color: var(--bg-elev);
+  border-color: var(--warn);
+}
+
+.set-row.is-drop { background: color-mix(in srgb, var(--warn) 8%, transparent); }
+
+/* A warm-up counts toward nothing, so it should not read as loudly as the
+   work. Recede it rather than tint it: no colour is claiming anything. */
+
+.set-row.is-warmup { background: var(--bg-sunken); opacity: 0.72; }
+
+.set-row.is-warmup .set-index { color: var(--text-faint); }
+
+.note-btn {
+  width: 26px; height: 26px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--bg-sunken);
+  color: var(--text-faint);
+  cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center;
+  transition: all 0.15s;
+}
+
+.note-btn svg { width: 14px; height: 14px; }
+
+.note-btn:hover { color: var(--accent); border-color: var(--accent); }
+
+.note-btn.has-note { color: var(--accent); border-color: var(--accent); background: var(--accent-soft); }
+
+.set-note-inline {
+  grid-column: 1 / -1;
+  font-size: 12px;
+  color: var(--text-faint);
+  padding: 4px 0 0 40px;
+  font-style: italic;
+}
+
+/* Superset indicator */
+
+.exercise-block.in-superset { border-left: 3px solid var(--accent); }
+
+.chip-sm {
+  font-size: 10px;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  font-weight: 600;
+}
+
+/* Cardio manual kcal */
+
+.input-kcal {
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  min-width: 0;
+}
+
+.input-kcal.is-manual {
+  border-color: color-mix(in srgb, var(--accent) 55%, var(--border));
+  color: var(--text);
+  font-weight: 600;
+}
+
+.set-row.type-cardio.has-manual-kcal .input-kcal {
+  background: color-mix(in srgb, var(--accent) 10%, var(--bg-elev));
+}
+
+/* ============ Active workout — exercise card pager ============ */
+
+.wpager-screen {
+  position: relative;
+  height: calc(100dvh - 110px - env(safe-area-inset-bottom, 0px));
+  min-height: 460px;
+  display: flex; flex-direction: column;
+}
+
+.wtopbar {
+  flex: none; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 6px 2px 12px; border-bottom: 1px solid var(--border); margin-bottom: 6px;
+}
+
+.wtopbar-main { min-width: 0; display: flex; align-items: baseline; gap: 12px; }
+
+.wtopbar-name { font-size: 18px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.wtopbar .workout-timer { font-size: 14px; color: var(--text-muted); flex: none; }
+
+.wpager {
+  position: relative; flex: 1; min-height: 0;
+  overflow-y: auto; scroll-snap-type: y mandatory; /* instant restores; explicit smooth via scrollTo() */
+  overscroll-behavior: contain; scrollbar-width: none; -webkit-overflow-scrolling: touch;
+}
+
+.wpager::-webkit-scrollbar { display: none; }
+
+.wpanel {
+  height: 100%; overflow-y: auto; overscroll-behavior: contain;
+  scroll-snap-align: start; scroll-snap-stop: always;
+  display: flex; flex-direction: column; padding: 4px 16px 2px 4px;
+  scrollbar-width: none;
+}
+
+.wpanel::-webkit-scrollbar { display: none; }
+
+.wpanel-eyebrow { font-size: 12px; font-weight: 700; letter-spacing: 0.1em; color: var(--accent); padding: 2px 2px 10px; }
+
+.wpanel.is-finished .wpanel-eyebrow { color: var(--text-faint); }
+
+.wpanel-body { flex: none; }
+
+.wpanel-body .exercise-block { margin: 0 0 10px; }
+
+.wpanel-foot { margin-top: auto; padding-top: 12px; }
+
+.wfinish-btn { padding: 15px 16px; font-size: 15px; font-weight: 700; }
+
+.wfinish-btn.is-done {
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+  color: var(--accent); border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
+}
+
+/* Finish card */
+
+.wpanel-finish { justify-content: flex-start; }
+
+.wfinish-title { font-size: 28px; font-weight: 800; margin: 0 0 4px; }
+
+.wfinish-progress { font-size: 14px; color: var(--text-muted); margin-bottom: 14px; }
+
+/* Right-side dots (done cards filled) */
+
+.wpager-dots {
+  position: absolute; right: 2px; top: 50%; transform: translateY(-50%);
+  display: flex; flex-direction: column; align-items: center; gap: 8px; z-index: 3;
+}
+
+.wdot {
+  width: 7px; height: 7px; padding: 0; border: none; border-radius: 50%;
+  background: var(--border-strong); cursor: pointer; transition: all 180ms ease;
+}
+
+.wdot.done { background: color-mix(in srgb, var(--accent) 60%, var(--border-strong)); }
+
+.wdot.active { background: var(--accent); height: 22px; border-radius: 100px; }
+
+/* Celebration overlay */
+
+.celebration {
+  position: fixed; inset: 0; z-index: 3000;
+  display: flex; align-items: center; justify-content: center; padding: 32px;
+  background: color-mix(in srgb, var(--bg) 82%, transparent);
+  -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
+  animation: cel-in 240ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.celebration.out { animation: cel-out 220ms ease forwards; }
+
+.celebration-inner { text-align: center; max-width: 360px; width: 100%; }
+
+.celebration-emoji { font-size: 76px; line-height: 1; animation: cel-pop 420ms cubic-bezier(0.16, 1.4, 0.3, 1) 60ms both; }
+
+.celebration-title { font-size: 30px; font-weight: 800; margin-top: 14px; }
+
+.celebration-msg { font-size: 15px; color: var(--text-muted); margin-top: 6px; }
+
+.celebration-big .celebration-title { font-size: 34px; }
+
+.celebration-stats { display: flex; justify-content: center; gap: 10px; margin-top: 22px; }
+
+.celebration-stat {
+  flex: 1; max-width: 90px; background: var(--bg-elev); border: 1px solid var(--border);
+  border-radius: var(--radius-md, 14px); padding: 12px 6px;
+}
+
+.celebration-stat-val { font-size: 20px; font-weight: 800; }
+
+.celebration-stat-lbl { font-size: 11px; color: var(--text-faint); margin-top: 2px; text-transform: uppercase; letter-spacing: 0.05em; }
+
+.celebration-cta { margin-top: 26px; padding: 14px 16px; font-size: 15px; font-weight: 700; }
+
+/* ===== Mobility & stretching ===== */
+
+/* Body-map reading switch: Training vs Mobility (needs-attention) */
+
+.map-mode { display: flex; gap: 6px; margin: 10px 0 0; }
+
+.map-mode-btn {
+  flex: 1; padding: 9px 12px; border-radius: 12px; cursor: pointer;
+  font-size: 13.5px; font-weight: 800; letter-spacing: .01em;
+  color: var(--text-muted); background: var(--bg-elev); border: 1px solid var(--border);
+  transition: all 140ms ease;
+}
+
+.map-mode-btn:active { transform: scale(.97); }
+
+.map-mode-btn.active { color: var(--on-accent); background: var(--accent); border-color: var(--accent); }
+
+.map-mode-caption { font-size: 11.5px; color: var(--text-faint); margin: 7px 2px 12px; line-height: 1.4; }
+
+/* Hold chip on a mobility card (teal, not the gold PR trophy) */
+
+.ex-pr-chip.is-hold {
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  border-color: color-mix(in srgb, var(--accent) 36%, transparent);
+}
+
+.ex-side-chip {
+  font-size: 10.5px; font-weight: 700; letter-spacing: .04em;
+  color: var(--text-faint); background: var(--bg-sunken);
+  border: 1px solid var(--border); border-radius: 100px; padding: 2px 7px;
+}
+
+/* Hold set row: index · seconds · per-side note · Done */
+
+.set-row.type-hold, .set-row-header.type-hold { grid-template-columns: 40px 1fr auto; }
+
+.hold-input-wrap { display: flex; align-items: center; gap: 8px; }
+
+.hold-input-wrap .input { flex: 1; min-width: 0; }
+
+.hold-unit { flex: none; font-size: 11.5px; font-weight: 700; color: var(--text-faint); white-space: nowrap; }
+
+/* ===== Interval protocols (conditioning sessions) ===== */
+
+/* Plan strip — the whole protocol at a glance, widths proportional to time */
+
+.ivl-plan {
+  display: flex; gap: 2px; height: 12px; margin: 4px 0 0;
+  border-radius: 999px; overflow: hidden; background: var(--bg-sunken);
+}
+
+.ivl-step { min-width: 2px; background: color-mix(in srgb, var(--text) 14%, transparent); border-radius: 2px; }
+
+.ivl-step.is-work.ivl-easy { background: color-mix(in srgb, var(--accent) 45%, transparent); }
+
+.ivl-step.is-work.ivl-moderate { background: var(--accent); }
+
+.ivl-step.is-work.ivl-hard { background: #f0883e; }
+
+.ivl-step.is-work.ivl-max { background: #e5484d; }
+
+.set-row.type-interval, .set-row-header.type-interval { grid-template-columns: 34px 1fr 1fr auto; }
+
+.ivl-effort { display: flex; align-items: center; gap: 7px; min-width: 0; }
+
+.ivl-effort-label { font-size: 13px; font-weight: 700; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.ivl-dot { flex: none; width: 9px; height: 9px; border-radius: 50%; background: var(--accent); }
+
+.ivl-dot.ivl-easy { background: color-mix(in srgb, var(--accent) 50%, transparent); }
+
+.ivl-dot.ivl-hard { background: #f0883e; }
+
+.ivl-dot.ivl-max { background: #e5484d; }
+
+/* ===== Guided interval runner =====
+   One thing on screen, readable at arm's length on a treadmill. The colour is
+   the primary signal — you should know whether to work or ease off without
+   reading a word. */
+
+.ivr {
+  position: fixed; inset: 0; z-index: 2600;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 20px; padding: 24px calc(20px + env(safe-area-inset-left, 0px)) calc(24px + env(safe-area-inset-bottom, 0px));
+  background: var(--bg);
+  animation: rest-pop 260ms cubic-bezier(0.2, 0.9, 0.3, 1.2);
+  --ivr-hue: var(--accent);
+}
+
+.ivr.is-rest { --ivr-hue: color-mix(in srgb, var(--accent) 55%, var(--text-faint)); }
+
+.ivr.ivl-hard { --ivr-hue: #f0883e; }
+
+.ivr.ivl-max { --ivr-hue: #e5484d; }
+
+.ivr.is-paused { --ivr-hue: var(--text-faint); }
+
+.ivr::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(120% 60% at 50% 0%, color-mix(in srgb, var(--ivr-hue) 16%, transparent), transparent 70%);
+  transition: background 240ms ease;
+}
+
+.ivr-head {
+  position: relative; width: 100%; max-width: 420px;
+  display: flex; align-items: baseline; justify-content: space-between; gap: 12px;
+}
+
+.ivr-name { font-size: 15px; font-weight: 800; letter-spacing: -.01em; }
+
+.ivr-totals { font-size: 13px; font-weight: 600; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+
+/* One source of truth for the ring's size, so everything that has to sit
+   inside its hole can be derived from it rather than guessed. */
+
+.ivr-stage {
+  position: relative; display: grid; place-items: center; width: 100%;
+  --ivr-d: min(264px, 76vw);
+}
+
+/* Conic ring rather than SVG — one custom property drives it, so the paint
+   loop only ever writes a single value. */
+
+.ivr-ring {
+  width: var(--ivr-d); height: var(--ivr-d); border-radius: 50%;
+  background:
+    conic-gradient(var(--ivr-hue) calc(var(--frac, 1) * 360deg), transparent 0),
+    radial-gradient(closest-side, var(--bg) 79%, transparent 80%);
+  -webkit-mask: radial-gradient(closest-side, transparent 78%, #000 79%);
+  mask: radial-gradient(closest-side, transparent 78%, #000 79%);
+  transition: background 120ms linear;
+}
+
+.ivr-readout {
+  position: absolute; inset: 0; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 4px; text-align: center;
+}
+
+.ivr-label {
+  /* Must fit the ring's HOLE, and the hole is a circle — the usable width at
+     any row is the chord at that height, not the diameter. This sits ~60px
+     above centre where the chord is only ~166px, so a 190px box spilled its
+     ends across the stroke. And because the label is the same colour as the
+     stroke, the spill did not look clipped: it simply vanished, which is why
+     "1-2 STRAIGHT DOWN THE MIDDLE" read as "-2 STRAIGHT DOWN THE".
+     0.55 × diameter clears the chord with room to spare at any ring size. */
+  max-width: calc(var(--ivr-d, 264px) * 0.55);
+  font-size: 12px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase;
+  line-height: 1.25; color: var(--ivr-hue); transition: color 240ms ease;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+  overflow: hidden; text-overflow: ellipsis;
+}
+
+.ivr-clock {
+  font-family: var(--font-mono, var(--font-numeric));
+  font-size: 64px; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums;
+  color: var(--text);
+}
+
+.ivr-side {
+  font-size: 11px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase;
+  padding: 2px 9px; border-radius: 100px;
+  color: var(--ivr-hue);
+  background: color-mix(in srgb, var(--ivr-hue) 16%, transparent);
+}
+
+.ivr-next {
+  font-size: 12px; font-weight: 600; color: var(--text-muted);
+  /* Sits below centre where the chord is ~182px. Muted rather than accent, so
+     an overflow here was merely clipped rather than invisible — but clipped is
+     not good enough either. */
+  max-width: calc(var(--ivr-d, 264px) * 0.62);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+
+.ivr-plan { position: relative; width: 100%; max-width: 420px; height: 14px; }
+
+.ivr-plan .ivl-step { opacity: .35; transition: opacity 200ms ease, transform 200ms ease; }
+
+.ivr-plan .ivl-step.is-past { opacity: .85; }
+
+.ivr-plan .ivl-step.is-now { opacity: 1; transform: scaleY(1.35); }
+
+.ivr-actions { position: relative; width: 100%; max-width: 420px; }
+
+.ivr-end { color: var(--text-muted); }
+
+.ivr-start { margin-top: 4px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+
+.ivr-start svg { width: 15px; height: 15px; }
+
+/* Offer to run a stretch session end to end rather than one guessed number
+   at a time. Sits under the top bar; never replaces the manual rows. */
+
+.flow-cta {
+  display: flex; align-items: center; gap: 12px;
+  margin: 0 2px 10px; padding: 12px 14px;
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--accent) 8%, var(--bg-elev));
+  border: 1px solid color-mix(in srgb, var(--accent) 28%, var(--border));
+}
+
+.flow-cta-text { flex: 1; min-width: 0; }
+
+/* A rep count the circuit filled in from the prescription, not one that was
+   counted. Marked so it is never mistaken for a measurement. */
+
+.set-prescribed { position: relative; }
+
+.set-prescribed::after {
+  content: "prescribed"; position: absolute; left: 0; right: 0; bottom: -12px;
+  font-size: 9px; font-weight: 700; letter-spacing: .04em; text-align: center;
+  color: var(--text-faint); pointer-events: none;
+}
+
+.flow-cta-title { font-size: 14.5px; font-weight: 800; letter-spacing: -.01em; }
+
+.flow-cta-sub { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+
+.flow-cta .btn { flex: none; display: inline-flex; align-items: center; gap: 6px; }
+
+.flow-cta .btn svg { width: 13px; height: 13px; }
+
+/* Preset session badge in template lists */
+
+.tpl-preset-chip {
+  font-size: 10px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase;
+  color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, transparent);
+  border: 1px solid color-mix(in srgb, var(--accent) 34%, transparent);
+  border-radius: 100px; padding: 2px 8px; margin-left: 8px;
+}
+
+.ivl-detail-list { display: flex; flex-direction: column; gap: 2px; }
+
+.ivl-detail-row {
+  display: flex; align-items: center; gap: 10px; padding: 8px 2px;
+  border-bottom: 1px solid var(--border); font-size: 14px;
+}
+
+.ivl-detail-row:last-child { border-bottom: none; }
+
+.ivl-detail-label { flex: 1; min-width: 0; font-weight: 700; }
+
+.ivl-detail-time { flex: none; color: var(--text-muted); font-variant-numeric: tabular-nums; font-weight: 700; }
+
+/* ---- Editable past-session detail ---- */
+
+.workout-edit .field { display: block; margin: 10px 0 14px; }
+
+.wd-meta { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+
+.wd-meta-chip {
+  font: inherit; font-weight: 600; font-size: 13px;
+  color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--accent) 28%, transparent);
+  border-radius: 999px; padding: 5px 12px; cursor: pointer;
+  transition: background .16s var(--ease-spring), transform .16s var(--ease-spring);
+}
+
+.wd-meta-chip:hover { background: color-mix(in srgb, var(--accent) 20%, transparent); }
+
+.wd-meta-chip:active { transform: scale(0.96); }
+
+.set-row-edit { align-items: center; gap: 6px; }
+
+.set-edit-cell { text-align: center; padding: 7px 4px; font-family: var(--font-mono); }
+
+.set-edit-del { opacity: 0.55; }
+
+.set-edit-del:hover { opacity: 1; color: var(--danger, #e5484d); }
+
+.wd-add-set { width: 100%; margin-top: 6px; color: var(--text-muted); }
+
+/* "Add set" was a ghost text button sitting under a dense table and was easy
+   to miss entirely. It is the second most common action on this screen after
+   logging a set, so it gets a real affordance — dashed to stay clearly
+   secondary to the solid "Finish exercise" below it. */
+
+.set-add-wrap {
+  display: flex; flex-direction: column; align-items: center; gap: 7px;
+  margin-top: 12px;
+}
+
+/* "Add set" is the main verb of the card; the warm-up variant sits beside it
+   in the same dashed style but in the row's own quiet grey, because a
+   warm-up counts toward nothing and should not be dressed in accent. */
+
+.set-add-wrap { flex-direction: row; flex-wrap: wrap; }
+
+.set-add-wrap .add-set-btn { flex: 1 1 0; width: auto; }
+
+.set-add-wrap .add-warmup-btn {
+  flex: 0 0 auto; min-width: 118px;
+  color: var(--text-faint);
+  background: var(--bg-sunken);
+  border-color: var(--border);
+}
+
+.set-add-wrap .text-xs { flex-basis: 100%; text-align: center; }
+
+.add-set-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  width: 100%; min-height: 46px; padding: 12px 16px;
+  font-size: 14.5px; font-weight: 800; letter-spacing: -.01em;
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 9%, transparent);
+  border: 1.5px dashed color-mix(in srgb, var(--accent) 45%, transparent);
+  border-radius: 13px; cursor: pointer;
+  transition: background 140ms ease, border-color 140ms ease, transform 110ms ease;
+}
+
+.add-set-btn:hover {
+  background: color-mix(in srgb, var(--accent) 15%, transparent);
+  border-color: var(--accent);
+}
+
+.add-set-btn:active { transform: scale(0.985); }
+
+.add-set-btn svg { width: 17px; height: 17px; stroke-width: 2.6; }
+
+.wd-add-ex { margin: 4px 0 12px; }
+
+.day-supp-row.is-taken .meal-item-name { color: var(--text-muted); }
+
+.day-supp-row .supp-take { flex: none; }
+
+/* ============ Scored formats (AMRAP / For Time) ============ */
+
+.ivr-tally { text-align: center; margin: 4px 0 10px; }
+
+.ivr-tally-label {
+  font-size: 11px; font-weight: 800; letter-spacing: .14em;
+  color: var(--text-faint); margin-bottom: 2px;
+}
+
+.ivr-tally-num {
+  font-family: var(--font-numeric); font-size: 60px; font-weight: 800; line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.ivr-tally-row { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 12px; }
+
+/* The round button is the one thing a finger reaches for mid-effort, so it is
+   sized for a tired hand rather than for the layout. */
+
+.ivr-round { min-width: 168px; min-height: 56px; font-size: 17px; font-weight: 800; }
+
+.ivr-round-undo { min-width: 48px; min-height: 48px; font-size: 20px; line-height: 1; }
+
+.score-card {
+  margin: 12px 0; padding: 14px 16px; text-align: center;
+  border-radius: var(--radius); border: 1px solid var(--border);
+  background: var(--bg-sunken);
+}
+
+.score-label { font-size: 11px; font-weight: 800; letter-spacing: .14em; color: var(--text-faint); }
+
+.score-value {
+  font-family: var(--font-numeric); font-size: 40px; font-weight: 800; line-height: 1.1;
+  font-variant-numeric: tabular-nums; margin-top: 2px;
+}
+
+.score-sub { font-size: 12.5px; color: var(--text-muted); margin-top: 3px; }
+
+/* ============ Complexes ============ */
+
+/* The sequence is the content of a complex, so it reads as a numbered list of
+   destinations rather than a paragraph. Same rung idiom as the ladder. */
+
+.cplx { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+
+.cplx-step {
+  display: flex; align-items: center; gap: 10px; width: 100%;
+  padding: 10px 12px; text-align: left; cursor: pointer;
+  border: 1px solid var(--border); border-radius: var(--radius);
+  background: var(--bg-sunken); color: inherit;
+  transition: border-color .16s ease, background .16s ease;
+}
+
+.cplx-step:hover:not(:disabled), .cplx-step:focus-visible { border-color: var(--accent); }
+
+.cplx-step.is-dead { cursor: default; opacity: .6; }
+
+.cplx-num {
+  flex: none; width: 22px; height: 22px; border-radius: 50%;
+  display: grid; place-items: center;
+  font-size: 11px; font-weight: 800; font-variant-numeric: tabular-nums;
+  background: var(--accent-soft, var(--bg)); color: var(--accent);
+}
+
+.cplx-name { flex: 1 1 auto; font-size: 14px; font-weight: 700; }
+
+.cplx-reps {
+  flex: none; font-size: 13px; font-weight: 700; color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.cplx-note { margin-top: 10px; font-size: 13px; color: var(--text-muted); }
+
+/* The rule the app cannot enforce, said plainly rather than left implied. */
+
+.cplx-caveat { margin-top: 6px; font-size: 12.5px; color: var(--text-faint); }
+
+@media (min-width: 641px) {
+  .set-tools,
+  .set-tools.is-open,
+  .set-more-btn { display: none; }
+}
+
+@media (max-width: 640px) {
+  .set-row {
+    grid-template-columns: 28px minmax(4.5rem, 1.15fr) minmax(3.5rem, 1fr) auto;
+    gap: 6px;
+  }
+  .set-row.type-weighted,
+  .set-row.type-weighted_bodyweight,
+  .set-row-header.type-weighted,
+  .set-row-header.type-weighted_bodyweight {
+    grid-template-columns: 28px minmax(5rem, 1.25fr) minmax(4rem, 1fr) auto;
+    gap: 6px;
+  }
+  .set-row .set-meta-col,
+  .set-row-header .set-meta-col {
+    display: none;
+  }
+  .set-row .set-tool-desktop {
+    display: none;
+  }
+  .set-row .plates-inline {
+    display: none;
+  }
+  .set-more-btn {
+    display: inline-flex;
+  }
+  .set-row.type-bodyweight,
+  .set-row-header.type-bodyweight {
+    grid-template-columns: 28px minmax(4.5rem, 1fr) auto;
+  }
+  .set-tools {
+    /* full-width tools tray under primary fields */
+  }
+  .set-tools:not(.is-open) {
+    display: none;
+  }
+  .set-tools.is-open {
+    display: flex;
+  }
+  .set-row.type-cardio,
+  .set-row-header.type-cardio {
+    grid-template-columns: 24px minmax(44px, 1fr) minmax(40px, 0.7fr) minmax(40px, 0.7fr) auto;
+    gap: 4px;
+  }
+  .set-row.type-cardio.no-dist,
+  .set-row-header.type-cardio.no-dist {
+    grid-template-columns: 24px minmax(44px, 1fr) minmax(40px, 0.7fr) auto;
+    gap: 4px;
+  }
+  .set-row.type-cardio select.input-sm { font-size: 11px; padding: 4px 2px; }
+  .set-row .input-sm.input-num {
+    font-size: 16px;
+    min-height: 44px;
+    padding: 8px 6px;
+  }
+  .set-row .weight-cell .plate-btn {
+    width: 36px;
+    height: 36px;
+  }
+  .set-done {
+    min-width: 52px;
+    min-height: 44px;
+    padding: 0 10px;
+    font-size: 12px;
+  }
+  .set-row-actions { gap: 4px; }
+  .drop-toggle, .note-btn {
+    width: 36px;
+    height: 36px;
+  }
+}
+
+}

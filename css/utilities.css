@@ -1,0 +1,189 @@
+/* FitForge utility helpers, [hidden], utility overrides, and consolidated prefers-reduced-motion rules. */
+@layer utilities {
+
+/* Present to a screen reader, absent to everyone else. Used by the two live
+   regions and by headings that a sighted user gets from layout instead. */
+
+.sr-only {
+  position: absolute; width: 1px; height: 1px;
+  padding: 0; margin: -1px; overflow: hidden;
+  clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0;
+}
+
+@media (prefers-reduced-motion: reduce) { .exgrid-stagger > .exercise-card { animation: none; } }
+
+/* Utility overrides preserved from views so @layer utilities wins deterministically */
+.energy-budget-card > .row-between {
+  display: block;
+  text-align: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rest-overlay, .rest-overlay-inner { animation: none; }
+  .rest-ring-fill { transition: none; }
+}
+
+@media (prefers-reduced-motion: reduce) { .xpick-tuck { transition: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .srun { animation: none; }
+  .srun-fig, .srun-log { transition: none; }
+}
+
+@media (max-width: 640px) {
+  .card .row-between { flex-wrap: wrap; gap: 12px; }
+  .card .row-between > * { min-width: 0; }
+}
+
+.text-center { text-align: center; }
+
+/* ============ Utility ============ */
+
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+.grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+
+.row { display: flex; gap: 8px; align-items: center; }
+
+.row-between { display: flex; justify-content: space-between; align-items: center; }
+
+.mt-8 { margin-top: 8px; }
+
+.mt-16 { margin-top: 16px; }
+
+.mb-8 { margin-bottom: 8px; }
+
+.hidden { display: none; }
+
+[hidden] {
+  display: none !important; /* keep !important: guarantee [hidden] overrides author and inline display */
+}
+
+.text-muted { color: var(--text-muted); }
+
+.text-faint { color: var(--text-faint); }
+
+.text-accent { color: var(--accent); }
+
+.text-success { color: var(--success); }
+
+.text-danger { color: var(--danger); }
+
+.text-gold { color: var(--pr-gold); }
+
+.text-sm { font-size: 13px; }
+
+.text-xs { font-size: 11px; }
+
+.font-semibold { font-weight: 600; }
+
+@media (max-width: 640px) {
+  .grid-2 { grid-template-columns: 1fr; }
+  .grid-3 { grid-template-columns: 1fr; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .radial-hint-fill {
+    animation: none !important; /* keep !important: overrides inline style.animation in js/ui/radial.js */
+    stroke-dashoffset: 0 !important; /* keep !important: overrides inline stroke-dashoffset in js/ui/radial.js */
+    opacity: .55;
+  }
+  .radial-hint-ghost { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .radial-slice { animation: none; }
+  /* Hidden rather than un-animated: with the exit switched off they would sit
+     on top of the level that replaced them until the removal timer fired. */
+  .radial-slice.is-leaving { display: none; }
+  .radial-slice-ic { transition: background 130ms ease, border-color 130ms ease, color 130ms ease; }
+  .radial-slice.is-aimed .radial-slice-ic { transform: none; }
+  .radial-slice.is-aimed .radial-slice-ic::after { animation: none; opacity: .9; }
+  .radial-slice.is-aimed .qa2-dumbbell,
+  .radial-slice.is-aimed .qa2-steam path,
+  .radial-slice.is-aimed .qa2-lines line { animation: none; }
+  .radial-slice .qa2-steam path { opacity: .7; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .qa2-workout, .qa2-meal, .qa2-dumbbell, .qa2-steam path, .qa2-bolt, .qa2-plusmark { animation: none; }
+  .qa-fork-panel:hover { flex-grow: 1; }
+  .qa2-steam path { opacity: .7; }
+  .qa2-plusmark { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .splash-mark .s-ring, .s-core, .splash-word, .splash-tag, .splash-load > i { animation: none; }
+  .splash-word, .splash-tag { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .xcat-tile, .xcat-icon { animation: none; transition: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* The week ring is static by construction; only the press motion remains,
+     and the hold sweep goes with the rest of the motion. */
+  .ignition-btn, .ignition-swap { transition: none; }
+  .ignition-btn:active { transform: none; }
+  .ignition-btn.is-holding .ignition-hold-arc circle { animation-name: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .today-hero, .week-tile-check { animation: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wplan-sheet-panel, .wplan-sheet-scrim { animation: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wplan, .wday-icon.just-set { animation: none; }
+  .wday.is-today::after { animation: none; box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 30%, transparent); }
+}
+
+@media (prefers-reduced-motion: reduce) { .ndonut-plus.is-pulsing { animation: none; } }
+
+@media (prefers-reduced-motion: reduce) { .nsaved-hero-shine { display: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .nmacro-fill, .streak-flame, .dock-item.active, .nremind-count.is-overdue,
+  .set-check-pop, .set-row-flash, .save-pulse, .finish-flourish,
+  .rest-overlay.is-ending .rest-ring { animation: none; }
+  .card:active, .nfood:active, .xrow:active, .ntl-item:active, .nremind-item:active,
+  .saved-sheet-item:active, .meal-item:active, .template-card:active { transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) { .tabload { display: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .exercise-wheel { scroll-snap-type: y proximity; }
+}
+
+@media (prefers-reduced-motion: reduce) { .qa-fork-chev-l, .qa-fork-chev-r { animation: none; } }
+
+@media (prefers-reduced-motion: reduce) { .xpick-panel-list.is-wheel { scroll-snap-type: y proximity; } }
+
+@media (prefers-reduced-motion: reduce) { .wk-edge-left, .wk-edge-right { animation: none; transform: translateY(-50%); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .ivr { animation: none; }
+  .ivr-ring, .ivr-plan .ivl-step { transition: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .learn-overlay, .term-popover { animation: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .smeal-slide.is-nudging { animation: none; }
+  .smeal-slide {
+    transition: none !important; /* keep !important: overrides inline style.transition in attachSwipeAction (js/app.js) */
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .radial-hub, .radial-ringline { animation: none; transition: none; }
+}
+
+}

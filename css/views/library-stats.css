@@ -1,0 +1,1182 @@
+/* FitForge Library, Learn, History, and Stats/You view styles. */
+@layer views {
+
+/* ============ Exercise library ============ */
+
+.library-controls {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+
+.library-controls .input { flex: 1; min-width: 200px; }
+
+.library-controls .select { max-width: 200px; }
+
+/* ============ Calendar heatmap ============ */
+
+.heatmap {
+  display: grid;
+  grid-template-rows: repeat(7, 14px);
+  grid-auto-flow: column;
+  grid-auto-columns: 14px;
+  gap: 3px;
+  padding: 8px 0;
+  overflow-x: auto;
+}
+
+.heatmap-cell {
+  width: 14px; height: 14px;
+  background: var(--bg-sunken);
+  border-radius: 3px;
+  border: 1px solid var(--border);
+  cursor: pointer;
+  transition: transform 120ms;
+}
+
+.heatmap-cell:hover { transform: scale(1.3); }
+
+.heatmap-cell[data-level="1"] { background: color-mix(in srgb, var(--accent) 25%, var(--bg-sunken)); border-color: color-mix(in srgb, var(--accent) 40%, var(--border)); }
+
+.heatmap-cell[data-level="2"] { background: color-mix(in srgb, var(--accent) 50%, var(--bg-sunken)); }
+
+.heatmap-cell[data-level="3"] { background: color-mix(in srgb, var(--accent) 75%, var(--bg-sunken)); }
+
+.heatmap-cell[data-level="4"] { background: var(--accent); }
+
+.heatmap-legend { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--text-muted); margin-top: 8px; }
+
+/* ============ History ============ */
+
+.history-item {
+  padding: 14px 16px;
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  margin-bottom: 8px;
+  cursor: pointer;
+  transition: border 120ms;
+}
+
+.history-item:hover { border-color: var(--border-strong); }
+
+.history-item-date { font-family: var(--font-mono); font-size: 12px; color: var(--text-muted); }
+
+.history-item-name { font-weight: 600; margin-top: 2px; }
+
+.history-item-summary { font-size: 12px; color: var(--text-faint); margin-top: 4px; }
+
+/* ============ PR list ============ */
+
+.pr-item {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.pr-item:last-child { border-bottom: none; }
+
+.pr-name { font-weight: 500; font-size: 14px; }
+
+.pr-value { font-family: var(--font-mono); font-size: 15px; font-weight: 600; }
+
+.pr-date { font-size: 11px; color: var(--text-faint); }
+
+/* ============ Responsive ============ */
+
+@media (max-width: 640px) {
+  .exercise-grid { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 430px) {
+  .muscle-row { grid-template-columns: 72px 1fr 52px; gap: 8px; }
+  .muscle-name { font-size: 12px; }
+  .bodyweight-card-row { flex-wrap: wrap; }
+}
+
+/* ============ Stats / records ============ */
+
+.stats-header { margin-bottom: 16px; }
+
+.stats-title {
+  font-family: var(--font-display, var(--font-serif), Georgia, serif);
+  font-size: 28px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  margin: 0 0 4px 0;
+}
+
+.stats-hero-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.stats-hero-pr {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 14px 12px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  background: var(--bg-sunken);
+  text-align: left;
+  cursor: pointer;
+  color: inherit;
+  width: 100%;
+  transition: border-color 150ms ease, background 150ms ease;
+}
+
+.stats-hero-pr:hover { border-color: color-mix(in srgb, var(--accent) 45%, var(--border)); }
+
+.stats-hero-pr.placeholder { cursor: default; opacity: 0.7; }
+
+.stats-hero-value {
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+  line-height: 1;
+}
+
+.stats-hero-num {
+  font-family: var(--font-mono);
+  font-size: 40px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  color: var(--text);
+}
+
+.stats-hero-unit {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--accent);
+  margin-top: 6px;
+}
+
+.stats-hero-label {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text);
+}
+
+.stats-hero-date {
+  font-size: 11px;
+  color: var(--text-faint);
+}
+
+.stats-week-card { display: flex; flex-direction: column; align-items: center; }
+
+.stats-ring-wrap {
+  position: relative;
+  width: 148px;
+  height: 148px;
+  margin: 8px auto 0;
+}
+
+.stats-ring { display: block; }
+
+.stats-ring-center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  gap: 2px;
+}
+
+.stats-ring-icon {
+  width: 18px;
+  height: 18px;
+  color: var(--accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.stats-ring-icon svg { width: 18px; height: 18px; }
+
+.stats-ring-pct {
+  font-family: var(--font-mono);
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.stats-ring-label {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+}
+
+.stats-session-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.stats-session-value {
+  font-family: var(--font-mono);
+  font-size: 24px;
+  font-weight: 700;
+  margin: 4px 0 8px;
+}
+
+.stats-filter-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.stats-filter-chip {
+  cursor: pointer;
+  border: 1px solid var(--border);
+  background: transparent;
+}
+
+.stats-filter-chip.active {
+  background: color-mix(in srgb, var(--accent) 18%, transparent);
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
+  color: var(--text);
+}
+
+.stats-record-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  padding: 12px 0;
+  border: none;
+  border-top: 1px solid var(--border);
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.stats-record-row:first-of-type { border-top: none; }
+
+/* The per-lift e1RM trend, drawn rather than implied. */
+
+.stats-record-spark { flex: none; width: 64px; height: 24px; opacity: 0.9; }
+
+.stats-record-spark svg { display: block; width: 64px; height: 24px; }
+
+.stats-record-row:hover .stats-record-name { color: var(--accent); }
+
+.stats-record-main { min-width: 0; flex: 1; }
+
+.stats-record-name {
+  font-weight: 600;
+  font-size: 14px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.stats-record-meta {
+  font-size: 11px;
+  color: var(--text-faint);
+  margin-top: 2px;
+}
+
+.stats-record-value {
+  font-family: var(--font-mono);
+  font-size: 22px;
+  font-weight: 700;
+  display: flex;
+  align-items: flex-start;
+  gap: 3px;
+  flex-shrink: 0;
+}
+
+.stats-record-unit {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--accent);
+  margin-top: 4px;
+}
+
+.stats-history-cta { margin: 8px 0 24px; }
+
+/* ============ v5 additions ============ */
+
+/* 1RM projections grid */
+
+.rm-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(90px, 1fr));
+  gap: 8px;
+}
+
+.rm-cell {
+  background: var(--bg-sunken);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 10px 8px;
+  text-align: center;
+}
+
+.rm-reps { font-size: 11px; color: var(--text-faint); text-transform: uppercase; letter-spacing: 0.04em; }
+
+.rm-weight { font-size: 15px; font-weight: 600; color: var(--text); margin-top: 4px; }
+
+/* Sparkline SVG — height is set inline; width stretches to container.
+   preserveAspectRatio="none" keeps the vertical extent honest on wide screens. */
+
+.sparkline { display: block; width: 100%; overflow: visible; }
+
+/* Keep strokes crisp regardless of how the SVG scales horizontally. */
+
+.sparkline path, .sparkline line, .sparkline circle { vector-effect: non-scaling-stroke; }
+
+/* Empty-state placeholder (returned instead of SVG when there is no data). */
+
+.sparkline-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  color: var(--text-faint);
+  font-size: 11px;
+  letter-spacing: 0.02em;
+}
+
+.sparkline .spark-line { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+
+.sparkline .spark-area { fill: var(--accent); fill-opacity: 0.12; }
+
+.sparkline .spark-goal { stroke: var(--text-faint); stroke-width: 1; stroke-dasharray: 3 3; fill: none; }
+
+.sparkline .spark-dot { fill: var(--accent); }
+
+.sparkline .spark-baseline { stroke: var(--border); stroke-width: 1; fill: none; }
+
+/* Muscle balance card */
+
+.muscle-balance { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+
+.muscle-row { display: grid; grid-template-columns: 90px 1fr 52px; gap: 10px; align-items: center; }
+
+.muscle-name { font-size: 13px; color: var(--text-muted); }
+
+.muscle-bar { background: var(--bg-sunken); border-radius: 4px; height: 8px; overflow: hidden; }
+
+.muscle-bar-fill { height: 100%; background: var(--accent); border-radius: 4px; transition: width 0.3s; }
+
+/* "30 sets" wrapped onto two lines in a 36px column, which reads as a fault
+   rather than as a number and its unit. */
+
+.muscle-count { font-size: 12px; color: var(--text-faint); font-family: var(--font-mono); text-align: right; white-space: nowrap; }
+
+/* Bodyweight card */
+
+.bodyweight-card-row { display: flex; align-items: end; gap: 8px; margin-top: 8px; }
+
+.bodyweight-card-row .input { flex: 1; }
+
+.bodyweight-delta { font-size: 12px; color: var(--text-faint); font-family: var(--font-mono); margin-top: 8px; }
+
+.bodyweight-delta.up { color: var(--success); }
+
+.bodyweight-delta.down { color: var(--danger); }
+
+/* ============ You tab — profile header ============ */
+
+.seg-control-block { display: flex; width: 100%; }
+
+.seg-control-block .seg-btn { flex: 1; }
+
+/* Two-line segment: the choice, and what it actually changes underneath. */
+
+.seg-btn-sub {
+  display: block; margin-top: 2px; font-size: 10.5px; font-weight: 600;
+  letter-spacing: .04em; opacity: .72;
+}
+
+/* Theme colour swatches — the second appearance axis, under light/dark.
+   Each carries the tone for the mode you're in, so the swatch is a preview
+   rather than a label: what you tap is what the app becomes. */
+
+.accent-row { display: flex; gap: 10px; margin-top: 10px; }
+
+.accent-swatch {
+  flex: 1; height: 46px; border-radius: 12px; cursor: pointer;
+  background: var(--sw); border: 2px solid transparent;
+  display: grid; place-items: center;
+  transition: transform 130ms ease, box-shadow 130ms ease, border-color 130ms ease;
+}
+
+.accent-swatch:active { transform: scale(0.96); }
+
+.accent-swatch.active {
+  border-color: var(--text);
+  box-shadow: 0 0 0 2px var(--bg-elev) inset;
+}
+
+.accent-swatch-tick { display: none; color: var(--on-sw); }
+
+.accent-swatch-tick svg { width: 18px; height: 18px; display: block; }
+
+.accent-swatch.active .accent-swatch-tick { display: block; }
+
+/* Light mode shows the deep tones the light theme actually uses. */
+
+.accent-swatch[data-accent="ice"]    { --sw: #0a7683; --on-sw: #ffffff; }
+
+.accent-swatch[data-accent="mint"]   { --sw: #217a45; --on-sw: #ffffff; }
+
+.accent-swatch[data-accent="cobalt"] { --sw: #4059c9; --on-sw: #ffffff; }
+
+.accent-swatch[data-accent="amber"]  { --sw: #9c5f10; --on-sw: #ffffff; }
+
+.dark .accent-swatch[data-accent="ice"]    { --sw: #57c9d6; --on-sw: #05242a; }
+
+.dark .accent-swatch[data-accent="mint"]   { --sw: #4ade80; --on-sw: #062a15; }
+
+.dark .accent-swatch[data-accent="cobalt"] { --sw: #8ba4ff; --on-sw: #0b1030; }
+
+.dark .accent-swatch[data-accent="amber"]  { --sw: #f0a23a; --on-sw: #2b1705; }
+
+.you-stats-label { font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-faint); margin: 18px 0 8px; }
+
+.you-profile { padding: 16px; }
+
+.you-profile-top { display: flex; align-items: center; gap: 12px; }
+
+.you-avatar {
+  width: 46px; height: 46px; border-radius: 50%; flex: none;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--accent-soft); color: var(--accent);
+  font-size: 20px; font-weight: 800;
+}
+
+.you-avatar-empty svg { width: 26px; height: 26px; }
+
+.you-avatar-empty { margin: 0 auto 12px; width: 56px; height: 56px; }
+
+.you-profile-id { flex: 1; min-width: 0; }
+
+.you-profile-name { font-size: 18px; font-weight: 800; letter-spacing: -0.01em; }
+
+.you-profile-target { font-size: 14px; color: var(--text-muted); margin-top: 2px; font-variant-numeric: tabular-nums; }
+
+.you-profile-target strong { color: var(--text); font-weight: 700; }
+
+.you-profile-badge {
+  flex: none; font-size: 11px; font-weight: 700; letter-spacing: 0.03em;
+  padding: 4px 9px; border-radius: 999px;
+  background: var(--bg-sunken); color: var(--text-muted); border: 1px solid var(--border);
+}
+
+.you-profile-badge.is-manual { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
+
+.you-profile-actions { display: flex; gap: 8px; margin-top: 14px; }
+
+.you-act { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+
+.you-act svg { width: 15px; height: 15px; }
+
+.you-act-gear { flex: 0 0 44px; }
+
+/* Setup (incomplete) variant */
+
+.you-profile-setup { text-align: center; }
+
+.you-profile-title { font-size: 18px; font-weight: 800; }
+
+.you-profile-sub { font-size: 14px; color: var(--text-muted); margin-top: 6px; line-height: 1.4; }
+
+/* ===== Exercises tab · strength levels & balance (Direction B) ===== */
+
+.ex-tier-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--tier); margin-right: 6px; vertical-align: middle; }
+
+.ex-tier-name { font-weight: 800; }
+
+.strength-card { position: relative; overflow: hidden; }
+
+.strength-badge {
+  flex: none; padding: 5px 13px; border-radius: 100px; font-size: 13px; font-weight: 800;
+  color: color-mix(in srgb, var(--tier) 88%, #000); background: color-mix(in srgb, var(--tier) 18%, transparent);
+  border: 1px solid color-mix(in srgb, var(--tier) 45%, transparent);
+}
+
+.tier-ladder { display: flex; gap: 5px; }
+
+.tier-step { flex: 1; height: 7px; border-radius: 999px; background: color-mix(in srgb, var(--text) 12%, transparent); transition: background 200ms ease; }
+
+.tier-step.on { background: var(--tier); box-shadow: 0 0 8px color-mix(in srgb, var(--tier) 55%, transparent); }
+
+.strength-progress { height: 7px; border-radius: 999px; background: color-mix(in srgb, var(--text) 12%, transparent); overflow: hidden; }
+
+.strength-progress > i { display: block; height: 100%; border-radius: 999px; transition: width 500ms cubic-bezier(.22,1,.36,1); }
+
+/* Muscle-balance nudge */
+
+.balance-nudge {
+  display: flex; align-items: center; gap: 12px; width: 100%; text-align: left;
+  margin: 0 0 14px; padding: 12px 14px; border-radius: 16px; cursor: pointer;
+  background: color-mix(in srgb, var(--accent) 8%, var(--bg-elev));
+  border: 1px solid color-mix(in srgb, var(--accent) 26%, var(--border));
+  transition: transform .13s var(--ease-spring, ease), border-color .18s ease;
+}
+
+.balance-nudge:active { transform: scale(.99); }
+
+.balance-ic { flex: none; width: 34px; height: 34px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, transparent); }
+
+.balance-ic svg { width: 18px; height: 18px; }
+
+.balance-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+
+.balance-title { font-weight: 800; font-size: 15px; color: var(--text); }
+
+.balance-sub { font-size: 12px; color: var(--text-faint); }
+
+.balance-cta { flex: none; font-size: 12.5px; font-weight: 800; color: var(--accent); }
+
+/* ===== Exercises tab · magnify wheel (Direction A/B card list as a wheel) ===== */
+
+.exercise-wheel {
+  height: 62vh; max-height: 620px;
+  overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+  scroll-snap-type: y mandatory; scrollbar-width: none;
+  display: flex; flex-direction: column; gap: 14px;
+  padding: 26vh 2px; margin-top: 4px;
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 20%, #000 80%, transparent);
+  mask-image: linear-gradient(to bottom, transparent, #000 20%, #000 80%, transparent);
+}
+
+.exercise-wheel::-webkit-scrollbar { display: none; }
+
+.exercise-wheel .exercise-card {
+  scroll-snap-align: center; scroll-snap-stop: always;
+  transform-origin: center; will-change: transform, opacity;
+  /* magnify owns transform/opacity per scroll frame — no transition on those */
+  transition: border-color .18s ease, box-shadow .18s ease;
+}
+
+.exercise-wheel .exercise-card:hover { transform: none; box-shadow: none; }
+
+.exercise-wheel .exercise-card.is-center {
+  border-color: color-mix(in srgb, var(--accent) 55%, var(--border));
+  box-shadow: 0 10px 34px -12px color-mix(in srgb, var(--accent) 60%, transparent);
+}
+
+/* Quick-fork · swipe hint + chosen feedback */
+
+/* Sits above the swipe hint, so it never competes with it for the same row.
+   Only ever shown to someone who has not yet used the hold. */
+
+.qa-fork-tip {
+  position: absolute; left: 50%; bottom: calc(74px + env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%); z-index: 3;
+  display: flex; align-items: center; gap: 7px;
+  max-width: min(340px, calc(100vw - 40px));
+  padding: 9px 15px; border-radius: 999px;
+  background: color-mix(in srgb, var(--accent) 13%, transparent);
+  border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
+  color: var(--text-muted); font-size: 12.5px; line-height: 1.35; text-align: center;
+  pointer-events: none;
+  animation: qaHintIn .5s ease .45s both;
+}
+
+.qa-fork-tip strong { color: var(--text); font-weight: 800; }
+
+/* A small pressed-finger mark: a filled dot inside a ring, which is what the
+   press hint itself looks like a moment in. */
+
+.qa-fork-tip-hold {
+  flex: none; width: 15px; height: 15px; border-radius: 50%;
+  border: 2px solid var(--accent); position: relative;
+}
+
+.qa-fork-tip-hold::after {
+  content: ""; position: absolute; inset: 3px; border-radius: 50%; background: var(--accent);
+}
+
+.qa-fork-hint {
+  position: absolute; left: 50%; bottom: calc(28px + env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%); z-index: 3;
+  display: flex; align-items: center; gap: 9px; padding: 8px 15px; border-radius: 999px;
+  background: color-mix(in srgb, var(--text) 9%, transparent);
+  border: 1px solid color-mix(in srgb, var(--text) 12%, transparent);
+  color: var(--text-muted); font-size: 12px; font-weight: 800; letter-spacing: .06em;
+  pointer-events: none; backdrop-filter: blur(6px);
+  animation: qaHintIn .5s ease .25s both;
+}
+
+.qa-fork-chev { width: 15px; height: 15px; display: inline-flex; color: var(--accent); }
+
+.qa-fork-chev svg { width: 100%; height: 100%; }
+
+.qa-fork-chev-l { animation: qaChevL 1.5s ease-in-out infinite; }
+
+.qa-fork-chev-r { animation: qaChevR 1.5s ease-in-out infinite; }
+
+.qa-fork-panel.qa2-chosen { background: var(--accent-soft); flex-grow: 2.2; }
+
+/* Exercise picker · magnify-wheel list (start-workout only) */
+
+.xpick-panel-list.is-wheel {
+  scroll-snap-type: y mandatory; scroll-padding: 0;
+  /* Percentage padding resolves against WIDTH, not height. At 360px wide that
+     is 122px top and bottom no matter how short the list is — on a 398px
+     viewport it left 153px for rows, and on an iPhone SE the padding was
+     taller than the whole list. Capped, so the centring costs one row rather
+     than two thirds of the screen. */
+  padding-top: min(34%, 64px); padding-bottom: min(34%, 64px);
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 18%, #000 82%, transparent);
+  mask-image: linear-gradient(to bottom, transparent, #000 18%, #000 82%, transparent);
+}
+
+.xpick-panel-list.is-wheel .xrow {
+  scroll-snap-align: center; scroll-snap-stop: always;
+  transform-origin: center; will-change: transform, opacity;
+  transition: background 160ms ease, border-color 160ms ease;
+  border-bottom: none; margin-bottom: 6px;
+  border-radius: var(--radius-md, 14px);
+}
+
+.xpick-panel-list.is-wheel .xrow.is-center {
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  box-shadow: 0 8px 26px -12px color-mix(in srgb, var(--accent) 55%, transparent);
+}
+
+.xpick-panel-list.is-wheel .xrow.is-center .xrow-add {
+  color: var(--accent); border-color: color-mix(in srgb, var(--accent) 55%, var(--border));
+}
+
+/* Start-workout edge handles: Weekly plan (left) / Templates (right) */
+
+.wk-edge {
+  position: fixed; top: 50%; z-index: 1500;
+  display: flex; flex-direction: column; align-items: center; gap: 7px;
+  padding: 14px 5px; cursor: pointer;
+  background: color-mix(in srgb, var(--bg-elev) 90%, transparent);
+  border: 1px solid var(--border); color: var(--accent);
+  backdrop-filter: blur(7px); box-shadow: 0 10px 28px -12px rgba(0,0,0,.55);
+}
+
+.wk-edge-left { left: 0; border-left: none; border-radius: 0 15px 15px 0; animation: wkEdgeL 2.2s ease-in-out infinite; }
+
+.wk-edge-right { right: 0; border-right: none; border-radius: 15px 0 0 15px; animation: wkEdgeR 2.2s ease-in-out infinite; }
+
+.wk-edge-text {
+  writing-mode: vertical-rl; text-orientation: mixed;
+  font-size: 10.5px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.wk-edge-left .wk-edge-text { transform: rotate(180deg); }
+
+.wk-edge-chev { width: 14px; height: 14px; display: inline-flex; }
+
+.wk-edge-chev svg { width: 100%; height: 100%; }
+
+.templates-sheet { display: flex; flex-direction: column; gap: 10px; }
+
+/* ============ Learning Centre ============
+   Articles above the exercise library in the same tab. The reading view is a
+   full-screen overlay rather than an in-place swap so the library keeps its
+   scroll position — coming back to the top of a long grid after reading one
+   article is how you stop opening a second. */
+
+/* ============ Learn hub ============
+   The tab lands here now: one search across exercises and articles, and the
+   old fork's two destinations as jump tiles. A library, not a question. */
+
+.learn-hub { margin-bottom: 22px; }
+
+.hub-search { width: 100%; min-height: 48px; font-size: 15px; }
+
+.hub-results { display: none; flex-direction: column; margin-top: 8px; }
+
+.hub-results.has-results {
+  display: flex;
+  border: 1px solid var(--border); border-radius: var(--radius-sm);
+  overflow: hidden; background: var(--bg-elev);
+}
+
+.hub-result {
+  display: flex; align-items: center; gap: 10px;
+  padding: 11px 12px; min-height: 52px;
+  background: none; border: 0; cursor: pointer;
+  font-family: inherit; color: var(--text); text-align: left;
+}
+
+.hub-result + .hub-result { border-top: 1px solid color-mix(in srgb, var(--border) 60%, transparent); }
+
+.hub-result:active { background: color-mix(in srgb, var(--accent) 8%, transparent); }
+
+.hub-result-icon { flex: none; display: inline-flex; color: var(--text-faint); }
+
+.hub-result-icon.is-article { color: var(--accent); }
+
+.hub-result-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+
+.hub-result-name { font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.hub-result-sub { font-size: 11.5px; color: var(--text-faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.hub-result-kind {
+  flex: none; font-size: 10px; font-weight: 700; letter-spacing: 0.06em;
+  text-transform: uppercase; color: var(--text-faint);
+}
+
+.hub-result-empty { padding: 12px; font-size: 12.5px; color: var(--text-faint); }
+
+.hub-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+
+.hub-tile {
+  display: flex; align-items: center; gap: 10px;
+  padding: 12px; min-height: 64px;
+  border: 1px solid var(--border); border-radius: var(--radius);
+  background: color-mix(in srgb, var(--bg) 40%, transparent);
+  cursor: pointer; font-family: inherit; color: var(--text); text-align: left;
+}
+
+.hub-tile:active { border-color: var(--accent); }
+
+.hub-tile-art { flex: none; width: 30px; height: 30px; color: var(--accent); }
+
+.hub-tile-art svg { width: 100%; height: 100%; }
+
+.hub-tile-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+
+.hub-tile-label { font-size: 13.5px; font-weight: 700; }
+
+.hub-tile-sub { font-size: 10.5px; color: var(--text-faint); line-height: 1.35; }
+
+.learn-section { margin-bottom: 18px; }
+
+.learn-head { margin-bottom: 12px; }
+
+.learn-title { font-size: 22px; font-weight: 800; letter-spacing: -0.01em; }
+
+.learn-sub { font-size: 13px; color: var(--text-muted); margin-top: 3px; }
+
+/* Four topics, not three — the padding is tuned so "Reference" still fits at
+   390px without the row wrapping. */
+
+.learn-tabs { display: flex; gap: 5px; margin-bottom: 12px; }
+
+.learn-tab {
+  flex: 1; min-width: 0; padding: 9px 4px; font-size: 12.5px; font-weight: 700;
+  border: 1px solid var(--border); border-radius: var(--radius-sm);
+  background: var(--bg-elev); color: var(--text-muted); cursor: pointer;
+  transition: background 140ms ease, color 140ms ease, border-color 140ms ease;
+}
+
+.learn-tab.active { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+
+.learn-note, .article-note {
+  font-size: 12px; line-height: 1.5; color: var(--text-muted);
+  background: var(--bg-sunken); border: 1px solid var(--border);
+  border-radius: var(--radius-sm); padding: 10px 12px; margin-bottom: 12px;
+}
+
+.learn-list { display: flex; flex-direction: column; gap: 8px; }
+
+.learn-card {
+  display: block; width: 100%; text-align: left; cursor: pointer;
+  padding: 13px 14px; border: 1px solid var(--border); border-radius: var(--radius);
+  background: var(--bg-elev); transition: border-color 140ms ease, transform 140ms ease;
+}
+
+.learn-card:active { transform: scale(0.995); }
+
+.learn-card:hover { border-color: var(--border-strong); }
+
+.learn-card-title { font-size: 15px; font-weight: 700; color: var(--text); }
+
+.learn-card-sub { font-size: 13px; color: var(--text-muted); margin-top: 3px; line-height: 1.45; }
+
+.learn-divider {
+  display: flex; align-items: center; gap: 10px;
+  font-size: 11px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase;
+  color: var(--text-faint); margin: 22px 0 14px;
+}
+
+.learn-divider::before, .learn-divider::after {
+  content: ""; flex: 1; height: 1px; background: var(--border);
+}
+
+/* ---- reading view ---- */
+
+.learn-overlay {
+  position: fixed; inset: 0; z-index: 2600; overflow-y: auto;
+  background: var(--bg); -webkit-overflow-scrolling: touch;
+  animation: learn-in 200ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.learn-overlay-top {
+  position: sticky; top: 0; z-index: 2;
+  padding: 10px 14px; background: var(--bg); border-bottom: 1px solid var(--border);
+}
+
+.learn-back {
+  display: inline-flex; align-items: center; gap: 4px;
+  min-height: 44px; padding: 0 10px 0 4px; cursor: pointer;
+  background: none; border: 0; color: var(--accent); font-size: 15px; font-weight: 600;
+}
+
+.learn-back svg { width: 20px; height: 20px; }
+
+.learn-overlay-body { padding: 16px 18px 64px; max-width: 680px; margin: 0 auto; }
+
+.article-eyebrow {
+  font-size: 11px; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase;
+  color: var(--accent);
+}
+
+.article-title { font-size: 27px; font-weight: 800; line-height: 1.2; margin-top: 8px; letter-spacing: -0.015em; }
+
+.article-oneliner { font-size: 15px; color: var(--text-muted); margin: 8px 0 18px; line-height: 1.5; }
+
+.article-body { font-size: 16px; line-height: 1.65; }
+
+.article-h { font-size: 17px; font-weight: 700; margin: 26px 0 8px; letter-spacing: -0.01em; }
+
+.article-p { margin: 0 0 14px; color: var(--text); }
+
+.article-list { margin: 0 0 14px; padding-left: 20px; }
+
+.article-list li { margin-bottom: 9px; }
+
+/* ---- tap to explain ---- */
+
+.term-link {
+  display: inline; padding: 0; border: 0; background: none; cursor: pointer;
+  font: inherit; color: inherit;
+  border-bottom: 1px dashed var(--accent);
+  text-underline-offset: 2px;
+}
+
+.term-link:active { background: var(--accent-soft); }
+
+.term-popover {
+  position: fixed; z-index: 2700; width: min(300px, calc(100vw - 20px));
+  padding: 12px 14px; border-radius: var(--radius);
+  background: var(--bg-elev); border: 1px solid var(--border-strong);
+  box-shadow: var(--shadow-md);
+  animation: term-pop 140ms cubic-bezier(0.2, 0.9, 0.3, 1.2);
+}
+
+.term-popover-label { font-size: 14px; font-weight: 800; }
+
+.term-popover-short { font-size: 13px; line-height: 1.5; color: var(--text-muted); margin-top: 4px; }
+
+.term-popover-more {
+  margin-top: 9px; padding: 0; border: 0; background: none; cursor: pointer;
+  color: var(--accent); font-size: 13px; font-weight: 700;
+}
+
+.watch-btn { display: flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none; }
+
+.watch-btn svg { width: 20px; height: 20px; }
+
+.watch-note { font-size: 12px; color: var(--text-faint); margin-top: 6px; text-align: center; line-height: 1.45; }
+
+/* ============ Movement ladders ============
+   A readout, not a scoreboard. Cleared rungs recede; the one you are on is the
+   only thing with weight. Nothing is drawn in red — a rung you have not
+   reached yet is not a failure, it is simply further up. */
+
+.ladder-head { margin-bottom: 12px; }
+
+.ladder-sub { font-size: 13px; line-height: 1.45; color: var(--text-muted); margin-top: 2px; }
+
+.ladder-progress {
+  display: inline-block; margin-top: 8px; padding: 3px 10px; border-radius: 100px;
+  font-size: 11.5px; font-weight: 700; letter-spacing: .02em;
+  background: var(--bg-sunken); border: 1px solid var(--border); color: var(--text-muted);
+}
+
+.ladder { display: flex; flex-direction: column; gap: 6px; }
+
+.ladder-rung {
+  display: flex; align-items: flex-start; gap: 11px; width: 100%; text-align: left;
+  padding: 11px 13px; cursor: pointer;
+  border: 1px solid var(--border); border-radius: var(--radius);
+  background: var(--bg-elev); transition: border-color 140ms ease, background 140ms ease;
+}
+
+.ladder-rung:hover { border-color: var(--border-strong); }
+
+.ladder-num {
+  flex: none; width: 22px; height: 22px; border-radius: 50%;
+  display: grid; place-items: center; font-size: 11px; font-weight: 800;
+  background: var(--bg-sunken); color: var(--text-faint); border: 1px solid var(--border);
+}
+
+.ladder-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+
+.ladder-name { font-size: 14.5px; font-weight: 700; }
+
+.ladder-gate {
+  font-size: 12px; font-weight: 700; color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.ladder-note { font-size: 12px; line-height: 1.45; color: var(--text-muted); margin-top: 4px; }
+
+.ladder-best { font-size: 11.5px; color: var(--text-faint); margin-top: 3px; }
+
+.ladder-mark { flex: none; font-size: 15px; font-weight: 800; color: var(--text-faint); }
+
+.ladder-here {
+  display: inline-block; margin-left: 8px; vertical-align: 1px;
+  font-size: 10px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase;
+  padding: 2px 7px; border-radius: 100px; background: var(--accent-soft); color: var(--accent);
+}
+
+/* Cleared: present, deliberately quiet. */
+
+.ladder-rung.is-cleared { opacity: .62; }
+
+.ladder-rung.is-cleared .ladder-num { background: var(--accent-soft); color: var(--accent); border-color: transparent; }
+
+.ladder-rung.is-cleared .ladder-mark { color: var(--accent); }
+
+/* The one you are on — the only rung with any emphasis. */
+
+.ladder-rung.is-current {
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
+  background: color-mix(in srgb, var(--accent) 5%, var(--bg-elev));
+}
+
+.ladder-rung.is-current .ladder-num { background: var(--accent); color: var(--on-accent); border-color: transparent; }
+
+/* Blocked and locked read the same: further up, not wrong. */
+
+.ladder-rung.is-locked, .ladder-rung.is-blocked { opacity: .74; }
+
+.ladder-rung.is-blocked { border-style: dashed; }
+
+.ladder-rung.is-here { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 30%, transparent); }
+
+.ladder-foot { margin-top: 10px; line-height: 1.5; }
+
+/* ============ Linked variations & alternatives ============
+   Only the entries that go somewhere get the affordance. The rest stay as
+   plain bullets, because most of them name movements this library does not
+   have and a link would be a promise it cannot keep. */
+
+.related-li { list-style: none; margin-left: -1.1em; }
+
+.related-link {
+  display: inline-flex; align-items: baseline; gap: 5px;
+  padding: 2px 0; cursor: pointer; background: none; border: 0;
+  font: inherit; color: var(--accent); text-align: left;
+  border-bottom: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
+}
+
+.related-link:hover { border-bottom-color: var(--accent); }
+
+.related-chev { font-size: 1.05em; line-height: 1; opacity: .75; }
+
+/* ============ Discipline filter ============
+   A second row under the muscle chips. Deliberately quieter than they are:
+   muscle group is the primary way through the library and this narrows it. */
+
+.disc-row { margin-top: -4px; }
+
+.disc-chip { font-size: 12.5px; opacity: .92; }
+
+.disc-note {
+  margin: 2px 0 10px; line-height: 1.5;
+  padding: 8px 11px; border-radius: var(--radius-sm);
+  background: var(--bg-sunken); border: 1px solid var(--border);
+}
+
+/* What the library does not have. Sits with the blurb rather than under it,
+   because a caveat in its own block reads as a warning. */
+
+.disc-missing { color: var(--text-faint); }
+
+/* ============ Browse by pillar ============ */
+
+/* One row, not a fourth row of chips. The page already has search, body-part
+   chips, discipline chips and a sort — the complaint that started this was
+   that there is too much to wade through, and another chip row would have
+   been answering it with more of the cause. */
+
+/* One panel, two rows, a hairline between them. Each row used to carry its own
+   dashed outline, which made a matched pair look like two unrelated leftovers
+   — and dashed means "an offer" everywhere else, which these stopped being the
+   moment one of them was on. */
+
+.libfilters {
+  border: 1px solid var(--border); border-radius: var(--radius);
+  overflow: hidden; margin: 0 0 10px;
+}
+
+.libfilters > * + * { border-top: 1px solid var(--border); }
+
+.browse-bar { display: flex; align-items: stretch; gap: 8px; margin: 0; }
+
+.browse-open, .browse-crumb {
+  flex: 1 1 auto; min-width: 0;
+  display: flex; align-items: center; gap: 9px;
+  padding: 12px 13px; text-align: left; cursor: pointer;
+  border: 0; background: transparent; color: inherit;
+  transition: background .16s ease, color .16s ease;
+}
+
+.browse-open:hover, .browse-open:focus-visible,
+.browse-crumb:hover, .browse-crumb:focus-visible { color: var(--accent); }
+
+.browse-open-ic, .browse-crumb-ic { flex: none; width: 17px; height: 17px; color: var(--accent); }
+
+.browse-open-ic svg, .browse-crumb-ic svg { width: 100%; height: 100%; }
+
+.browse-open { font-size: 14px; font-weight: 700; }
+
+.browse-open-hint {
+  margin-left: auto; flex: none;
+  font-size: 11px; font-weight: 600; letter-spacing: .01em; color: var(--text-faint);
+}
+
+/* On: a rail down the leading edge and a tinted ground. Enough to say which
+   row is doing something without either of them shouting. */
+
+.browse-crumb { background: var(--accent-soft, transparent); box-shadow: inset 3px 0 0 var(--accent); }
+
+.browse-crumb-text {
+  flex: 1 1 auto; min-width: 0; font-size: 14px; font-weight: 700;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+
+.browse-crumb-n {
+  flex: none; font-size: 12px; font-weight: 800; color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.browse-clear {
+  flex: none; width: 44px; display: grid; place-items: center; cursor: pointer;
+  border: 0; border-left: 1px solid var(--border);
+  background: transparent; color: var(--text-faint);
+}
+
+.browse-clear svg { width: 15px; height: 15px; }
+
+.browse-clear:hover, .browse-clear:focus-visible { color: var(--danger); }
+
+/* ---- the drill-down ---- */
+
+.browse-crumbs {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 5px;
+  font-size: 12.5px; margin: 0 0 12px; color: var(--text-faint);
+}
+
+.browse-crumb-back {
+  background: none; border: 0; padding: 0; cursor: pointer;
+  color: var(--accent); font: inherit; font-weight: 700;
+}
+
+.browse-crumb-back:hover { text-decoration: underline; }
+
+.browse-crumb-now { font-weight: 700; color: var(--text); }
+
+.browse-sep { color: var(--text-faint); }
+
+.browse-row {
+  display: flex; align-items: center; gap: 12px; width: 100%;
+  padding: 13px 14px; margin-bottom: 7px; text-align: left; cursor: pointer;
+  border: 1px solid var(--border); border-radius: var(--radius);
+  background: var(--bg-sunken); color: inherit;
+  transition: border-color .16s ease, transform .12s var(--ease-spring);
+}
+
+.browse-row:hover, .browse-row:focus-visible { border-color: var(--accent); }
+
+.browse-row:active { transform: scale(.99); }
+
+.browse-row-main { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+
+.browse-row-label { font-size: 15px; font-weight: 700; }
+
+.browse-row-blurb { font-size: 12px; color: var(--text-muted); line-height: 1.45; }
+
+/* The count is the point: it says whether the room is worth entering. */
+
+.browse-row-n {
+  flex: none; font-size: 13px; font-weight: 800; color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+
+.browse-row-chev { flex: none; color: var(--text-faint); font-size: 18px; line-height: 1; }
+
+.browse-all {
+  display: block; width: 100%; margin-top: 4px; padding: 11px;
+  border: 1px dashed var(--border); border-radius: var(--radius);
+  background: transparent; color: var(--text-muted);
+  font-size: 13px; font-weight: 700; cursor: pointer;
+}
+
+.browse-all:hover, .browse-all:focus-visible { border-color: var(--accent); color: var(--accent); }
+
+/* ============ Refine: equipment and discipline ============ */
+
+/* Same shape as the browse line, one below it. Two rows of chips became two
+   buttons; the page went from four control rows to three while gaining a
+   filter it never had. */
+
+.refine-bar { display: flex; align-items: stretch; gap: 8px; margin: 0; }
+
+.refine-open {
+  flex: 1 1 auto; min-width: 0;
+  display: flex; align-items: center; gap: 9px;
+  padding: 12px 13px; text-align: left; cursor: pointer;
+  border: 0; background: transparent; color: inherit;
+  font-size: 14px; font-weight: 700;
+  transition: background .16s ease, color .16s ease;
+}
+
+.refine-open:hover, .refine-open:focus-visible { color: var(--accent); }
+
+.refine-open.is-on { background: var(--accent-soft, transparent); box-shadow: inset 3px 0 0 var(--accent); }
+
+.refine-ic { flex: none; width: 17px; height: 17px; color: var(--accent); }
+
+.refine-ic svg { width: 100%; height: 100%; }
+
+.refine-hint {
+  margin-left: auto; flex: none;
+  font-size: 11px; font-weight: 600; color: var(--text-faint);
+}
+
+/* The count, when something is on — the one thing you need to see from here. */
+
+.refine-n {
+  margin-left: auto; flex: none;
+  min-width: 21px; height: 21px; padding: 0 6px; border-radius: 11px;
+  display: grid; place-items: center;
+  background: var(--accent); color: var(--bg);
+  font-size: 11.5px; font-weight: 800; font-variant-numeric: tabular-nums;
+}
+
+.refine-head {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 10px;
+  margin: 16px 0 8px; font-size: 12px; font-weight: 800;
+  letter-spacing: .1em; text-transform: uppercase; color: var(--text-faint);
+}
+
+.refine-head:first-child { margin-top: 2px; }
+
+.refine-head-hint { font-size: 11px; font-weight: 600; letter-spacing: 0; text-transform: none; }
+
+.refine-row { flex-wrap: wrap; gap: 7px; }
+
+}

@@ -744,4 +744,15 @@ horizontal overflow and reachable nav/modal actions at landscape (`844×390`)
 and tablet (`768×1024`) viewports, and locale-aware `U.formatDate()` formatting
 while keeping `U.todayISO()` strictly `YYYY-MM-DD`.
 
+## `css-contract.js`
 
+Verifies the Phase 3.4 modular `@layer` CSS architecture: every `css/**/*.css`
+file on disk is linked in `index.html` in exact cascade order (`tokens` →
+`base` → `components` → `views/*` → `utilities`) and precached in `sw.js`
+`HASHED_ASSETS`, zero `@import` rules, master `@layer` declaration as the first
+statement of `css/tokens.css`, zero unlayered rules, hard `!important` cap
+(`<= 4`, only in `css/utilities.css` with `/* keep !important: ... */` notes),
+zero CSP violations or failed CSS/font loads, single `inter-latin.woff2` fetch
+(preload matches `@font-face`), `[hidden]` enforcement, responsive portrait/
+landscape checks with sticky `.modal-footer`, and `prefers-reduced-motion:
+reduce` behavior.

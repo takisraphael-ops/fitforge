@@ -124,7 +124,7 @@ const HOLD_MS = 1500;   // what showTabLoader waits before dismissing itself
 
   // === 4. the Nutrition shine animates transform, not layout ===
   console.log('\n=== 4. the saved-meals shine does not reflow every frame ===');
-  const css = fs.readFileSync(path.join(ROOT, 'css', 'styles.css'), 'utf8');
+  const css = require('./_css-source').readAllCssSources();
   // Brace-count rather than stopping at the first `\n}`: the block is written
   // on one line as often as not, and a loose match runs on into whatever rule
   // follows — which is how you end up reporting a property the block does not

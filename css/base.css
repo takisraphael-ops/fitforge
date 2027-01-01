@@ -1,0 +1,259 @@
+/* FitForge base styles: resets, typography, shell layout, header, tabs, dock, and splash. */
+@layer base {
+
+html, body {
+  font-family: var(--font-sans);
+  background: var(--bg);
+  color: var(--text);
+  font-size: 15px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  transition: background 200ms ease, color 200ms ease;
+  min-height: 100vh;
+}
+
+body { overflow-x: hidden; }
+
+button, input, select, textarea { font: inherit; color: inherit; }
+
+button {
+  cursor: pointer;
+  background: none;
+  border: none;
+}
+
+a { color: var(--accent); text-decoration: none; }
+
+h1, h2, h3, h4 { font-weight: 600; letter-spacing: -0.01em; }
+
+/* All-sans heading scale — clean, app-native. */
+
+h1 { font-weight: 650; font-size: 24px; letter-spacing: -0.02em; margin-bottom: 4px; }
+
+h2 { font-size: 20px; }
+
+h3 { font-size: 16px; }
+
+/* Numeric displays use Inter with tabular figures for aligned columns
+   and clean unadorned zeros. */
+
+.mono, .stat-value, .input-num,
+.meal-group-kcal, .meal-item-kcal, .kcal-progress-text,
+.history-item-date, .pr-value,
+.workout-timer, .rest-timer-value {
+  font-family: var(--font-numeric);
+  font-variant-numeric: tabular-nums lining-nums;
+  font-feature-settings: "tnum" 1, "lnum" 1;
+}
+
+/* ============ Layout ============ */
+
+.app {
+  /* Published so a full-bleed block can cancel it exactly, at either size. */
+  --page-pad: 24px;
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 20px var(--page-pad) 132px;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 0 24px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 24px;
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 19px;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+
+.logo svg { width: 28px; height: 28px; }
+
+.header-actions {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.icon-btn {
+  width: 36px; height: 36px;
+  display: inline-flex; align-items: center; justify-content: center;
+  border-radius: var(--radius-sm);
+  color: var(--text-muted);
+  transition: background 150ms ease, color 150ms ease;
+}
+
+.icon-btn:hover { background: var(--bg-sunken); color: var(--text); }
+
+.icon-btn svg { width: 18px; height: 18px; }
+
+/* ============ Tabs ============ */
+
+.tabs {
+  display: flex;
+  gap: 2px;
+  background: var(--bg-sunken);
+  padding: 4px;
+  border-radius: var(--radius);
+  margin-bottom: 24px;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.tab {
+  flex: 1;
+  min-width: max-content;
+  padding: 10px 16px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-muted);
+  white-space: nowrap;
+  transition: all 150ms ease;
+}
+
+.tab:hover { color: var(--text); }
+
+.tab.active {
+  background: var(--bg-elev);
+  color: var(--text);
+  box-shadow: var(--shadow-sm);
+}
+
+@media (max-width: 640px) {
+  .app { --page-pad: 12px; padding: 16px var(--page-pad) 96px; }
+  h1 { font-size: 22px; }
+  .tab { padding: 8px 10px; font-size: 13px; }
+}
+
+@media (max-width: 430px) {
+  .tabs { gap: 0; padding: 3px; }
+  .tab { flex: 1 1 0; min-width: 0; padding: 8px 2px; font-size: 11px; letter-spacing: -0.02em; }
+}
+
+/* ============ Bottom dock (v40) ============ */
+
+.dock {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  width: min(400px, calc(100vw - 28px));
+  padding: 10px 16px;
+  background: var(--dock-bg);
+  -webkit-backdrop-filter: blur(20px) saturate(1.4);
+  backdrop-filter: blur(20px) saturate(1.4);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  box-shadow: var(--shadow-md);
+  z-index: 60;
+}
+
+.dock-item {
+  flex: 1;
+  height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 14px;
+  color: var(--text-faint);
+  transition: color 150ms ease, transform 150ms ease;
+}
+
+.dock-item svg { width: 22px; height: 22px; }
+
+.dock-item:hover { color: var(--text-muted); }
+
+.dock-item.active { color: var(--text); }
+
+.dock-fab {
+  flex: 0 0 54px;
+  height: 46px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 16px;
+  background: linear-gradient(180deg, var(--accent-hover), var(--accent));
+  color: var(--on-accent);
+  box-shadow: var(--glow-strong);
+  transition: transform 150ms ease, box-shadow 150ms ease;
+}
+
+.dock-fab svg { width: 24px; height: 24px; }
+
+.dock-fab:active { transform: scale(0.94); }
+
+/* ============ Header logo mark ============ */
+
+.logo-mark { display: inline-flex; }
+
+.logo-mark svg { width: 26px; height: 26px; display: block; }
+
+/* ============ Launch splash (orbit mark) ============
+   Timings are a single choreography: rings, then core, then the wordmark,
+   last element landing at ~1.2s. index.html holds for 1400ms and fades.
+   Change one of those and change the other — a hold shorter than the
+   sequence cuts the wordmark off mid-animation. */
+
+.splash {
+  position: fixed; inset: 0; z-index: 9999;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 34px; background: var(--bg);
+  transition: opacity .35s ease, visibility .35s ease;
+}
+
+.splash-done { opacity: 0; visibility: hidden; pointer-events: none; }
+
+.splash::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(circle at 50% 42%, color-mix(in srgb, var(--accent) 14%, transparent), transparent 62%);
+}
+
+.splash-mark { position: relative; width: 132px; height: 132px; }
+
+.splash-mark .s-ring { position: absolute; border-radius: 50%; }
+
+.s-ring-1 { inset: 0; border: 2px solid color-mix(in srgb, var(--accent) 22%, transparent);
+  animation: ringDraw .5s cubic-bezier(.22,1,.36,1) both; }
+
+.s-ring-2 { inset: 0; border: 2px solid transparent;
+  border-top-color: var(--accent); border-right-color: var(--accent);
+  animation: fadeScale .5s cubic-bezier(.22,1,.36,1) .12s both, spin 9s linear infinite .5s; }
+
+.s-ring-3 { inset: 26px; border: 1.5px solid transparent;
+  border-bottom-color: color-mix(in srgb, var(--accent) 55%, transparent);
+  border-left-color: color-mix(in srgb, var(--accent) 55%, transparent);
+  animation: fadeScale .5s cubic-bezier(.22,1,.36,1) .22s both, spinRev 13s linear infinite .6s; }
+
+.s-core { position: absolute; left: 50%; top: 50%; width: 15px; height: 15px;
+  margin: -7.5px 0 0 -7.5px; border-radius: 50%; background: var(--accent);
+  box-shadow: 0 0 22px color-mix(in srgb, var(--accent) 80%, transparent);
+  animation: fadeScale .35s ease .38s both, dotPulse 2.6s ease-in-out infinite .7s; }
+
+.splash-word { font-family: var(--font-display); font-size: 32px; font-weight: 600;
+  letter-spacing: .14em; padding-left: .14em; color: var(--text);
+  animation: wordIn .55s cubic-bezier(.22,1,.36,1) .55s both; }
+
+.splash-tag { font-family: var(--font-mono); font-size: 11px; letter-spacing: .4em;
+  padding-left: .4em; color: color-mix(in srgb, var(--accent) 85%, var(--text-muted));
+  animation: fadeUp .45s ease .75s both; }
+
+.splash-load { position: absolute; left: 50%; bottom: 64px; transform: translateX(-50%);
+  width: 150px; height: 3px; border-radius: 999px; overflow: hidden;
+  background: color-mix(in srgb, var(--text) 12%, transparent); }
+
+.splash-load > i { display: block; width: 44px; height: 100%; border-radius: 999px;
+  background: var(--accent); animation: load .9s ease-in-out infinite; }
+
+}

@@ -176,9 +176,25 @@ check('CSP script-src blocks inline and eval execution',
 check('index.html contains zero inline <script> blocks',
   inlineScripts.length === 0, `${inlineScripts.length} inline`);
 
-const css = read('css/styles.css');
+// --- 5c. every css/**/*.css file is linked in index.html & precached in sw.js ---
+const { listCssFiles, readAllCssSources } = require('./_css-source');
+const cssFiles = listCssFiles();
+const cssBad = [];
+for (const rel of cssFiles) {
+  const want = hashFile(rel);
+  const esc = rel.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const linkRe = new RegExp(`<link\\b[^>]*\\brel="stylesheet"[^>]*\\bhref="\\.\\/${esc}\\?h=([0-9a-f]{10})"[^>]*>`, 'i');
+  const lm = index.match(linkRe);
+  if (!lm) cssBad.push(`missing <link rel="stylesheet"> in index.html: ${rel}`);
+  else if (lm[1] !== want) cssBad.push(`stale index.html hash for ${rel}: ${lm[1]} != ${want}`);
+  if (swHashedMap.get(rel) !== want) cssBad.push(`missing or mismatched in sw.js HASHED_ASSETS: ${rel}`);
+}
+check('every CSS file under css/ is linked in index.html and precached in sw.js',
+  cssFiles.length > 0 && cssBad.length === 0, cssBad.slice(0, 4).join('; ') || `${cssFiles.length} file(s)`);
+
+const css = readAllCssSources();
 const cssUrls = [...css.matchAll(/url\(\s*["']?(https?:\/\/[^)"']+)/g)].map(m => m[1]);
-check('styles.css loads no remote fonts or images',
+check('CSS files load no remote fonts or images',
   cssUrls.length === 0, cssUrls.join(', '));
 
 // Self-hosted fonts must exist and be precached.
